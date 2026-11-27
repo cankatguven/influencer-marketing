@@ -488,7 +488,7 @@ test("creator filters and search, team custom permissions, new tenant subscripti
   await page.getByRole("button", { name: "Save product" }).click();
   await expect(page.getByText("First Product", { exact: true })).toBeVisible();
   await ready(page, "/campaigns/new");
-  await expect(page.getByLabel("Featured product")).toHaveText("First Product");
+  await expect(page.getByRole("combobox", { name: "Featured product", exact: true })).toHaveText("First Product");
 });
 
 test("approved rules change script checks; paused invitations, declines and presentation reset stay consistent", async ({

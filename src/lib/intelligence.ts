@@ -1,4 +1,4 @@
-import { creators, type Opportunity, type Product, type Tenant } from "./model";
+import { creators,type Opportunity,type Product,type Tenant } from "./model";
 
 // Editorial demo scenarios selected from product attributes, never live research.
 function creativeAngle(product: Product) {
