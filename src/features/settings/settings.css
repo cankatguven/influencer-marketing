@@ -1,0 +1,272 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
+/* Settings */
+.settings-columns {
+  @apply grid;
+  grid-template-columns: 1fr 1fr;
+  @apply gap-[23px];
+  align-items: start;
+}
+.settings-section-title {
+  @apply flex items-center gap-[14px] mb-[27px];
+}
+.settings-section-title h3 {
+  @apply text-[15px] text-ink;
+}
+.settings-section-title p {
+  @apply text-[10px] text-text mt-[6px];
+}
+.market-checkboxes {
+  @apply flex;
+  gap: 15px 20px;
+  @apply flex-wrap my-[8px] mx-0;
+}
+.product-row {
+  @apply flex items-start gap-[13px] p-[24px];
+  border-top: 1px solid var(--line);
+}
+.product-mini {
+  @apply grid;
+  place-items: center;
+  @apply shrink-0 h-[49px] w-[43px] bg-surface-muted text-text rounded-[8px];
+}
+.product-row > div {
+  flex: 1;
+}
+.product-row strong {
+  @apply text-[12px] text-ink block;
+}
+.product-row span:not(.product-mini) {
+  @apply text-[10px] block text-text my-[6px] mx-0;
+}
+.product-row small {
+  @apply text-[10px] leading-[1.9] text-muted block;
+}
+.knowledge-note {
+  @apply flex items-start gap-[12px] bg-ai-light;
+  border-top: 1px solid var(--ai-border);
+  @apply p-[22px] text-ai-text;
+}
+.knowledge-note p {
+  @apply text-[10px] leading-[1.8] text-ai-text;
+}
+.knowledge-note strong {
+  @apply text-[11px] block text-ai-text mb-[6px];
+}
+.theme-grid {
+  @apply grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  @apply gap-[17px] my-[25px] mx-0;
+}
+.theme-option {
+  @apply border border-solid border-line rounded-[8px] pt-[9px] px-[9px] pb-[15px] text-left bg-surface;
+}
+.theme-option.selected {
+  @apply border-accent;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.theme-preview {
+  @apply h-[130px] rounded-[5px] flex relative overflow-hidden bg-hero-bg;
+}
+.theme-preview-sidebar {
+  @apply w-[24%] h-full bg-glass-soft py-[14px] px-[7px] flex flex-col gap-[10px];
+}
+.theme-preview-sidebar > span {
+  @apply w-[14px] h-[14px] rounded-[4px] mb-[7px] bg-accent;
+}
+.theme-preview-sidebar > i {
+  @apply h-[3px] w-[20px] bg-accent-border rounded-[2px];
+}
+.theme-preview-content {
+  @apply py-[15px] px-[10px];
+  flex: 1;
+}
+.theme-preview-content > i {
+  @apply block h-[5px] w-[60%] bg-accent-mid rounded-[2px] mt-[4px] mx-0 mb-[12px];
+}
+.theme-preview-content > div {
+  @apply h-[38px] w-full rounded-[3px];
+  opacity: 0.35;
+  @apply mb-[10px] bg-accent;
+}
+.theme-preview-content > span {
+  @apply inline-block w-[44%] h-[20px] bg-glass-soft rounded-[3px] mr-[5px];
+}
+.theme-color {
+  @apply absolute bottom-[12px] right-[10px] grid;
+  place-items: center;
+  @apply h-[23px] w-[23px] rounded-[50%] text-on-accent bg-accent;
+}
+.theme-option > strong {
+  @apply block text-[11px] text-ink mt-[14px] mx-[4px] mb-[4px];
+}
+.theme-option > p {
+  @apply text-[10px] text-text leading-[1.7] my-0 mx-[4px];
+}
+.font-options {
+  @apply grid;
+  grid-template-columns: repeat(3, 1fr);
+  @apply gap-[18px] mt-[25px] mx-0 mb-[30px];
+}
+.font-options > button {
+  @apply text-left relative border border-solid border-line rounded-[8px] p-[20px] bg-surface-soft text-text;
+}
+.font-options > button.selected {
+  @apply border-accent bg-accent-light;
+}
+.font-options > button > span {
+  @apply block text-[40px] leading-[1.3] text-accent-text;
+}
+.font-options strong {
+  @apply text-[11px] block my-[8px] mx-0;
+}
+.font-options small {
+  @apply text-[10px] text-muted;
+}
+.font-options > button > svg {
+  @apply absolute right-[17px] top-[20px] text-accent-text;
+}
+.appearance-live-preview {
+  @apply p-[32px] bg-accent-soft;
+  border: 1px solid color-mix(in srgb, var(--accent), transparent 85%);
+  @apply rounded-[9px] relative overflow-hidden;
+}
+.appearance-live-preview:after {
+  content: "";
+  @apply absolute h-[200px] w-[200px] rounded-[50%];
+  background: radial-gradient(
+    circle at 30% 20%,
+    var(--glass-soft),
+    var(--accent) 85%
+  );
+  opacity: 0.2;
+  @apply right-[50px] top-[45px];
+}
+.appearance-live-preview .eyebrow {
+  @apply text-accent-deep text-[10px];
+}
+.appearance-live-preview h2 {
+  @apply text-[30px] text-accent-text font-[450] my-[15px] mx-0 leading-[1.3];
+}
+.appearance-live-preview p {
+  @apply text-[11px] text-text mt-[10px] mx-0 mb-[20px];
+}
+.appearance-live-preview .btn:disabled {
+  opacity: 1;
+}
+.team-banner {
+  @apply flex items-center justify-between my-[26px] mx-0 gap-[20px];
+}
+.team-banner h3 {
+  @apply text-[17px] text-ink;
+}
+.team-banner p {
+  @apply text-[11px] text-text mt-[6px];
+}
+.inline-you {
+  display: inline !important;
+  font-size: 10px !important;
+  @apply ml-[7px] border border-solid border-line rounded-[3px] py-[1px] px-[4px];
+  color: var(--text) !important;
+}
+.permission-badges {
+  @apply flex gap-[4px] flex-wrap max-w-[280px];
+}
+.permission-badges .badge {
+  @apply text-[10px] py-[5px] px-[6px];
+}
+.billing-top {
+  @apply flex items-center justify-between mt-[30px] mx-0 mb-[25px];
+}
+.billing-top p {
+  @apply text-[11px] mt-[8px];
+}
+.billing-cycle {
+  @apply flex border border-solid border-line bg-surface p-[4px] rounded-[8px];
+}
+.billing-cycle > button {
+  @apply flex items-center gap-[7px] text-[10px] py-[9px] px-[11px] text-text rounded-[5px];
+}
+.billing-cycle > button.selected {
+  @apply bg-accent-soft text-accent-text;
+}
+.billing-cycle .badge {
+  @apply text-[10px] py-[4px] px-[5px];
+}
+.plans-grid {
+  @apply grid;
+  grid-template-columns: repeat(3, 1fr);
+  @apply gap-[21px];
+}
+.plan-option {
+  @apply border border-solid border-line rounded-[10px] p-[25px] bg-surface;
+}
+.plan-option.recommended {
+  @apply border-accent;
+  box-shadow: 0 0 0 1px var(--accent-border);
+}
+.plan-option h3 {
+  @apply text-[17px] text-ink;
+}
+.plan-option .badge {
+  @apply text-[10px];
+}
+.plan-option > p {
+  @apply text-[11px] text-text mt-[9px] mx-0 mb-[20px];
+}
+.plan-price {
+  @apply text-[40px] font-[450] text-ink tracking-[-1.5px];
+}
+.plan-price > span {
+  @apply text-[10px] text-text tracking-[0] ml-[5px];
+}
+.plan-option > small {
+  @apply text-[10px] block text-muted mt-[8px] mx-0 mb-[22px];
+}
+.plan-option > .btn {
+  @apply text-[10px];
+  white-space: normal;
+}
+.plan-features {
+  border-top: 1px solid var(--line);
+  @apply mt-[24px] pt-[21px] flex flex-col gap-[17px];
+}
+.plan-features > span {
+  @apply text-[10px] flex items-center gap-[8px] text-text;
+}
+.plan-features svg {
+  @apply text-text;
+}
+.usage-card {
+  @apply mt-[25px] flex items-center gap-[45px];
+}
+.usage-card > div:first-child {
+  flex: 1;
+}
+.usage-card h3 {
+  @apply text-[14px] text-ink;
+}
+.usage-card .muted {
+  @apply text-[10px] mt-[6px];
+}
+.usage-card > div > strong {
+  @apply block text-[26px] font-[500] text-ink tracking-[-0.7px];
+}
+.usage-card > div > span {
+  @apply text-[10px] block text-text mt-[6px];
+}
+.preference-row {
+  @apply flex items-center gap-[17px];
+  border-top: 1px solid var(--line);
+  @apply py-[26px] px-0;
+}
+.preference-row > div {
+  flex: 1;
+}
+.preference-row strong {
+  @apply text-[13px] text-ink;
+}
+.preference-row p {
+  @apply text-[11px] text-text mt-[6px] max-w-[650px];
+}

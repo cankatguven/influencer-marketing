@@ -1,0 +1,686 @@
+"use client";
+import {
+ButtonLink,
+Card,
+CardHeader,
+Checkbox,
+Input,
+Textarea,
+} from "@/components/ui";
+
+import {
+AIButton,
+Avatar,
+Badge,
+Button,
+Empty,
+Field,
+Icon,
+PageHead,
+} from "@/components/ui";
+import { Select } from "@/components/ui/select";
+import { OpportunityEvidence } from "@/features/intelligence/opportunity-evidence";
+import { opportunityBrief } from "@/lib/intelligence";
+import {
+compact,
+creators,
+money,
+uid,
+type Campaign,
+type Opportunity,
+} from "@/lib/model";
+import { useStore } from "@/lib/store";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect,useState } from "react";
+
+export function CampaignWizard() {
+  const { tenant, has, transact, runAI, busy, log, toast, state } = useStore();
+  const router = useRouter();
+  const [step, setStep] = useState(0);
+  const [title, setTitle] = useState("");
+  const [productId, setProductId] = useState(tenant.products[0]?.id || "");
+  const [type, setType] = useState<"Fixed" | "UGC">(tenant.types[0] || "Fixed");
+  const [market, setMarket] = useState(tenant.markets[0] || "United Kingdom");
+  const [budget, setBudget] = useState("12000");
+  const [start, setStart] = useState("2026-12-01");
+  const [end, setEnd] = useState("2026-12-20");
+  const [objective, setObjective] = useState("Awareness");
+  const [deliverable, setDeliverable] = useState(
+    tenant.types[0] === "UGC"
+      ? "2 UGC videos · 30 seconds each"
+      : "1 Instagram Reel + 2 Stories",
+  );
+  const [brief, setBrief] = useState("");
+  const [sourceOpportunity, setSourceOpportunity] =
+    useState<Opportunity | null>(null);
+  const [sourceNotice, setSourceNotice] = useState("");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [accepted, setAccepted] = useState(false);
+  const [error, setError] = useState("");
+  const product = tenant.products.find((p) => p.id === productId)!;
+  const fees = creators
+    .filter((c) => selected.includes(c.id))
+    .reduce((s, c) => s + c.fee, 0);
+  const opportunity =
+    sourceOpportunity?.productId === productId &&
+    sourceOpportunity.market === market
+      ? sourceOpportunity
+      : undefined;
+  function buildBrief(
+    featured = product,
+    campaignTitle = title,
+    targetMarket = market,
+    insight = opportunity,
+  ) {
+    return `CAMPAIGN: ${campaignTitle}\n\nTHE IDEA\nBring ${featured.name} into an honest story that reflects ${tenant.name}. Our objective is ${objective.toLowerCase()} in ${targetMarket}.\n\nPRODUCT FACTS\n${featured.description}\n\n${insight ? opportunityBrief(insight) : "CREATIVE DIRECTION\nOpen with an engaging moment in the first 3 seconds. Show the product in natural light, explain how it fits your routine, and share your personal experience. Keep your own voice."}\n\nDELIVERABLES\n${deliverable}. Submit a script and content draft for brand review before ${end}.\n\nMUST-HAVES\nMention ${featured.name} by name. Include a product close-up and a clear call to discover ${tenant.name}. Place #ad or an appropriate paid-partnership label at the start. Avoid unsupported clinical, environmental or absolute claims.\n\nBRAND CONTEXT\n${tenant.knowledge}\n\nSUCCESS LOOKS LIKE\nRelevant reach, saves and meaningful engagement. Review results after publication; do not promise sales outcomes.`;
+  }
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    const opportunityId = query.get("opportunity");
+    const source = state.opportunities?.find(
+      (item) => item.id === opportunityId && item.tenantId === tenant.id,
+    );
+    const featured = tenant.products.find(
+      (p) => p.id === (source?.productId || query.get("product")),
+    );
+    if (opportunityId && (!source || !featured)) {
+      setSourceNotice(
+        "This opportunity is no longer available in this workspace. Choose a product to start a fresh brief.",
+      );
+      return;
+    }
+    if (featured) {
+      setProductId(featured.id);
+      const campaignTitle =
+        featured.name + " · " + (source?.title || "The everyday edit");
+      setTitle(campaignTitle);
+      if (source) {
+        setSourceOpportunity(source);
+        setMarket(source.market);
+        setBrief(buildBrief(featured, campaignTitle, source.market, source));
+      }
+    }
+    // Initialize a handoff once; subsequent edits belong to the brand.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tenant.id]);
+  function resetBriefContext() {
+    if (brief) {
+      setBrief("");
+      setSourceNotice(
+        "Product or market changed. Generate a new brief for this context; the previous draft has been cleared.",
+      );
+    }
+  }
+  function detailsValid() {
+    if (!title.trim()) {
+      setError("Give your campaign a name to continue.");
+      return false;
+    }
+    if (!productId) {
+      setError("Select a product for this campaign.");
+      return false;
+    }
+    if (!Number.isFinite(Number(budget)) || Number(budget) <= 0) {
+      setError("Set a campaign budget greater than zero.");
+      return false;
+    }
+    if (!start || !end || end < start) {
+      setError("The end date must be on or after the start date.");
+      return false;
+    }
+    setError("");
+    return true;
+  }
+  function next() {
+    if (step === 0 && !detailsValid()) return;
+    if (step === 1 && brief.trim().length < 80) {
+      setError(
+        "Add a brief of at least 80 characters, including the product, message and deliverables.",
+      );
+      return;
+    }
+    if (step === 2 && (!selected.length || fees > Number(budget))) {
+      setError(
+        !selected.length
+          ? "Choose at least one creator."
+          : "The estimated creator fees exceed your budget. Remove a creator or increase the budget.",
+      );
+      return;
+    }
+    setError("");
+    setStep(step + 1);
+  }
+  function save(draft = false) {
+    if (!detailsValid()) return;
+    if (
+      !draft &&
+      (!accepted ||
+        !selected.length ||
+        fees > Number(budget) ||
+        brief.length < 80)
+    )
+      return;
+    const id = uid();
+    const c: Campaign = {
+      id,
+      tenantId: tenant.id,
+      title: title.trim(),
+      type,
+      status: draft ? "Draft" : "Active",
+      productId,
+      product: product.name,
+      market,
+      currency: "EUR",
+      budget: Number(budget),
+      start,
+      end,
+      objective,
+      deliverable,
+      brief,
+      opportunity,
+      selected,
+      participants: [],
+      cover: "campaign-serum",
+      reach: 0,
+      engagement: 0,
+      briefApproved: !draft,
+      shortlistApproved: !draft,
+    };
+    if (
+      !transact((s) => {
+        s.campaigns.unshift(c);
+      }, "campaigns")
+    )
+      return;
+    log(
+      "Brief generation",
+      draft ? "Draft saved" : "Brief approved",
+      `${title} · ${objective}`,
+      id,
+    );
+    if (!draft) {
+      log(
+        "Matching & lead generation",
+        "Shortlist approved",
+        `${selected.length} creators · ${money(fees)} estimated fees`,
+        id,
+      );
+      log(
+        "Orchestrator",
+        "Budget approved",
+        `${money(Number(budget))} campaign budget`,
+        id,
+      );
+    }
+    toast(
+      draft
+        ? "Draft saved. Pick up where you left off."
+        : "Campaign created. Your outreach is ready for a personal touch.",
+    );
+    router.push("/campaigns/" + id);
+  }
+  if (!has("campaigns"))
+    return (
+      <Empty
+        title="A little help from your team."
+        description="Your current role can view campaigns. Switch to an authorized team member to create one."
+        icon="Lock"
+      />
+    );
+  if (!tenant.products.length)
+    return (
+      <Empty
+        title="Every campaign starts with a product."
+        description="Add your first product and its approved claims to give your campaign and AI assistants the right context."
+        icon="Package"
+        action={
+          <ButtonLink variant="primary" href="/settings">
+            Add your first product
+            <Icon name="ArrowRight" size={16} />
+          </ButtonLink>
+        }
+      />
+    );
+  return (
+    <>
+      <Link href="/campaigns" className="back-link">
+        <Icon name="ArrowLeft" size={15} />
+        Back to campaigns
+      </Link>
+      <PageHead
+        eyebrow="FROM A LITTLE IDEA TO SOMETHING GREAT"
+        title="Let’s make it happen."
+        description="A clear brief, the right people, and a shared sense of purpose."
+        actions={
+          <Button
+            variant="secondary"
+            icon="Bookmark"
+            onClick={() => save(true)}
+          >
+            Save draft
+          </Button>
+        }
+      />
+      {sourceNotice && (
+        <p className="opportunity-context-notice p-[15px] bg-accent-soft border border-solid border-line rounded-[10px] text-[12px] leading-[1.7]" role="status">
+          {sourceNotice}
+        </p>
+      )}
+      {opportunity && (
+        <div className="opportunity-handoff">
+          <span className="large-ai-icon">
+            <Icon name="Sparkles" size={20} />
+          </span>
+          <div>
+            <strong>From insight to your creative brief</strong>
+            <p>
+              {opportunity.title} · {opportunity.market}. The rationale,
+              evidence and creative direction are included in your editable
+              draft.
+            </p>
+          </div>
+          <Badge tone="purple">{opportunity.coverage}</Badge>
+        </div>
+      )}
+      <div className="wizard-progress">
+        {[
+          "The essentials",
+          "Your creative brief",
+          "The right creators",
+          "Ready to go",
+        ].map((s, i) => (
+          <button
+            key={s}
+            disabled={i > step}
+            className={i === step ? "current" : i < step ? "complete" : ""}
+            onClick={() => {
+              setStep(i);
+              setError("");
+            }}
+          >
+            <span>{i < step ? <Icon name="Check" size={16} /> : i + 1}</span>
+            <div>
+              <small>STEP 0{i + 1}</small>
+              <strong>{s}</strong>
+            </div>
+            {i < 3 && <Icon name="ChevronRight" size={16} />}
+          </button>
+        ))}
+      </div>
+      <div className="wizard-layout">
+        <Card as="section" className="wizard-panel">
+          {step === 0 ? (
+            <>
+              <h2>First, a little context.</h2>
+              <p className="muted">
+                The foundations for a campaign that feels like your brand.
+              </p>
+              <Field label="Campaign name">
+                <Input
+                  autoFocus
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="e.g. The daily rituals edit"
+                  maxLength={100}
+                />
+              </Field>
+              <div className="form-grid">
+                <Field label="Featured product">
+                  <Select
+                    value={productId}
+                    onChange={(e) => {
+                      setProductId(e.target.value);
+                      resetBriefContext();
+                    }}
+                  >
+                    {tenant.products.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field label="Campaign objective">
+                  <Select
+                    value={objective}
+                    onChange={(e) => setObjective(e.target.value)}
+                  >
+                    <option>Awareness</option>
+                    <option>Product launch</option>
+                    <option>Community engagement</option>
+                    <option>Content library</option>
+                  </Select>
+                </Field>
+              </div>
+              <Field label="Campaign format">
+                <div className="format-options">
+                  {tenant.types.map((t) => (
+                    <button
+                      key={t}
+                      className={type === t ? "selected" : ""}
+                      onClick={() => {
+                        setType(t);
+                        setDeliverable(
+                          t === "UGC"
+                            ? "2 UGC videos · 30 seconds each"
+                            : "1 Instagram Reel + 2 Stories",
+                        );
+                      }}
+                    >
+                      <Icon
+                        name={t === "Fixed" ? "Megaphone" : "Clapperboard"}
+                        size={22}
+                      />
+                      <span>
+                        <strong>
+                          {t === "Fixed"
+                            ? "Fixed-fee collaboration"
+                            : "UGC content creation"}
+                        </strong>
+                        <small>
+                          {t === "Fixed"
+                            ? "A clear fee. Creator-published content."
+                            : "Authentic assets for your own channels."}
+                        </small>
+                      </span>
+                      <span className="radio-mark" />
+                    </button>
+                  ))}
+                </div>
+              </Field>
+              <div className="form-grid">
+                <Field label="Target market">
+                  <Select
+                    value={market}
+                    onChange={(e) => {
+                      setMarket(e.target.value);
+                      resetBriefContext();
+                    }}
+                  >
+                    {[
+                      ...new Set([
+                        ...tenant.markets,
+                        "United Kingdom",
+                        "Germany",
+                        "France",
+                        "Türkiye",
+                        "United States",
+                      ]),
+                    ].map((v) => (
+                      <option key={v}>{v}</option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field label="Total budget (EUR)">
+                  <Input
+                    type="number"
+                    min="1"
+                    value={budget}
+                    onChange={(e) => setBudget(e.target.value)}
+                  />
+                </Field>
+                <Field label="Start date">
+                  <Input
+                    type="date"
+                    value={start}
+                    onChange={(e) => setStart(e.target.value)}
+                  />
+                </Field>
+                <Field label="End date">
+                  <Input
+                    type="date"
+                    value={end}
+                    min={start}
+                    onChange={(e) => setEnd(e.target.value)}
+                  />
+                </Field>
+              </div>
+              <Field label="Deliverables per creator">
+                <Input
+                  value={deliverable}
+                  onChange={(e) => setDeliverable(e.target.value)}
+                  placeholder="1 Reel + 2 Stories"
+                />
+              </Field>
+            </>
+          ) : step === 1 ? (
+            <>
+              <CardHeader compact>
+                <div>
+                  <h2>A brief with room for creativity.</h2>
+                  <p>Start with AI, then make it your own.</p>
+                </div>
+                <AIButton
+                  busy={busy === "brief"}
+                  onClick={() => runAI("brief", () => setBrief(buildBrief()))}
+                >
+                  Generate brief
+                </AIButton>
+              </CardHeader>
+              {opportunity && (
+                <OpportunityEvidence opportunity={opportunity} compact />
+              )}
+              <Textarea
+                className="brief-editor"
+                aria-label="Creative brief"
+                value={brief}
+                onChange={(e) => setBrief(e.target.value)}
+                placeholder="Tell your creators what matters: the idea, product facts, must-haves, deliverables and what success looks like…"
+                rows={18}
+              />
+              <div className="editor-footer">
+                <span>{brief.length} characters</span>
+                <span>
+                  <Icon name="ShieldCheck" size={14} />
+                  You approve the direction
+                </span>
+              </div>
+            </>
+          ) : step === 2 ? (
+            <>
+              <CardHeader compact>
+                <div>
+                  <h2>Good stories need the right voices.</h2>
+                  <p>Review the match. Make the final call.</p>
+                </div>
+                <AIButton
+                  busy={busy === "matching"}
+                  onClick={() =>
+                    runAI("matching", () =>
+                      setSelected(
+                        creators
+                          .filter((c) => c.country === market)
+                          .sort((a, b) => b.match - a.match)
+                          .slice(0, 3)
+                          .map((c) => c.id),
+                      ),
+                    )
+                  }
+                >
+                  Find matches
+                </AIButton>
+              </CardHeader>
+              <div className="wizard-creators flex flex-col gap-[11px]">
+                {[...creators]
+                  .sort(
+                    (a, b) =>
+                      Number(b.country === market) -
+                        Number(a.country === market) || b.match - a.match,
+                  )
+                  .map((c) => (
+                    <label
+                      className={`wizard-creator ${selected.includes(c.id) ? "selected" : ""}`}
+                      key={c.id}
+                    >
+                      <Checkbox
+                        checked={selected.includes(c.id)}
+                        onChange={() =>
+                          setSelected(
+                            selected.includes(c.id)
+                              ? selected.filter((id) => id !== c.id)
+                              : [...selected, c.id],
+                          )
+                        }
+                      />
+                      <Avatar id={c.id} size={46} />
+                      <div>
+                        <strong>
+                          {c.name}
+                          <Badge tone="green">{c.match}% fit</Badge>
+                        </strong>
+                        <span>
+                          {c.country} · {compact(c.followers)} followers ·{" "}
+                          {c.engagement}% engagement
+                        </span>
+                        <small>
+                          {c.quality}% real audience. {c.category} storytelling
+                          with a personal point of view.
+                        </small>
+                      </div>
+                      <b>{money(c.fee)}</b>
+                    </label>
+                  ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <Badge tone="green">
+                <Icon name="CheckCircle2" size={13} />
+                Everything is coming together
+              </Badge>
+              <h2 className="mt">Ready for your first hello.</h2>
+              <p className="muted">
+                Review the essentials. You’ll personalize invitations in your
+                campaign workspace.
+              </p>
+              <div className="review-summary">
+                {[
+                  ["Campaign", title],
+                  ["Product", product.name],
+                  [
+                    "Format",
+                    type === "Fixed"
+                      ? "Fixed-fee collaboration"
+                      : "UGC content creation",
+                  ],
+                  ["Market", market],
+                  ["Timeline", `${start} → ${end}`],
+                  ["Deliverables", deliverable],
+                  ["Campaign budget", money(Number(budget))],
+                  ["Estimated creator fees", money(fees)],
+                ].map(([k, v]) => (
+                  <div key={k}>
+                    <span>{k}</span>
+                    <strong>{v}</strong>
+                  </div>
+                ))}
+              </div>
+              <div className="selected-people">
+                {creators
+                  .filter((c) => selected.includes(c.id))
+                  .map((c) => (
+                    <div key={c.id}>
+                      <Avatar id={c.id} size={38} />
+                      <span>{c.name}</span>
+                      <Badge tone="green">{c.match}% fit</Badge>
+                    </div>
+                  ))}
+              </div>
+              <label className="checkbox-label approval-checkbox">
+                <Checkbox
+                  checked={accepted}
+                  onChange={(e) => setAccepted(e.target.checked)}
+                />
+                <span>
+                  I approve this brief, creator shortlist and campaign budget.
+                  Invitations will be reviewed before sending.
+                </span>
+              </label>
+            </>
+          )}
+          {error && (
+            <p className="form-error" role="alert">
+              <Icon name="AlertCircle" size={16} />
+              {error}
+            </p>
+          )}
+          <div className="wizard-actions">
+            <Button
+              variant="secondary"
+              onClick={() =>
+                step ? setStep(step - 1) : router.push("/campaigns")
+              }
+            >
+              {step ? "Back" : "Cancel"}
+            </Button>
+            <span>Step {step + 1} of 4</span>
+            {step < 3 ? (
+              <Button onClick={next}>
+                {step === 1
+                  ? "Approve brief & continue"
+                  : step === 2
+                    ? "Approve shortlist"
+                    : "Continue"}
+                <Icon name="ArrowRight" size={16} />
+              </Button>
+            ) : (
+              <Button disabled={!accepted || !!busy} onClick={() => save()}>
+                Create campaign
+                <Icon name="ArrowUpRight" size={16} />
+              </Button>
+            )}
+          </div>
+        </Card>
+        <aside className="wizard-aside">
+          <div className="aside-brand">
+            <span className="workspace-icon">{tenant.initials}</span>
+            <div>
+              <strong>{tenant.name}</strong>
+              <small>Your brand, your story.</small>
+            </div>
+          </div>
+          <div className="aside-note">
+            <Icon name="Lightbulb" size={22} />
+            <h3>
+              A clear direction.
+              <br />
+              Room to be themselves.
+            </h3>
+            <p>
+              The best collaborations give creators the essentials — and trust
+              them with the storytelling.
+            </p>
+          </div>
+          <div className="wizard-budget">
+            <span className="eyebrow">BUDGET AT A GLANCE</span>
+            <div>
+              <span>Campaign budget</span>
+              <strong>{money(Number(budget) || 0)}</strong>
+            </div>
+            <div>
+              <span>Estimated creator fees</span>
+              <strong>{money(fees)}</strong>
+            </div>
+            <div className="progress">
+              <span
+                style={{
+                  width: `${Math.min(100, (fees / Number(budget)) * 100) || 0}%`,
+                  background:
+                    fees > Number(budget) ? "var(--danger)" : undefined,
+                }}
+              />
+            </div>
+            <p className={fees > Number(budget) ? "form-error" : "muted"}>
+              {money((Number(budget) || 0) - fees)} available
+            </p>
+          </div>
+          <div className="source-note">
+            <Icon name="Lock" size={14} />
+            Nothing is sent until you approve it.
+          </div>
+        </aside>
+      </div>
+    </>
+  );
+}

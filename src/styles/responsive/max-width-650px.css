@@ -1,0 +1,22 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
+@media (max-width: 650px) {
+  .opportunity-market {
+    @apply ml-[16px] mr-[16px];
+  }
+  .opportunity-evidence-row {
+    grid-template-columns: 1fr;
+    @apply gap-[8px];
+  }
+  .opportunity-handoff {
+    @apply flex-wrap;
+  }
+  .opportunity-handoff > div {
+    flex: 1;
+    @apply min-w-[180px];
+  }
+  .opportunity-handoff > .badge {
+    @apply ml-0;
+  }
+}

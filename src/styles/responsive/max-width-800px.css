@@ -1,0 +1,242 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
+@media (max-width: 800px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.25s;
+    @apply w-[235px] pt-[29px] px-[17px] pb-0;
+  }
+  .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+  .sidebar-backdrop {
+    @apply fixed;
+    inset: 0;
+    @apply bg-overlay;
+    backdrop-filter: blur(2px);
+    @apply z-[39];
+  }
+  .workspace-main {
+    @apply ml-0;
+  }
+  .mobile-menu {
+    @apply flex;
+  }
+  .nav-item {
+    @apply text-[12px];
+  }
+  .plan-card strong {
+    @apply text-[10px];
+  }
+  .sidebar-bottom > .nav-item {
+    @apply text-[10px];
+  }
+  .workspace-switch strong {
+    @apply text-[12px];
+  }
+  .workspace-switch small {
+    @apply text-[10px];
+  }
+  .sidebar-user strong {
+    @apply text-[11px];
+  }
+  .sidebar-user small {
+    @apply text-[10px];
+  }
+  .topbar {
+    @apply h-[62px] py-0 px-[22px];
+  }
+  .breadcrumbs {
+    @apply gap-[10px];
+  }
+  .topbar-actions {
+    @apply gap-[12px];
+  }
+  .topbar-actions > .badge {
+    @apply hidden;
+  }
+  .main-content {
+    @apply pt-[27px] px-[22px] pb-[35px];
+  }
+  .page-head h1 {
+    @apply text-[28px];
+  }
+  .hero-copy h2 {
+    @apply text-[26px];
+  }
+  .hero-copy h2 em {
+    @apply text-[31px];
+  }
+  .hero-kicker {
+    @apply text-[10px];
+  }
+  .floating-insight {
+    @apply right-[5px] min-w-[245px];
+  }
+  .floating-match {
+    @apply right-[17px];
+  }
+  .orb-one {
+    @apply right-[20%];
+  }
+  .hero-proof {
+    @apply text-[10px];
+  }
+  .overview-hero {
+    grid-template-columns: 1.2fr 1fr;
+    @apply min-h-[300px];
+  }
+  .campaign-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .creators-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .creator-photo {
+    @apply h-[190px];
+  }
+  .creator-name > button {
+    @apply text-[11px];
+  }
+  .creator-stats strong {
+    @apply text-[12px];
+  }
+  .creator-card-bottom > span strong {
+    @apply text-[10px];
+  }
+  .intelligence-grid {
+    grid-template-columns: 1fr;
+  }
+  .review-layout {
+    grid-template-columns: minmax(0, 1fr) 250px;
+  }
+  .review-list > button {
+    @apply min-w-[220px];
+  }
+  .dialog-drawer {
+    @apply w-[520px];
+  }
+  .selection-bar {
+    @apply left-[50%] max-w-[95vw];
+  }
+  .app-footer {
+    @apply my-0 mx-[22px];
+  }
+  .topbar .creator-switch {
+    @apply text-[10px];
+  }
+  .page-head .head-actions > .badge {
+    @apply text-[10px];
+  }
+  .creator-header {
+    @apply py-[20px] px-[23px];
+  }
+  .creator-header > .inline-group > .badge {
+    @apply hidden;
+  }
+  .creator-header .brand small {
+    @apply text-[10px];
+  }
+  .creator-header .creator-brand-divider {
+    @apply my-0 mx-[7px];
+  }
+  .creator-main {
+    @apply pt-[30px] px-[23px] pb-[45px];
+  }
+  .creator-task-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .creator-brief-panel {
+    @apply grid;
+    grid-template-columns: 1fr 1fr;
+    @apply gap-[20px];
+  }
+  .creator-collaborations {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .creator-welcome-art {
+    @apply w-[200px] h-[150px];
+  }
+  .creator-welcome-art > span {
+    @apply text-[19px];
+  }
+  .creator-welcome-art > svg {
+    @apply w-[35px];
+  }
+  .creator-welcome h1 {
+    @apply text-[33px];
+  }
+  .creator-welcome h1 em {
+    @apply text-[40px];
+  }
+  .creator-welcome p {
+    @apply text-[11px];
+  }
+  .creator-steps {
+    @apply gap-[23px];
+  }
+  .onboarding-story {
+    @apply p-[33px];
+  }
+  .onboarding-form {
+    @apply py-[35px] px-[28px];
+  }
+  .onboarding-story h1 {
+    @apply text-[39px];
+  }
+  .onboarding-story h1 em {
+    @apply text-[46px];
+  }
+  .onboarding-people {
+    @apply flex-col items-start gap-[14px];
+  }
+  .onboarding-form h2 {
+    @apply text-[22px];
+  }
+  .onboarding-themes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .onboarding-form .checkbox-label {
+    @apply text-[10px];
+  }
+  .onboarding-steps {
+    @apply gap-[15px];
+  }
+  .onboarding-steps > span {
+    @apply text-[10px] gap-[5px];
+  }
+  .onboarding-steps b {
+    @apply w-[20px] h-[20px];
+  }
+  .creator-join {
+    @apply gap-[30px] py-[45px] px-[25px];
+  }
+  .creator-join-art h1 {
+    @apply text-[34px];
+  }
+  .creator-join-art h1 em {
+    @apply text-[41px];
+  }
+  .creator-join-art > p {
+    @apply text-[11px];
+  }
+  .creator-join > .panel {
+    @apply p-[25px];
+  }
+  .join-portraits {
+    @apply gap-[15px] pl-0;
+  }
+  .join-portraits img {
+    @apply w-[110px] h-[145px];
+  }
+  .creator-join > .panel > h2 {
+    @apply text-[21px];
+  }
+  .creator-payment-row {
+    @apply gap-[15px] p-[20px];
+  }
+  .creator-wallet {
+    @apply gap-[18px];
+  }
+}

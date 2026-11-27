@@ -1,0 +1,333 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
+/* Overview */
+.overview-hero {
+  @apply grid;
+  grid-template-columns: 1.22fr 1fr;
+  @apply min-h-[298px];
+  background: linear-gradient(115deg, var(--hero-bg), var(--hero-bg-end));
+  @apply border border-solid rounded-[12px] relative overflow-hidden border-accent-border;
+}
+.hero-copy {
+  @apply py-[31px] px-[34px] z-[2];
+}
+.hero-kicker {
+  @apply flex items-center gap-[7px] text-accent-text text-[10px] tracking-[1.3px] font-[550];
+}
+.ai-symbol {
+  @apply grid;
+  place-items: center;
+  @apply text-accent-text w-[23px] h-[23px] rounded-[5px] bg-accent-soft;
+}
+.hero-copy h2 {
+  @apply text-[29px] leading-[1.35] tracking-[-0.8px] font-[500] text-accent-deep mt-[14px];
+}
+.hero-copy h2 em {
+  font-family: var(--serif);
+  @apply font-[420] text-[35px] text-accent-text tracking-[-0.5px];
+}
+.hero-copy p {
+  @apply text-[11px] text-text leading-[1.9] mt-[13px];
+}
+.hero-copy > .btn {
+  @apply mt-[20px] bg-accent text-[10px] py-[11px] px-[14px] min-h-[37px];
+}
+.hero-proof {
+  @apply flex items-center gap-[6px] mt-[16px] text-[10px] text-text;
+}
+.hero-proof .live-dot {
+  @apply w-[4px] h-[4px];
+}
+.hero-proof > span:last-child {
+  @apply ml-[12px] text-text;
+}
+.hero-art {
+  @apply relative min-w-0;
+}
+.orb {
+  @apply absolute rounded-[50%];
+  filter: blur(0.3px);
+}
+.orb-one {
+  @apply w-[250px] h-[250px] right-[25%] top-[40px];
+  background: radial-gradient(
+    circle at 30% 25%,
+    var(--orb-highlight) 0%,
+    var(--orb-light) 28%,
+    var(--orb-mid) 57%,
+    var(--orb-dark) 90%
+  );
+  box-shadow:
+    20px 25px 60px var(--shadow-color),
+    inset -15px -15px 30px var(--shadow-color);
+}
+.orb-two {
+  @apply w-[95px] h-[95px] right-[8%] top-[42px];
+  background: radial-gradient(
+    circle at 30% 25%,
+    var(--orb-highlight),
+    var(--secondary-soft) 40%,
+    var(--ai-mid)
+  );
+  opacity: 0.8;
+}
+.orb-three {
+  @apply w-[65px] h-[65px] bottom-[25px] left-[5%];
+  background: radial-gradient(
+    circle at 25% 20%,
+    var(--orb-highlight),
+    var(--orb-mid) 70%
+  );
+}
+.orbit-line {
+  @apply absolute w-[320px] h-[120px] top-[113px] right-[6%] border border-solid border-line rounded-[50%];
+  transform: rotate(-25deg);
+  opacity: 0.85;
+}
+.floating-insight {
+  @apply absolute top-[86px] right-[21px] min-w-[290px] bg-glass;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 8px 22px var(--shadow-color);
+  @apply border border-solid border-surface rounded-[10px] flex items-center py-[18px] px-[15px] gap-[11px];
+  transform: rotate(-3deg);
+}
+.float-icon {
+  @apply w-[37px] h-[37px] bg-surface-muted text-accent-text grid;
+  place-items: center;
+  @apply rounded-[8px];
+}
+.floating-insight span:not(.float-icon) {
+  @apply block text-[10px] text-text;
+}
+.floating-insight strong {
+  @apply block my-[5px] mx-0 text-[13px] font-[550] text-accent-deep;
+}
+.floating-insight small {
+  @apply text-[10px] text-muted;
+}
+.floating-insight small b {
+  @apply text-ink text-[10px] mr-[2px];
+}
+.floating-insight > svg {
+  @apply text-chart ml-[10px] w-[60px];
+}
+.floating-match {
+  @apply absolute right-[30px] bottom-[47px] flex gap-[12px] items-center bg-glass py-[14px] px-[16px] border border-solid border-surface rounded-[9px];
+  box-shadow: 0 7px 20px var(--shadow-color);
+  transform: rotate(4deg);
+  @apply min-w-[242px];
+}
+.small-avatars {
+  @apply flex pl-[8px];
+}
+.small-avatars .avatar {
+  border: 2px solid var(--surface);
+  @apply ml-[-9px];
+}
+.floating-match > span {
+  @apply text-[10px] text-text leading-[1.8];
+}
+.floating-match strong {
+  @apply text-[10px] text-accent-text font-[550];
+}
+.floating-match .match-star {
+  @apply text-[30px] text-accent-text ml-[5px];
+}
+.art-cross {
+  @apply absolute top-[40px] right-[40%] text-[27px] text-accent-text z-[1];
+}
+.metrics-grid {
+  @apply grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  @apply gap-[14px] my-[23px] mx-0;
+}
+.metric {
+  @apply pt-[20px] px-[20px] pb-[18px] border border-solid border-line rounded-[9px] bg-surface min-w-0;
+}
+.metric-label {
+  @apply flex items-center justify-between text-muted text-[10px];
+}
+.metric-label svg {
+  @apply text-accent-text;
+}
+.metric-value {
+  @apply text-[29px] font-[540] tracking-[-1px] mt-[12px] mx-0 mb-[10px] text-accent-deep leading-[1.2];
+}
+.metric-bottom {
+  @apply relative flex items-center gap-[6px] text-[10px] text-text min-h-[14px];
+}
+.metric-bottom .positive {
+  @apply text-[10px];
+}
+.metric-bottom > span {
+  @apply max-w-[80%];
+}
+.metric-bottom > .positive + span {
+  @apply max-w-[50%];
+}
+.sparkline {
+  @apply w-[50px] h-[17px] absolute right-0 bottom-[1px];
+  stroke: var(--chart-secondary);
+  fill: none;
+  stroke-width: 1.6;
+}
+.metric-bottom:has(.positive) .sparkline {
+  @apply w-[33px];
+}
+.dashboard-middle {
+  @apply grid;
+  grid-template-columns: 1.55fr 1fr;
+  @apply gap-[20px] mt-[5px];
+}
+.attention-panel .panel-head {
+  @apply py-[20px] px-[22px];
+}
+.attention-panel .panel-head h3 {
+  @apply text-[12px];
+}
+.attention-panel .small-icon {
+  @apply w-[27px] h-[27px];
+}
+.count-bubble {
+  @apply text-[10px] min-w-[17px] py-[2px] px-[4px] text-center text-amber bg-warning-soft rounded-[4px];
+}
+.attention-row {
+  @apply flex items-center gap-[12px] py-[18px] px-[23px];
+  border-top: 1px solid var(--line);
+}
+.attention-row:hover {
+  @apply bg-surface-soft;
+}
+.attention-row > div {
+  flex: 1;
+  @apply min-w-0;
+}
+.attention-row strong {
+  @apply block text-[10px] text-ink;
+}
+.attention-row > div > span {
+  @apply flex items-center gap-[6px] text-[10px] text-text mt-[6px];
+}
+.attention-row i {
+  font-style: normal;
+  @apply text-text;
+}
+.attention-row .badge {
+  @apply text-[10px] py-[5px] px-[6px];
+}
+.attention-row > svg {
+  @apply text-text;
+}
+.attention-footer {
+  @apply flex gap-[6px] items-center text-[10px] text-ai-text bg-ai-light py-[13px] px-[22px];
+  border-top: 1px solid var(--ai-border);
+}
+.next-idea {
+  @apply relative overflow-hidden border border-solid border-line rounded-[10px] bg-secondary-soft min-h-[226px] p-[23px];
+  isolation: isolate;
+}
+.next-idea > .eyebrow {
+  @apply text-[10px] text-accent-muted;
+}
+.next-idea h3 {
+  font-family: var(--serif);
+  @apply text-[27px] font-[450] leading-[1.1] text-accent-deep mt-[14px] tracking-[-0.4px];
+}
+.next-idea p {
+  @apply text-[10px] max-w-[58%] text-text leading-[1.8] my-[12px] mx-0;
+}
+.next-idea .text-link {
+  @apply text-[10px] text-accent-text max-w-[70%] relative z-[2];
+}
+.idea-image {
+  @apply absolute right-[-2px] bottom-0 h-[87%] w-[40%] z-[-1] overflow-hidden;
+  border-top-left-radius: 80px;
+}
+.idea-image img {
+  @apply h-full w-full;
+  object-position: 50% 30%;
+  opacity: 0.75;
+}
+.idea-image:after {
+  content: "";
+  @apply absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--secondary-soft), transparent 60%);
+}
+.idea-image span {
+  font-family: var(--serif);
+  @apply absolute bottom-[13px] right-[9px] italic text-on-accent text-[14px];
+  transform: rotate(-8deg);
+  @apply z-[1];
+}
+.campaign-grid {
+  @apply grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  @apply gap-[20px];
+}
+.campaign-card {
+  @apply block bg-surface border border-solid border-line rounded-[10px] overflow-hidden;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.campaign-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px var(--shadow-color);
+}
+.campaign-cover {
+  @apply h-[140px] relative bg-surface-muted overflow-hidden;
+}
+.campaign-cover img {
+  @apply h-full w-full;
+  object-position: 50% 55%;
+  transition: transform 0.5s;
+  filter: saturate(0.7);
+}
+.campaign-card:hover .campaign-cover img {
+  transform: scale(1.035);
+}
+.campaign-cover:after {
+  content: "";
+  @apply absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 60%, var(--image-overlay));
+}
+.campaign-cover .badge {
+  @apply absolute left-[13px] top-[13px] text-[10px] bg-glass border border-solid border-glass-soft z-[1];
+}
+.cover-type {
+  @apply absolute right-[12px] top-[13px] text-text bg-glass rounded-[4px] py-[5px] px-[7px] text-[10px] z-[1];
+}
+.campaign-card-body {
+  @apply p-[18px];
+}
+.campaign-card-body h3 {
+  @apply text-[14px] mt-[7px] text-ink;
+}
+.campaign-card .card-eyebrow {
+  @apply text-[10px] tracking-[1.1px] text-muted;
+}
+.card-meta {
+  @apply flex gap-[15px] text-[10px] text-muted mt-[12px];
+}
+.card-meta > span {
+  @apply flex items-center gap-[4px];
+}
+.campaign-card .progress {
+  @apply h-[3px] mt-[17px];
+}
+.campaign-card .progress span {
+  @apply bg-accent-mid;
+}
+.campaign-card-footer {
+  border-top: 1px solid var(--line);
+  @apply flex items-center gap-[8px] mt-[18px] pt-[13px] text-text text-[10px];
+}
+.campaign-card-footer strong {
+  @apply ml-auto text-ink text-[11px];
+}
+.campaign-card-footer .avatar {
+  @apply w-[23px] h-[23px];
+}

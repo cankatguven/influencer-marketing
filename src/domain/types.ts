@@ -1,0 +1,157 @@
+import type { Theme } from "@/design-system/themes";
+export type Permission =
+  "campaigns" | "reviews" | "outreach" | "finance" | "team" | "settings";
+export type Stage =
+  | "invited"
+  | "declined"
+  | "contract"
+  | "script"
+  | "script_review"
+  | "script_revision"
+  | "content"
+  | "content_review"
+  | "content_revision"
+  | "publish"
+  | "published"
+  | "paid";
+export type { Theme } from "@/design-system/themes";
+export type Member = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  permissions: Permission[];
+  active: boolean;
+};
+export type Product = {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  trend: number;
+  description: string;
+};
+export type Opportunity = {
+  id: string;
+  tenantId: string;
+  productId: string;
+  productName: string;
+  market: string;
+  createdAt: string;
+  title: string;
+  direction: string;
+  rationale: string;
+  recommendation: string;
+  signal: string;
+  comparison: string;
+  creatorIds: string[];
+  coverage: "Directional" | "Limited evidence";
+  evidence: { label: string; source: string; finding: string }[];
+  limitation: string;
+};
+export type Tenant = {
+  id: string;
+  name: string;
+  initials: string;
+  industry: string;
+  theme: Theme;
+  font: string;
+  plan: string;
+  credits: number;
+  types: ("Fixed" | "UGC")[];
+  members: Member[];
+  products: Product[];
+  knowledge: string;
+  markets: string[];
+  shortlist: string[];
+  agents: Record<string, boolean>;
+  ruleVersion: number;
+  ruleDismissed: boolean;
+};
+export type Creator = {
+  id: string;
+  name: string;
+  handle: string;
+  image: string;
+  country: string;
+  city: string;
+  category: string;
+  platform: string;
+  followers: number;
+  engagement: number;
+  quality: number;
+  match: number;
+  fee: number;
+  bio: string;
+  audience: number;
+  language: string;
+};
+export type Message = {
+  id: string;
+  sender: "brand" | "creator";
+  text: string;
+  channel: string;
+  time: string;
+};
+export type Participation = {
+  creatorId: string;
+  stage: Stage;
+  fee: number;
+  script: string;
+  feedback: string;
+  version: number;
+  messages: Message[];
+  signedName?: string;
+  fileName?: string;
+  fileId?: string;
+  publishedUrl?: string;
+  paymentDetails?: string;
+  invoice?: string;
+  paymentDate?: string;
+};
+export type Campaign = {
+  id: string;
+  tenantId: string;
+  title: string;
+  type: "Fixed" | "UGC";
+  status: "Draft" | "Active" | "Paused" | "Completed" | "Archived";
+  productId: string;
+  product: string;
+  market: string;
+  currency: string;
+  budget: number;
+  start: string;
+  end: string;
+  brief: string;
+  objective: string;
+  deliverable: string;
+  selected: string[];
+  participants: Participation[];
+  cover: string;
+  reach: number;
+  engagement: number;
+  briefApproved: boolean;
+  shortlistApproved: boolean;
+  opportunity?: Opportunity;
+};
+export type Decision = {
+  id: string;
+  tenantId: string;
+  campaignId?: string;
+  agent: string;
+  action: string;
+  reason: string;
+  time: string;
+};
+export type AppState = {
+  version: 3;
+  activeTenant: string;
+  activeCreator: string;
+  memberId: string;
+  mode: "brand" | "creator";
+  tenants: Tenant[];
+  campaigns: Campaign[];
+  decisions: Decision[];
+  opportunities?: Opportunity[];
+  creatorProfile: { name: string; email: string; registered: boolean };
+};

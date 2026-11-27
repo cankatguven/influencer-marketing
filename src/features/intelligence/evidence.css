@@ -1,0 +1,73 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
+/* Opportunity reasoning follows the workspace palette. */
+.opportunity-market {
+  @apply flex flex-wrap items-center;
+  gap: 10px 16px;
+  @apply mt-0 mx-[25px] mb-[20px] p-[16px] border border-solid border-line rounded-[12px] bg-accent-soft;
+}
+.opportunity-market label {
+  @apply text-[12px] font-[600] text-ink;
+}
+.opportunity-market .select-trigger {
+  @apply w-auto min-w-[150px] max-w-full ml-auto;
+}
+.opportunity-market p {
+  flex-basis: 100%;
+  @apply m-0 text-muted text-[11px];
+}
+.opportunity-evidence {
+  @apply my-[18px] mx-0 border border-solid border-ai-border rounded-[12px] bg-surface overflow-hidden;
+}
+.opportunity-evidence summary {
+  @apply flex flex-wrap justify-between items-center gap-[10px] p-[15px] cursor-pointer text-ink text-[12px] font-[600];
+}
+.opportunity-evidence summary > span:first-child {
+  @apply flex items-center gap-[8px];
+}
+.opportunity-evidence summary::after {
+  content: "+";
+  @apply text-ai;
+}
+.opportunity-evidence[open] summary::after {
+  content: "−";
+}
+.opportunity-evidence summary .badge {
+  @apply ml-auto;
+}
+.opportunity-evidence-row {
+  @apply grid;
+  grid-template-columns: minmax(120px, 1fr) 2fr;
+  @apply gap-[18px];
+  border-top: 1px solid var(--line);
+  @apply py-[14px] px-0;
+}
+.opportunity-evidence-row h4 {
+  @apply m-0 text-[12px] text-ink font-[600];
+}
+.opportunity-evidence-row small {
+  @apply block mt-[6px] text-[10px] leading-[1.6] text-muted font-[400];
+}
+.opportunity-evidence-row p {
+  @apply text-[11px] leading-[1.8] text-text m-0;
+  overflow-wrap: anywhere;
+}
+.opportunity-limit {
+  @apply flex gap-[8px] m-0 p-[12px] bg-ai-soft rounded-[8px] text-[10px] leading-[1.8] text-ai-text;
+}
+.opportunity-limit svg {
+  @apply shrink-0 mt-[2px];
+}
+.opportunity-handoff {
+  @apply flex items-center gap-[14px] p-[20px] mb-[24px] border border-solid border-ai-border bg-ai-soft rounded-[14px];
+}
+.opportunity-handoff strong {
+  @apply text-[14px] text-ai;
+}
+.opportunity-handoff p {
+  @apply mt-[6px] mx-0 mb-0 text-[12px] leading-[1.7] text-ai-text;
+}
+.opportunity-handoff > .badge {
+  @apply ml-auto shrink-0;
+}

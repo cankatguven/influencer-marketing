@@ -1,0 +1,384 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
+/* Campaigns */
+.campaign-summary {
+  @apply grid;
+  grid-template-columns: repeat(4, 1fr);
+  @apply border border-solid border-line rounded-[10px] bg-surface py-[23px] px-[5px];
+}
+.campaign-summary > div {
+  @apply flex items-center gap-[11px] py-0 px-[20px];
+}
+.campaign-summary > div + div {
+  border-left: 1px solid var(--line);
+}
+.campaign-summary strong {
+  @apply text-[23px] font-[500] text-ink tracking-[-0.7px];
+}
+.campaign-summary > div > span:last-child {
+  @apply text-[10px] text-text max-w-[52px] leading-[1.7];
+}
+.wizard-progress {
+  @apply flex border border-solid border-line rounded-[10px] bg-surface py-[20px] px-[24px] mb-[27px];
+}
+.wizard-progress > button {
+  @apply flex items-center gap-[11px];
+  flex: 1;
+  @apply text-left p-0;
+}
+.wizard-progress > button > span {
+  @apply w-[29px] h-[29px] border border-solid border-line rounded-[50%] grid;
+  place-items: center;
+  @apply text-text text-[10px];
+}
+.wizard-progress > button small {
+  @apply block text-[10px] tracking-[1px] text-muted;
+}
+.wizard-progress > button strong {
+  @apply block text-[10px] font-[500] text-ink mt-[4px];
+}
+.wizard-progress > button > svg {
+  margin: auto;
+  @apply text-text;
+}
+.wizard-progress > button.current > span {
+  @apply text-on-accent bg-accent border-accent;
+}
+.wizard-progress > button.current strong {
+  @apply text-accent-text;
+}
+.wizard-progress > button.complete > span {
+  @apply bg-accent-soft border-line-strong text-accent-text;
+}
+.wizard-layout {
+  @apply grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  @apply gap-[24px];
+}
+.wizard-panel {
+  @apply p-[29px];
+}
+.wizard-panel > h2 {
+  @apply mb-[7px];
+}
+.wizard-panel > .muted {
+  @apply mb-[25px];
+}
+.wizard-panel .field {
+  @apply my-[22px] mx-0;
+}
+.wizard-panel .form-grid .field {
+  @apply my-[11px] mx-0;
+}
+.format-options {
+  @apply grid;
+  grid-template-columns: 1fr;
+  @apply gap-[10px];
+}
+.format-options > button {
+  @apply flex items-center gap-[15px] p-[18px] border border-solid border-line rounded-[8px] text-left bg-surface-soft text-text;
+}
+.format-options > button.selected {
+  @apply border-accent bg-surface-muted;
+  box-shadow: 0 0 0 1px var(--accent-border);
+}
+.format-options > button > span:nth-child(2) {
+  flex: 1;
+}
+.format-options strong {
+  @apply block text-[12px] font-[500] text-ink;
+}
+.format-options small {
+  @apply block text-[10px] font-[400] mt-[4px] text-muted;
+}
+.radio-mark {
+  @apply block w-[15px] h-[15px] border border-solid border-line-strong rounded-[50%] shrink-0;
+}
+.selected .radio-mark {
+  border: 4px solid var(--accent);
+  @apply bg-surface;
+}
+.wizard-aside {
+  align-self: start;
+  @apply py-[3px] px-0;
+}
+.aside-brand {
+  @apply flex items-center gap-[12px] pt-[10px] px-0 pb-[22px];
+  border-bottom: 1px solid var(--line);
+}
+.aside-brand strong {
+  @apply block text-[12px] text-ink;
+}
+.aside-brand small {
+  @apply block text-[10px] text-muted mt-[4px];
+}
+.aside-note {
+  @apply py-[24px] px-0;
+}
+.aside-note > svg {
+  @apply text-text;
+}
+.aside-note h3 {
+  @apply text-[17px];
+  font-family: var(--serif);
+  @apply font-[450] leading-[1.4] text-ink mt-[13px] mx-0 mb-[10px];
+}
+.aside-note p {
+  @apply text-[11px] text-text leading-[1.9];
+}
+.wizard-budget {
+  border-block: 1px solid var(--line);
+  @apply py-[24px] px-0;
+}
+.wizard-budget .eyebrow {
+  @apply text-[10px];
+}
+.wizard-budget > div:not(.progress) {
+  @apply flex justify-between my-[16px] mx-0 text-[10px] text-text;
+}
+.wizard-budget strong {
+  @apply text-ink;
+}
+.wizard-budget p {
+  @apply text-[10px] mt-[12px];
+}
+.wizard-aside > .source-note {
+  @apply text-[10px];
+}
+.wizard-actions {
+  @apply flex items-center justify-between;
+  border-top: 1px solid var(--line);
+  @apply pt-[23px] mt-[25px] gap-[15px];
+}
+.wizard-actions > span {
+  @apply text-[10px] text-text;
+}
+.brief-editor {
+  @apply w-full p-[20px] leading-[1.9] text-[12px] text-text bg-surface-soft border-line min-h-[300px];
+}
+.editor-footer {
+  @apply flex items-center justify-between py-[10px] px-0 text-[10px] text-text;
+}
+.editor-footer > span:last-child {
+  @apply flex items-center gap-[5px];
+}
+.wizard-creator {
+  @apply flex items-center gap-[13px] p-[16px] border border-solid border-line rounded-[9px] cursor-pointer;
+}
+.wizard-creator.selected {
+  @apply bg-accent-light border-accent;
+}
+.wizard-creator > div {
+  flex: 1;
+}
+.wizard-creator > div > strong {
+  @apply flex items-center gap-[9px] text-[12px] text-ink;
+}
+.wizard-creator > div > span {
+  @apply block text-[10px] text-text my-[6px] mx-0;
+}
+.wizard-creator small {
+  @apply text-[10px] text-muted leading-[1.7];
+}
+.wizard-creator .badge {
+  @apply text-[10px];
+}
+.wizard-creator > b {
+  @apply text-[12px] text-text;
+}
+.review-summary {
+  @apply my-[24px] mx-0;
+  border-block: 1px solid var(--line);
+  @apply py-[8px] px-0;
+}
+.review-summary > div {
+  @apply flex justify-between gap-[20px] py-[12px] px-0 text-[11px] leading-[1.6];
+}
+.review-summary > div > span {
+  @apply text-text;
+}
+.review-summary strong {
+  @apply font-[500] text-ink text-right max-w-[65%];
+  overflow-wrap: anywhere;
+}
+.selected-people {
+  @apply flex gap-[12px] flex-wrap;
+}
+.selected-people > div {
+  @apply flex items-center gap-[8px] border border-solid border-line rounded-[8px] p-[10px] text-[10px] text-text;
+}
+.selected-people .badge {
+  @apply text-[10px];
+}
+.approval-checkbox {
+  @apply p-[18px] rounded-[8px] bg-surface-muted border border-solid border-line mt-[24px] text-text text-[11px];
+}
+.campaign-detail-head {
+  @apply flex items-center gap-[20px] mb-[27px];
+}
+.campaign-detail-image {
+  @apply h-[82px] w-[82px] shrink-0;
+  border: 4px solid var(--surface);
+  @apply rounded-[14px];
+  box-shadow: 0 2px 6px var(--shadow-color);
+  @apply overflow-hidden;
+}
+.campaign-detail-image img {
+  @apply h-full w-full;
+  filter: saturate(0.7);
+}
+.campaign-detail-head h1 {
+  @apply text-[27px] mt-[7px] mx-0 mb-[9px];
+}
+.campaign-detail-head .eyebrow {
+  @apply text-[10px];
+}
+.campaign-detail-head .badge {
+  @apply text-[10px];
+}
+.detail-meta {
+  @apply flex items-center gap-[15px] text-[10px] text-text flex-wrap;
+}
+.detail-meta > span {
+  @apply flex items-center gap-[5px];
+}
+.detail-head-actions {
+  @apply flex items-center gap-[8px] ml-auto;
+}
+.detail-head-actions .btn {
+  @apply text-[10px] min-h-[34px];
+}
+.detail-head-actions .select-trigger {
+  @apply text-[10px];
+  padding-block: 9px;
+  @apply bg-surface;
+}
+.campaign-journey {
+  @apply flex border border-solid border-line rounded-[9px] bg-surface py-[22px] px-[16px];
+}
+.campaign-journey > button {
+  @apply flex items-center gap-[9px];
+  flex: 1;
+  @apply text-left py-0 px-[6px];
+}
+.journey-icon {
+  @apply w-[32px] h-[32px] rounded-[8px] bg-surface-muted text-text grid;
+  place-items: center;
+  @apply shrink-0;
+}
+.campaign-journey .done .journey-icon {
+  @apply text-text bg-surface-muted;
+}
+.campaign-journey strong {
+  @apply block text-[10px] text-ink font-[500];
+}
+.campaign-journey small {
+  @apply block text-[10px] leading-[1.7] text-muted mt-[4px];
+}
+.campaign-journey > button > svg {
+  @apply ml-auto text-text mr-[4px];
+}
+.participant-row {
+  @apply flex items-center gap-[13px] py-[20px] px-[24px];
+  border-top: 1px solid var(--line);
+}
+.participant-row > div {
+  flex: 1;
+}
+.participant-row strong {
+  @apply text-[12px] text-ink;
+}
+.participant-row > div > span {
+  @apply block mt-[5px] text-[10px] text-text;
+}
+.participant-row .badge {
+  @apply text-[10px];
+}
+.shortlist-row {
+  @apply flex items-center gap-[16px] py-[22px] px-[24px];
+  border-top: 1px solid var(--line);
+}
+.shortlist-row > div {
+  flex: 1;
+}
+.shortlist-row > div > strong {
+  @apply flex items-center gap-[9px] text-[12px] text-ink;
+}
+.shortlist-row p {
+  @apply text-[10px] text-text mt-[7px];
+}
+.shortlist-row > div > span {
+  @apply text-[10px] text-text leading-[1.9];
+}
+.shortlist-row > strong {
+  @apply text-[13px] text-ink;
+}
+.shortlist-row .badge {
+  @apply text-[10px];
+}
+.outreach-layout {
+  @apply grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  @apply gap-[22px];
+}
+.channel-options {
+  @apply flex gap-[9px];
+}
+.channel-options > button {
+  @apply flex gap-[8px] items-center py-[11px] px-[15px] border border-solid border-line rounded-control text-[11px] text-text;
+}
+.channel-options > button.selected {
+  @apply border-accent bg-accent-light text-accent-text;
+}
+.outreach-editor {
+  @apply w-full mt-[14px] leading-[1.9] text-[12px] text-text;
+}
+.recipient-list {
+  @apply my-[21px] mx-0;
+}
+.recipient-list > label {
+  @apply flex items-center gap-[10px] py-[14px] px-0;
+  border-bottom: 1px solid var(--line);
+  @apply cursor-pointer;
+}
+.recipient-list strong {
+  @apply block text-[10px] text-ink;
+}
+.recipient-list small {
+  @apply block text-[10px] text-muted mt-[4px];
+}
+.terms-summary {
+  @apply py-[20px] px-[17px] rounded-[8px] bg-surface-muted text-text;
+}
+.terms-summary > svg {
+  @apply mb-[10px];
+}
+.terms-summary h4 {
+  @apply text-[11px] text-ink;
+}
+.terms-summary p {
+  @apply text-[10px] leading-[2] mt-[9px] text-text;
+}
+.budget-total {
+  border-top: 1px solid var(--line);
+  @apply mt-[23px] pt-[20px];
+}
+.budget-total span {
+  @apply block text-[10px] text-text;
+}
+.budget-total strong {
+  @apply block text-[17px] text-ink font-[500] mt-[9px];
+}
+.invitation-previews {
+  @apply max-h-[52vh] overflow-auto flex flex-col gap-[17px];
+}
+.invitation-previews > div {
+  @apply border border-solid border-line rounded-[8px] p-[21px] bg-surface-soft;
+}
+.invitation-previews .inline-group strong {
+  @apply text-[12px] text-ink;
+}
+.invitation-previews pre {
+  @apply text-[11px] text-text mt-[17px] mx-0 mb-0;
+}

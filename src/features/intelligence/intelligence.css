@@ -1,0 +1,358 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
+/* Intelligence and agents */
+.intelligence-grid {
+  @apply grid;
+  align-items: start;
+  grid-template-columns: 1fr 310px;
+  @apply gap-[21px];
+}
+.intelligence-main > .panel-head {
+  @apply p-[25px];
+}
+.large-ai-icon {
+  @apply h-[43px] w-[43px] rounded-[12px] grid;
+  place-items: center;
+  @apply text-ai bg-ai-soft shrink-0;
+}
+.product-selector {
+  @apply grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  @apply gap-[10px] pt-0 px-[25px] pb-[24px];
+}
+.product-selector > button {
+  @apply text-left border border-solid border-line bg-surface-soft rounded-[9px] p-[15px] flex flex-col gap-[7px];
+}
+.product-selector > button.selected {
+  @apply border-accent;
+  box-shadow: 0 0 0 1px var(--accent-border);
+  @apply bg-accent-light;
+}
+.product-selector strong {
+  @apply text-[11px] leading-[1.5];
+}
+.product-selector small {
+  @apply text-[10px] text-muted;
+}
+.product-selector .positive {
+  @apply text-[10px] mt-[5px];
+}
+.product-thumbnail {
+  @apply h-[55px] w-[50px] grid;
+  place-items: center;
+  @apply bg-accent-soft text-text rounded-[8px] mb-[7px];
+}
+.product-cream {
+  @apply bg-accent-soft text-text;
+}
+.product-cleanser {
+  @apply bg-accent-soft text-text;
+}
+.analysis-prompt {
+  border-top: 1px solid var(--line);
+  @apply bg-surface-soft p-[24px] flex items-center gap-[20px] justify-between;
+}
+.analysis-prompt h3 {
+  @apply text-[12px];
+}
+.analysis-prompt p {
+  @apply text-[10px] text-muted mt-[5px] max-w-[370px];
+}
+.ai-result {
+  @apply bg-ai-light border border-solid border-ai-border rounded-[9px] p-[20px] my-[20px] mx-0 text-ai-text;
+}
+.intelligence-main > .ai-result {
+  @apply mt-[20px] mx-[25px] mb-[25px];
+}
+.ai-result-title {
+  @apply flex items-center gap-[8px] text-[12px] mb-[13px] text-ai;
+}
+.ai-result-title > .badge {
+  @apply ml-auto text-[10px];
+}
+.ai-result > p {
+  @apply text-[12px] text-ai-text mt-[10px] mx-0 mb-[15px];
+}
+.ai-footnote {
+  @apply flex gap-[6px];
+  border-top: 1px solid var(--ai-border);
+  @apply text-[10px] text-ai-text pt-[13px] mt-[19px] leading-[1.7];
+}
+.insight-result-grid {
+  @apply grid;
+  grid-template-columns: repeat(3, 1fr);
+  @apply gap-[18px] py-[12px] px-0;
+}
+.insight-result-grid .eyebrow {
+  @apply text-ai-text text-[10px] tracking-[1px];
+}
+.insight-result-grid h4 {
+  @apply text-[21px] font-[500] my-[10px] mx-0 text-ai;
+}
+.insight-result-grid p {
+  @apply text-[10px] text-ai-text leading-[1.9];
+}
+.ai-recommendation {
+  @apply flex items-start gap-[11px];
+  border-top: 1px solid var(--ai-border);
+  @apply mt-[15px] mx-0 mb-[20px] pt-[18px];
+}
+.ai-recommendation svg {
+  @apply mt-[4px];
+}
+.ai-recommendation p {
+  @apply text-[11px] leading-[1.9] text-ai-text;
+}
+.ai-recommendation strong {
+  @apply block text-[11px] mb-[3px] text-ai;
+}
+.signals-panel > .panel-head {
+  @apply p-[23px];
+}
+.signal {
+  @apply flex gap-[13px] p-[22px];
+  border-top: 1px solid var(--line);
+}
+.signal .eyebrow {
+  @apply text-[10px] tracking-[1.2px];
+}
+.signal h4 {
+  @apply text-[11px] my-[6px] mx-0 text-ink;
+}
+.signal p {
+  @apply text-[10px] text-text;
+}
+.signal .positive {
+  @apply text-[11px] mt-[10px] font-[550];
+}
+.signal .positive small {
+  @apply text-[10px] font-[400] text-muted ml-[4px];
+}
+.signals-panel > .source-note {
+  border-top: 1px solid var(--line);
+  @apply py-[14px] px-[22px] m-0 text-[10px];
+}
+.intelligence-bottom {
+  @apply mt-[23px];
+}
+.chart-controls {
+  @apply flex gap-[7px] py-0 px-[23px];
+}
+.chart-controls button {
+  @apply text-[10px] text-text py-[7px] px-[12px] rounded-[5px];
+}
+.chart-controls button.active {
+  @apply bg-accent-soft text-accent-text;
+}
+.chart-title {
+  @apply flex items-center gap-[14px] pt-[20px] px-[25px] pb-[6px];
+}
+.chart-title > strong {
+  @apply text-[30px] font-[500] text-ink tracking-[-1px];
+}
+.chart-title > .badge {
+  @apply text-[10px];
+}
+.trend-chart {
+  @apply flex pt-[15px] pr-[27px] pb-[5px] pl-[20px] gap-[10px] items-stretch h-[184px];
+}
+.trend-chart svg {
+  @apply h-full;
+  width: calc(100% - 30px);
+  @apply overflow-visible;
+}
+.chart-grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+.ask-panel {
+  @apply flex flex-col;
+}
+.ask-panel > .panel-head > svg {
+  @apply text-ai;
+}
+.suggestion-chips {
+  @apply flex flex-wrap gap-[7px] py-0 px-[23px];
+}
+.suggestion-chips button {
+  @apply flex items-center gap-[9px] py-[8px] px-[10px] text-ai-text border border-solid border-ai-border rounded-[6px] bg-ai-light text-[10px];
+}
+.suggestion-chips button:hover {
+  @apply bg-ai-soft;
+}
+.ask-empty {
+  flex: 1;
+  @apply min-h-[200px] flex items-center justify-center gap-[21px];
+}
+.insight-orb {
+  @apply w-[65px] h-[65px] grid;
+  place-items: center;
+  @apply rounded-[50%];
+  background: radial-gradient(
+    circle at 30% 20%,
+    var(--ai-light),
+    var(--ai-soft) 60%,
+    var(--ai-mid)
+  );
+  box-shadow: 5px 8px 20px var(--shadow-color);
+  @apply text-ai;
+}
+.ask-empty p {
+  font-family: var(--serif);
+  @apply text-[22px] text-ai-text leading-[1.4];
+}
+.ask-empty strong {
+  @apply font-[450] text-ai-text;
+}
+.ask-input {
+  @apply flex gap-[9px] items-center border border-solid border-ai-border rounded-control mt-[16px] mx-[23px] mb-0 pt-[6px] pr-[7px] pb-[6px] pl-[13px];
+}
+.ask-input input {
+  border: 0;
+  box-shadow: none;
+  @apply py-[6px] px-0;
+  flex: 1;
+  @apply w-full text-[10px];
+}
+.ask-input button {
+  @apply w-[27px] h-[27px] grid;
+  place-items: center;
+  @apply text-on-accent rounded-[5px] bg-ai;
+}
+.ask-panel > .source-note {
+  @apply mt-[10px] mx-[23px] mb-[20px] text-[10px];
+}
+.answer {
+  @apply py-[20px] px-[23px];
+}
+.answer > p {
+  @apply my-[13px] mx-0 text-ai-text text-[11px] leading-[1.9];
+}
+.answer .muted {
+  @apply text-[10px];
+}
+.feedback-btn {
+  @apply border border-solid border-ai-border text-ai-text text-[10px] py-[5px] px-[8px] rounded-[4px];
+}
+.feedback-btn.selected {
+  @apply bg-ai-soft text-ai;
+}
+.orchestrator {
+  @apply flex items-center gap-[20px] bg-ai-soft border border-solid border-ai-border rounded-card p-[27px];
+}
+.orchestrator-icon {
+  @apply h-[61px] w-[61px];
+  background: radial-gradient(
+    circle at 20% 10%,
+    var(--surface),
+    var(--ai-soft) 80%
+  );
+  @apply grid;
+  place-items: center;
+  @apply shrink-0 rounded-[18px] text-ai;
+  box-shadow: 0 3px 15px var(--shadow-color);
+}
+.orchestrator > div:nth-child(2) {
+  flex: 1;
+}
+.orchestrator .eyebrow {
+  @apply text-ai-text text-[10px];
+}
+.orchestrator h3 {
+  @apply text-[16px] font-[500] text-ai my-[6px] mx-0;
+}
+.orchestrator p {
+  @apply text-[11px] text-ai-text max-w-[580px];
+}
+.approval-gates {
+  @apply grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px 15px;
+  @apply text-[10px] text-ai-text;
+}
+.approval-gates > span {
+  @apply flex items-center gap-[5px];
+}
+.agents-grid {
+  @apply grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  @apply gap-[18px];
+}
+.agent-card {
+  @apply bg-surface border border-solid border-line rounded-[10px] p-[23px];
+}
+.agent-icon {
+  @apply w-[43px] h-[43px] grid;
+  place-items: center;
+  @apply rounded-[12px];
+}
+.color-0 {
+  @apply text-accent-text bg-surface-muted;
+}
+.color-1 {
+  @apply text-ai-text bg-ai-soft;
+}
+.color-2 {
+  @apply text-secondary bg-secondary-soft;
+}
+.color-3 {
+  @apply text-accent-muted bg-surface-muted;
+}
+.agent-card .card-eyebrow {
+  @apply text-[10px];
+}
+.agent-card h3 {
+  @apply text-[14px] my-[7px] mx-0;
+}
+.agent-card p {
+  @apply text-[11px] leading-[1.8] text-text min-h-[40px];
+}
+.agent-card-bottom {
+  @apply flex items-center justify-between;
+  border-top: 1px solid var(--line);
+  @apply mt-[22px] pt-[16px];
+}
+.agent-card-bottom > span:last-child {
+  @apply text-[10px] text-text;
+}
+.decision-list {
+  @apply pt-0 px-[24px] pb-[22px];
+}
+.decision-list > div {
+  @apply flex gap-[12px] py-[17px] px-0 relative;
+}
+.decision-list > div:not(:last-child):after {
+  content: "";
+  @apply absolute top-[39px] bottom-[-9px] left-[11px] w-[1px] bg-accent-soft;
+}
+.timeline-dot {
+  @apply h-[23px] w-[23px] grid;
+  place-items: center;
+  @apply rounded-[50%] bg-surface-muted text-text shrink-0;
+}
+.decision-list strong {
+  @apply text-[11px] text-ink;
+}
+.decision-list p {
+  @apply text-[10px] leading-[1.8] my-[4px] mx-0 text-text;
+}
+.decision-list span:not(.timeline-dot) {
+  @apply text-[10px] text-text;
+}
+.decision-list time {
+  @apply text-[10px] text-text ml-auto whitespace-nowrap;
+}
+.rule-version {
+  @apply flex items-center gap-[13px] bg-surface-muted border border-solid border-line rounded-[8px] p-[19px] my-[25px] mx-0 text-text;
+}
+.rule-version > div {
+  flex: 1;
+}
+.rule-version strong {
+  @apply text-[12px];
+}
+.rule-version p {
+  @apply text-[10px] text-text mt-[5px];
+}

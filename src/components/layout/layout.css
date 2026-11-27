@@ -1,0 +1,350 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
+/* Workspace shell */
+.sidebar {
+  @apply w-[226px] fixed;
+  inset: 0 auto 0 0;
+  @apply bg-surface;
+  border-right: 1px solid var(--line);
+  @apply flex flex-col pt-[31px] px-[16px] pb-0 z-[40];
+}
+.brand {
+  @apply flex items-center gap-[8px] text-[32px] font-[660] tracking-[-1.8px] leading-[1] text-accent-deep;
+}
+.sidebar > .brand {
+  @apply mt-0 mx-[16px] mb-[33px];
+}
+.brand-symbol {
+  font-family: Georgia, serif;
+  @apply font-[700] text-[34px] italic bg-accent text-on-accent w-[30px] h-[31px] leading-[1] flex items-center justify-center rounded-[9px] pt-0 pr-[5px] pb-[4px] pl-0 tracking-[-3px];
+}
+.brand-period {
+  @apply text-accent-text;
+}
+.workspace-switch-wrap {
+  @apply relative mt-0 mx-[1px] mb-[29px];
+}
+.workspace-switch {
+  @apply w-full py-[10px] px-[9px] flex items-center gap-[10px] border border-solid border-line rounded-[8px] text-left bg-surface-soft;
+}
+.workspace-switch > span:nth-child(2) {
+  flex: 1;
+}
+.workspace-switch strong {
+  @apply block text-[12px];
+}
+.workspace-switch small {
+  @apply block text-[10px] text-muted mt-[3px];
+}
+.workspace-switch > svg {
+  @apply text-text;
+}
+.workspace-icon {
+  @apply inline-flex items-center justify-center shrink-0 w-[33px] h-[34px] rounded-control bg-accent-soft text-accent-text;
+  font-family: var(--serif);
+  @apply text-[23px] font-[500];
+}
+.nav-label {
+  @apply text-[10px] text-muted tracking-[1.6px] mt-0 mx-[14px] mb-[13px] font-[550];
+}
+.nav-item {
+  @apply flex items-center gap-[12px] w-full py-[11px] px-[14px] mb-[5px] text-[11.5px] text-accent-text text-left rounded-[6px] min-h-[39px] leading-[1.2];
+}
+.nav-item svg {
+  @apply text-text;
+}
+.nav-item > span:nth-child(2) {
+  flex: 1;
+}
+.nav-item:hover {
+  @apply bg-surface-muted text-accent-text;
+}
+.nav-item.active {
+  @apply bg-accent-soft text-accent-text font-[570];
+}
+.nav-item.active svg {
+  @apply text-accent-text;
+}
+.nav-item.nav-spaced {
+  @apply mt-[22px];
+}
+.nav-item .new-tag {
+  @apply text-[10px] text-ai bg-ai-soft border border-solid border-ai-border rounded-[3px] py-[3px] px-[4px] tracking-[0.3px];
+}
+.nav-count {
+  @apply text-text bg-surface-muted border border-solid border-line text-[10px] min-w-[18px] h-[18px] rounded-[4px] grid;
+  place-items: center;
+}
+.sidebar-bottom {
+  @apply mt-auto pt-[24px];
+}
+.plan-card {
+  @apply py-[15px] px-[12px] bg-accent-soft border border-solid rounded-[8px] mt-0 mx-[2px] mb-[20px] border-accent-border;
+}
+.plan-card > div:first-child {
+  @apply flex items-center gap-[7px];
+}
+.plan-icon {
+  @apply text-text;
+}
+.plan-card strong {
+  @apply text-[10px] font-[550] text-accent-deep whitespace-nowrap;
+}
+.plan-card p {
+  @apply text-[10px] text-text my-[9px] mx-0;
+}
+.plan-card p b {
+  @apply text-ink;
+}
+.plan-card .progress {
+  @apply h-[3px] bg-accent-border;
+}
+.plan-card .progress span {
+  @apply bg-accent;
+}
+.plan-card > a {
+  @apply text-[10px] flex items-center justify-between mt-[10px] text-text;
+}
+.sidebar-bottom > .nav-item {
+  @apply text-[10px];
+}
+.sidebar-user {
+  @apply relative flex items-center gap-[9px];
+  border-top: 1px solid var(--line);
+  @apply mt-[19px] pt-[19px] px-[5px] pb-[22px];
+}
+.sidebar-user > span:nth-child(2) {
+  flex: 1;
+}
+.sidebar-user strong {
+  @apply block text-[10px];
+}
+.sidebar-user small {
+  @apply block text-[10px] text-muted mt-[4px];
+}
+.sidebar-user .icon-btn {
+  @apply w-[23px];
+}
+.popover {
+  @apply absolute bg-surface border border-solid border-line rounded-[10px] p-[8px];
+  box-shadow: 0 14px 50px var(--shadow-color);
+  @apply z-[60] min-w-[240px];
+}
+.workspace-popover {
+  @apply top-[64px] left-0;
+}
+.popover-label {
+  @apply block text-[10px] text-muted font-[600] tracking-[1px] p-[8px];
+}
+.popover button,
+.popover a {
+  @apply w-full flex items-center text-left gap-[10px] py-[10px] px-[8px] text-[11px] rounded-[6px];
+}
+.popover button:hover,
+.popover a:hover {
+  @apply bg-accent-light;
+}
+.popover button > span:nth-child(2) {
+  flex: 1;
+}
+.popover small {
+  @apply block text-[10px] text-muted mt-[3px];
+}
+.popover > a {
+  border-top: 1px solid var(--line);
+  @apply mt-[7px] text-accent-text pt-[15px];
+}
+.role-popover {
+  @apply bottom-[79px] left-0;
+}
+.role-popover button {
+  @apply justify-between;
+}
+.workspace-main {
+  @apply ml-[226px] min-h-[100vh] flex flex-col;
+}
+.topbar {
+  @apply h-[68px] flex justify-between items-center py-0 px-[35px] bg-glass-soft;
+  border-bottom: 1px solid var(--line);
+  @apply gap-[15px];
+}
+.breadcrumbs {
+  @apply flex items-center gap-[14px] text-[10px] text-text whitespace-nowrap;
+}
+.breadcrumbs strong {
+  @apply font-[450] text-ink;
+}
+.breadcrumbs svg {
+  @apply text-text;
+}
+.topbar-actions {
+  @apply flex items-center gap-[18px];
+}
+.topbar-actions > .badge {
+  @apply text-[10px] text-text bg-surface-soft border-line;
+}
+.search-trigger {
+  @apply text-[10px] text-text flex items-center gap-[9px];
+}
+.search-trigger kbd {
+  font-family: inherit;
+  @apply text-[10px] border border-solid border-line rounded-[4px] py-[3px] px-[4px] text-text ml-[10px];
+}
+.topbar-divider {
+  @apply w-[1px] h-[20px] bg-line;
+}
+.creator-switch {
+  @apply flex items-center gap-[7px] text-text text-[10px];
+}
+.notification-button {
+  @apply relative w-[25px];
+}
+.notification-button i {
+  @apply absolute right-[3px] top-[5px] w-[4px] h-[4px] rounded-[50%] bg-warning-soft border border-solid border-surface;
+}
+.main-content {
+  @apply pt-[34px] px-[35px] pb-[45px] w-full max-w-[1580px] my-0 mx-auto;
+  flex: 1;
+  animation: appear 0.3s ease;
+}
+.mobile-menu {
+  @apply hidden;
+}
+.app-footer {
+  @apply flex justify-between my-0 mx-[35px] pt-[17px] px-0 pb-[20px];
+  border-top: 1px solid var(--line);
+  @apply text-[10px] text-muted gap-[15px];
+}
+.app-footer > span:last-child {
+  @apply flex items-center gap-[5px];
+}
+.app-footer .live-dot {
+  @apply w-[4px] h-[4px];
+}
+.readonly-banner {
+  @apply flex items-center gap-[8px] bg-warning-soft border border-solid border-warning-border py-[13px] px-[16px] rounded-control text-amber text-[11px] mb-[21px];
+}
+.dialog {
+  @apply p-0 border border-solid border-line rounded-[14px];
+  max-width: calc(100vw - 35px);
+  @apply w-[550px];
+  max-height: 90dvh;
+  box-shadow: 0 30px 100px var(--shadow-strong);
+  @apply bg-surface text-ink;
+}
+.dialog::backdrop {
+  @apply bg-overlay;
+  backdrop-filter: blur(4px);
+}
+.dialog-wide {
+  @apply w-[850px];
+}
+.dialog-inner {
+  @apply p-[28px];
+}
+.dialog-head {
+  @apply flex justify-between items-start gap-[15px] mb-[24px];
+}
+.dialog-head h2 {
+  @apply text-[22px];
+}
+.dialog-head p {
+  @apply text-[11px] text-muted mt-[6px];
+}
+.dialog-head .icon-btn {
+  @apply mt-[-5px] mr-[-6px] shrink-0;
+}
+.dialog-drawer {
+  @apply fixed;
+  inset: 0 0 0 auto;
+  @apply m-0 w-[540px];
+  max-height: 100dvh;
+  height: 100dvh;
+  @apply rounded-none;
+  border-right: 0;
+}
+.dialog-drawer .dialog-inner {
+  @apply p-[29px];
+}
+.toast {
+  @apply fixed bottom-[25px] left-[50%];
+  transform: translateX(-50%);
+  max-width: calc(100vw - 30px);
+  @apply z-[1000] flex items-center gap-[12px] text-on-accent bg-accent-deep py-[15px] px-[22px] rounded-[9px] text-[12px];
+  box-shadow: 0 6px 30px var(--shadow-color);
+  animation: toast-in 0.25s;
+}
+.toast svg {
+  @apply text-text;
+}
+.ai-working {
+  @apply fixed right-[26px] bottom-[25px] bg-surface border border-solid border-ai-border rounded-[10px] py-[15px] px-[19px];
+  box-shadow: 0 8px 35px var(--shadow-color);
+  @apply flex items-center gap-[12px] z-[1001] text-[12px] text-ai;
+}
+.ai-working small {
+  @apply block text-[10px] text-ai-text mt-[3px];
+}
+.ai-pulse {
+  @apply grid;
+  place-items: center;
+  @apply w-[34px] h-[34px] bg-ai-soft rounded-[50%];
+  animation: pulse 1.5s infinite;
+}
+.search-results {
+  @apply mt-[13px] max-h-[60vh] overflow-auto;
+}
+.search-results > button {
+  @apply flex items-center gap-[12px] text-left py-[14px] px-[10px] rounded-control w-full text-[12px];
+}
+.search-results > button:hover {
+  @apply bg-accent-light;
+}
+.search-results > button > span {
+  flex: 1;
+}
+.search-results small {
+  @apply block text-muted mt-[4px];
+}
+.search-results > button > svg {
+  @apply text-text;
+}
+.guide-grid {
+  @apply grid;
+  grid-template-columns: repeat(3, 1fr);
+  @apply gap-[12px];
+}
+.guide-step {
+  @apply relative text-left py-[22px] px-[18px] bg-surface-soft border border-solid border-line rounded-[9px];
+}
+.guide-step > svg:first-of-type {
+  @apply text-accent-text mb-[16px] block;
+}
+.guide-step h3 {
+  @apply text-[12px] mb-[7px];
+}
+.guide-step p {
+  @apply text-[10px] text-text;
+}
+.guide-step > svg:last-child {
+  @apply mt-[13px] text-text;
+}
+.guide-step:hover {
+  @apply border-accent-border bg-accent-light;
+}
+.step-number {
+  @apply absolute right-[15px] top-[21px] text-[10px] text-text;
+}
+.demo-note {
+  @apply flex items-start gap-[11px] bg-surface-muted border border-solid border-line rounded-control p-[16px] mt-[22px] mx-0 mb-0 text-text;
+}
+.demo-note p {
+  @apply text-[10px] leading-[1.8];
+}
+.demo-note svg {
+  @apply mt-[2px];
+}
+.loading > svg {
+  animation: spin 1.5s linear infinite;
+}

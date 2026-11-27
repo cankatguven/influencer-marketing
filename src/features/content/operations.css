@@ -1,0 +1,392 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
+/* Conversations, review and payments */
+.inbox-shell {
+  @apply grid;
+  grid-template-columns: 260px minmax(0, 1fr) 230px;
+  @apply min-h-[650px];
+  height: calc(100vh - 250px);
+  @apply max-h-[850px] bg-surface border border-solid border-line rounded-card overflow-hidden;
+}
+.conversation-list {
+  border-right: 1px solid var(--line);
+  @apply overflow-y-auto;
+}
+.conversation-search {
+  @apply py-[20px] px-[15px];
+  border-bottom: 1px solid var(--line);
+}
+.conversation-search .search-box {
+  @apply min-w-0;
+}
+.conversation-search input {
+  @apply text-[10px];
+}
+.conversation-search .select-trigger {
+  @apply mt-[11px] w-full text-[10px] p-[9px] bg-surface-soft;
+}
+.conversation-item {
+  @apply flex w-full items-start gap-[10px] py-[19px] px-[15px] text-left;
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+}
+.conversation-item.selected {
+  @apply bg-accent-light;
+  border-left-color: var(--accent);
+}
+.conversation-item > div {
+  @apply min-w-0;
+  flex: 1;
+}
+.conversation-item strong {
+  @apply flex items-center justify-between text-[11px] text-ink;
+}
+.conversation-item strong small {
+  @apply text-[10px] text-ink;
+}
+.conversation-item > div > span {
+  @apply block text-[10px] text-text overflow-hidden whitespace-nowrap text-ellipsis my-[8px] mx-0;
+}
+.conversation-item > div > small {
+  @apply text-[10px] text-muted;
+}
+.chat-main {
+  @apply flex flex-col min-w-0 min-h-0;
+}
+.chat-head {
+  @apply flex items-center gap-[11px] p-[20px];
+  border-bottom: 1px solid var(--line);
+}
+.chat-head > div {
+  flex: 1;
+  @apply min-w-0;
+}
+.chat-head h3 {
+  @apply text-[12px] text-ink;
+}
+.chat-head span:not(.badge) {
+  @apply text-[10px] text-text block mt-[4px];
+}
+.chat-head .badge {
+  @apply text-[10px];
+}
+.chat-messages {
+  flex: 1;
+  @apply overflow-y-auto py-[23px] px-[20px] bg-surface-soft min-h-[190px];
+  scroll-behavior: smooth;
+}
+.chat-message {
+  @apply flex gap-[9px] items-end my-[20px] mx-0 max-w-[90%];
+}
+.chat-message.outgoing {
+  @apply ml-auto justify-end;
+}
+.message-bubble {
+  @apply bg-surface-muted border border-solid border-line;
+  border-radius: 12px 12px 12px 3px;
+  @apply py-[13px] px-[15px] text-[11px] leading-[1.8] whitespace-pre-wrap;
+  overflow-wrap: anywhere;
+  @apply text-text;
+}
+.outgoing .message-bubble {
+  @apply bg-accent-soft;
+  border-color: color-mix(in srgb, var(--accent), transparent 88%);
+  border-radius: 12px 12px 3px 12px;
+  @apply text-accent-text;
+}
+.chat-message small {
+  @apply flex items-center gap-[4px] text-[10px] text-muted mt-[6px];
+}
+.outgoing small {
+  @apply justify-end;
+}
+.chat-compose {
+  @apply py-[15px] px-[18px];
+  border-top: 1px solid var(--line);
+}
+.compose-tools {
+  @apply flex items-center justify-between gap-[8px] mb-[12px];
+}
+.compose-tools .select-trigger {
+  @apply text-[10px] py-[7px] px-[10px];
+}
+.compose-tools .btn {
+  @apply text-[10px] min-h-[30px] py-[7px] px-[10px];
+}
+.chat-compose textarea {
+  @apply w-full text-[11px] p-[12px] bg-surface-soft;
+}
+.compose-bottom {
+  @apply flex justify-between items-center mt-[10px] gap-[9px];
+}
+.compose-bottom > span {
+  @apply text-[10px] text-text flex items-center gap-[4px];
+}
+.compose-bottom .btn {
+  @apply text-[10px] min-h-[32px];
+}
+.chat-context {
+  border-left: 1px solid var(--line);
+  @apply py-[23px] px-[18px] overflow-auto;
+}
+.chat-context > .eyebrow {
+  @apply text-[10px];
+}
+.chat-context > img {
+  @apply h-[110px] w-full rounded-control my-[18px] mx-0;
+  filter: saturate(0.65);
+}
+.chat-context > h3 {
+  @apply text-[13px] text-ink;
+}
+.chat-context > p {
+  @apply text-[10px] text-text mt-[6px] mx-0 mb-[17px];
+}
+.context-detail {
+  @apply flex items-start justify-between gap-[12px] text-[10px];
+  border-bottom: 1px solid var(--line);
+  @apply py-[13px] px-0;
+}
+.context-detail > span {
+  @apply text-text;
+}
+.context-detail > strong {
+  @apply font-[500] text-ink text-right;
+}
+.chat-context > .btn {
+  @apply text-[10px] min-h-[32px] mt-[20px];
+}
+.demo-chat-actions {
+  border-top: 1px solid var(--line);
+  @apply pt-[23px] mt-[27px];
+}
+.demo-chat-actions .eyebrow {
+  @apply text-[10px];
+}
+.demo-chat-actions > .btn {
+  @apply text-[10px] justify-start w-full mt-[10px];
+  white-space: normal;
+}
+.review-layout {
+  @apply grid;
+  grid-template-columns: 215px minmax(0, 1fr) 265px;
+  @apply gap-[17px];
+  align-items: start;
+}
+.review-list > button {
+  @apply flex items-center gap-[9px] py-[19px] px-[12px] text-left w-full;
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+}
+.review-list > button.selected {
+  @apply bg-accent-light;
+  border-left-color: var(--accent);
+}
+.review-list > button > div {
+  flex: 1;
+  @apply min-w-0;
+}
+.review-list strong {
+  @apply block text-[11px] text-ink;
+}
+.review-list span {
+  @apply block whitespace-nowrap overflow-hidden text-ellipsis text-[10px] text-text my-[5px] mx-0;
+}
+.review-list small {
+  @apply text-[10px] text-muted;
+}
+.review-list > button > svg {
+  @apply text-text;
+}
+.review-list .avatar {
+  @apply w-[33px] h-[33px];
+}
+.review-content > .panel-head {
+  @apply p-[23px];
+}
+.review-content h2 {
+  @apply text-[17px] mt-[6px];
+}
+.review-content .card-eyebrow {
+  @apply text-[10px];
+}
+.review-content .panel-head p {
+  @apply text-[10px] mt-[7px];
+}
+.script-preview {
+  @apply p-[23px] bg-surface-soft;
+  border-top: 1px solid var(--line);
+}
+.script-preview .eyebrow {
+  @apply text-[10px];
+}
+.script-preview pre {
+  @apply text-[11px] leading-[2] text-text mt-[20px];
+}
+.previous-feedback {
+  @apply flex items-start gap-[10px] bg-warning-soft;
+  border-top: 1px solid var(--warning-border);
+  @apply py-[18px] px-[23px] text-amber;
+}
+.previous-feedback strong {
+  @apply text-[10px];
+}
+.previous-feedback p {
+  @apply text-[10px] mt-[5px];
+}
+.brief-reference {
+  @apply py-[19px] px-[23px];
+  border-top: 1px solid var(--line);
+}
+details summary {
+  @apply cursor-pointer flex items-center gap-[8px] text-[10px] text-text;
+  list-style: none;
+}
+details summary::-webkit-details-marker {
+  @apply hidden;
+}
+details summary svg:last-child {
+  @apply ml-auto;
+}
+details pre {
+  @apply text-[11px] text-text leading-[1.9] mt-[18px];
+}
+.review-ai {
+  @apply p-[20px];
+}
+.review-ai > .panel-head {
+  @apply p-0 mb-[15px];
+}
+.review-ai > .panel-head .eyebrow {
+  @apply text-[10px] tracking-[1px];
+}
+.review-ai > .panel-head h3 {
+  @apply text-[13px] mt-[6px] text-ai;
+}
+.review-ai > .panel-head > svg {
+  @apply text-ai-text;
+}
+.review-ai > .muted {
+  @apply text-[10px] text-ai-text leading-[1.9] mb-[16px];
+}
+.review-ai > .btn-ai {
+  @apply text-[10px] w-full;
+}
+.review-score {
+  @apply flex flex-wrap items-baseline gap-[7px] py-[22px] px-0;
+  border-bottom: 1px solid var(--ai-border);
+}
+.review-score > strong {
+  @apply text-[31px] tracking-[-1px] text-ai font-[450];
+}
+.review-score > span:not(.badge) {
+  @apply text-[10px] text-ai-text;
+}
+.review-score .badge {
+  @apply text-[10px];
+}
+.review-checks {
+  @apply py-[10px] px-0;
+}
+.review-checks > div {
+  @apply flex items-start gap-[8px] my-[15px] mx-0;
+}
+.review-checks strong {
+  @apply text-[10px] font-[500] text-ink block my-[2px] mx-0;
+}
+.review-checks p {
+  @apply text-[10px] text-amber leading-[1.8] mt-[7px];
+}
+.review-ai > .source-note {
+  @apply text-[10px] text-ai-text;
+}
+.review-decisions {
+  @apply mt-[20px] pt-[5px];
+  border-top: 1px solid var(--line);
+}
+.review-decisions .field > span {
+  @apply text-[10px];
+}
+.review-decisions textarea {
+  @apply text-[10px];
+}
+.review-decisions .btn {
+  @apply text-[10px] mt-[9px] min-h-[35px];
+}
+.review-decisions > small {
+  @apply block text-center mt-[12px] mx-0 mb-0 text-[10px];
+}
+.media-preview {
+  @apply relative rounded-[9px] bg-surface-muted overflow-hidden w-full max-w-[280px] my-[15px] mx-auto h-[310px];
+}
+.media-preview > img,
+.media-preview > video {
+  @apply h-full w-full object-cover;
+  object-position: center 30%;
+}
+.media-preview.large {
+  @apply h-[390px] mt-0;
+}
+.media-label {
+  @apply absolute left-[12px] right-[12px] bottom-[13px] flex items-center gap-[6px] bg-glass text-muted py-[8px] px-[9px] rounded-[5px] text-[10px];
+  overflow-wrap: anywhere;
+}
+.sample-image-label {
+  @apply absolute right-[10px] top-[10px] text-[10px] bg-glass-soft text-muted rounded-[4px] py-[5px] px-[7px];
+}
+.content-transcript .eyebrow {
+  @apply text-[10px];
+}
+.content-transcript pre {
+  @apply text-[10px] text-text;
+}
+.payment-assistant {
+  @apply flex items-center gap-[18px] p-[23px] bg-ai-soft border border-solid border-ai-border rounded-[10px] my-[26px] mx-0;
+}
+.payment-assistant > div {
+  flex: 1;
+}
+.payment-assistant h3 {
+  @apply text-[14px] text-ai font-[500];
+}
+.payment-assistant p {
+  @apply text-[10px] text-ai-text mt-[6px];
+}
+.payment-explainer {
+  @apply flex items-center gap-[16px] p-[22px] mt-[25px] bg-surface-muted border border-solid border-line rounded-[9px] text-text;
+}
+.payment-explainer > div {
+  flex: 1;
+}
+.payment-explainer strong {
+  @apply text-[11px];
+}
+.payment-explainer p {
+  @apply text-[10px] text-text mt-[5px];
+}
+.payment-explainer .badge {
+  @apply text-[10px];
+}
+.payment-confirm-list > div {
+  @apply flex items-center gap-[12px] py-[17px] px-0;
+  border-bottom: 1px solid var(--line);
+}
+.payment-confirm-list > div > div {
+  flex: 1;
+}
+.payment-confirm-list strong {
+  @apply block text-[12px] text-ink;
+}
+.payment-confirm-list span {
+  @apply block text-[10px] text-text leading-[1.8] mt-[5px];
+}
+.payment-confirm-list b {
+  @apply text-ink;
+}
+.payment-confirm-total {
+  @apply flex items-center justify-between pt-[24px] px-0 pb-[5px] text-text text-[12px];
+}
+.payment-confirm-total strong {
+  @apply text-[23px] font-[500] text-ink;
+}

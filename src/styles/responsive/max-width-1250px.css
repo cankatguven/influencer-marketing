@@ -1,0 +1,299 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
+@media (max-width: 1250px) {
+  .sidebar {
+    @apply w-[205px];
+    padding-inline: 12px;
+  }
+  .workspace-main {
+    @apply ml-[205px];
+  }
+  .main-content {
+    @apply pt-[28px] px-[25px] pb-[40px];
+  }
+  .topbar {
+    @apply py-0 px-[25px];
+  }
+  .plan-card strong {
+    @apply text-[10px];
+  }
+  .page-head h1 {
+    @apply text-[27px];
+  }
+  .head-actions > .date-label {
+    @apply hidden;
+  }
+  .hero-copy {
+    @apply p-[28px];
+  }
+  .hero-copy h2 {
+    @apply text-[26px];
+  }
+  .hero-copy h2 em {
+    @apply text-[31px];
+  }
+  .floating-insight {
+    @apply right-[12px] min-w-[250px] py-[14px] px-[12px] gap-[9px] top-[85px];
+  }
+  .floating-insight > svg {
+    @apply w-[45px] ml-[3px];
+  }
+  .floating-match {
+    @apply right-[15px] min-w-[215px] p-[12px] bottom-[50px] gap-[8px];
+  }
+  .orb-one {
+    @apply w-[220px] h-[220px] right-[12%] top-[40px];
+  }
+  .orb-two {
+    @apply right-0 w-[65px] h-[65px];
+  }
+  .orb-three {
+    @apply left-[5%] w-[50px] h-[50px];
+  }
+  .orbit-line {
+    @apply w-[245px];
+  }
+  .metrics-grid {
+    @apply gap-[11px];
+  }
+  .metric {
+    @apply py-[18px] px-[15px];
+  }
+  .metric-value {
+    @apply text-[26px];
+  }
+  .metric-bottom > span {
+    @apply text-[10px];
+  }
+  .sparkline {
+    @apply w-[35px];
+  }
+  .metric-bottom:has(.positive) .sparkline {
+    @apply hidden;
+  }
+  .dashboard-middle {
+    grid-template-columns: 1.45fr 1fr;
+    @apply gap-[15px];
+  }
+  .attention-panel .panel-head {
+    @apply p-[17px];
+  }
+  .attention-panel .panel-head h3 {
+    @apply text-[11px];
+  }
+  .attention-panel .panel-head .text-link {
+    @apply text-[10px];
+  }
+  .attention-row {
+    @apply p-[17px] gap-[9px];
+  }
+  .attention-row .badge {
+    @apply text-[10px];
+  }
+  .attention-row .avatar {
+    @apply w-[36px] h-[36px];
+  }
+  .attention-row strong {
+    @apply text-[10px];
+  }
+  .attention-row > div > span {
+    @apply text-[10px];
+  }
+  .attention-footer {
+    @apply py-[12px] px-[16px] text-[10px];
+  }
+  .next-idea {
+    @apply p-[19px];
+  }
+  .next-idea h3 {
+    @apply text-[24px];
+  }
+  .next-idea p {
+    @apply text-[10px];
+  }
+  .next-idea .text-link {
+    @apply text-[10px];
+  }
+  .campaign-grid {
+    @apply gap-[15px];
+  }
+  .campaign-card-body {
+    @apply p-[16px];
+  }
+  .campaign-card-footer {
+    @apply gap-[5px];
+  }
+  .campaign-card-footer strong {
+    @apply text-[10px];
+  }
+  .creators-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    @apply gap-[17px];
+  }
+  .creator-photo {
+    @apply h-[195px];
+  }
+  .intelligence-grid {
+    grid-template-columns: minmax(0, 1fr) 270px;
+  }
+  .intelligence-bottom {
+    grid-template-columns: 1fr 1fr;
+    @apply gap-[15px];
+  }
+  .analysis-prompt {
+    @apply flex-wrap;
+  }
+  .intelligence-main > .panel-head {
+    @apply p-[22px];
+  }
+  .product-selector {
+    @apply pt-0 px-[22px] pb-[22px];
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+  .product-selector > button {
+    @apply p-[11px];
+  }
+  .product-selector strong {
+    @apply text-[10px];
+  }
+  .signal {
+    @apply py-[20px] px-[17px];
+  }
+  .agents-grid {
+    @apply gap-[14px];
+  }
+  .agent-card {
+    @apply p-[20px];
+  }
+  .inbox-shell {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+  .chat-context {
+    @apply hidden;
+  }
+  .review-layout {
+    grid-template-columns: 180px minmax(0, 1fr) 245px;
+    @apply gap-[12px];
+  }
+  .review-list .avatar {
+    @apply w-[27px] h-[27px];
+  }
+  .review-list > button {
+    @apply py-[17px] px-[9px] gap-[7px];
+  }
+  .review-list strong {
+    @apply text-[10px];
+  }
+  .review-list > button > svg {
+    @apply hidden;
+  }
+  .review-content > .panel-head {
+    @apply p-[18px];
+  }
+  .review-content h2 {
+    @apply text-[15px];
+  }
+  .review-ai {
+    @apply p-[17px];
+  }
+  .review-content .script-preview {
+    @apply p-[18px];
+  }
+  .outreach-layout {
+    grid-template-columns: minmax(0, 1fr) 250px;
+    @apply gap-[17px];
+  }
+  .outreach-layout > .padded {
+    @apply p-[23px];
+  }
+  .theme-grid {
+    @apply gap-[12px];
+  }
+  .theme-preview {
+    @apply h-[110px];
+  }
+  .theme-preview-sidebar {
+    @apply py-[10px] px-[4px];
+  }
+  .theme-preview-sidebar > i {
+    @apply w-[15px];
+  }
+  .theme-preview-content {
+    @apply py-[12px] px-[7px];
+  }
+  .theme-preview-content > span {
+    @apply mr-[2px];
+  }
+  .plan-option {
+    @apply p-[21px];
+  }
+  .plan-option .badge {
+    @apply text-[10px];
+  }
+  .plan-price {
+    @apply text-[35px];
+  }
+  .campaign-summary > div {
+    padding-inline: 15px;
+    @apply gap-[8px];
+  }
+  .campaign-summary strong {
+    @apply text-[20px];
+  }
+  .campaign-summary > div > span:last-child {
+    @apply text-[10px];
+  }
+  .campaign-detail-head h1 {
+    @apply text-[24px];
+  }
+  .campaign-journey {
+    @apply py-[20px] px-[10px];
+  }
+  .campaign-journey > button {
+    @apply gap-[7px];
+  }
+  .journey-icon {
+    @apply w-[28px] h-[28px];
+  }
+  .campaign-journey strong {
+    @apply text-[10px];
+  }
+  .campaign-journey small {
+    @apply text-[10px];
+  }
+  .onboarding-story {
+    @apply py-[40px] px-[45px];
+  }
+  .onboarding-form {
+    @apply py-[40px] px-[45px];
+  }
+  .onboarding-story h1 {
+    @apply text-[48px];
+  }
+  .onboarding-story h1 em {
+    @apply text-[57px];
+  }
+  .onboarding-form h2 {
+    @apply text-[25px];
+  }
+  .wizard-layout {
+    grid-template-columns: minmax(0, 1fr) 225px;
+    @apply gap-[20px];
+  }
+  .wizard-panel {
+    @apply p-[25px];
+  }
+  .wizard-progress {
+    @apply p-[18px];
+  }
+  .wizard-progress > button {
+    @apply gap-[8px];
+  }
+  .wizard-progress > button strong {
+    @apply text-[10px];
+  }
+  .selection-bar {
+    left: calc(50% + 100px);
+  }
+}

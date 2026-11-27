@@ -1,0 +1,59 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
+@media (min-width: 1600px) {
+  .main-content {
+    @apply pt-[40px] px-[47px] pb-[50px];
+  }
+  .topbar {
+    @apply py-0 px-[47px];
+  }
+  .hero-copy {
+    @apply py-[37px] px-[42px];
+  }
+  .overview-hero {
+    @apply min-h-[329px];
+  }
+  .hero-copy h2 {
+    @apply text-[34px];
+  }
+  .hero-copy h2 em {
+    @apply text-[40px];
+  }
+  .hero-copy p {
+    @apply text-[12px];
+  }
+  .floating-insight {
+    @apply right-[55px] top-[96px] min-w-[325px] p-[20px];
+  }
+  .orb-one {
+    @apply w-[270px] h-[270px];
+  }
+  .hero-art .floating-match {
+    @apply right-[55px] bottom-[50px];
+  }
+  .campaign-cover {
+    @apply h-[175px];
+  }
+  .creator-photo {
+    @apply h-[225px];
+  }
+  .hero-kicker {
+    @apply text-[10px];
+  }
+  .hero-proof {
+    @apply text-[10px];
+  }
+  .hero-copy > .btn {
+    @apply text-[11px];
+  }
+  .nav-item {
+    @apply text-[12px];
+  }
+  .sidebar {
+    @apply w-[236px];
+  }
+  .workspace-main {
+    @apply ml-[236px];
+  }
+}

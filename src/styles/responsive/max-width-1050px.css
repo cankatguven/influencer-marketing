@@ -1,0 +1,560 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
+@media (max-width: 1050px) {
+  .sidebar {
+    @apply w-[190px] pt-[28px] px-[10px] pb-0;
+  }
+  .workspace-main {
+    @apply ml-[190px];
+  }
+  .sidebar > .brand {
+    @apply mt-0 mx-[14px] mb-[29px];
+  }
+  .nav-item {
+    padding-inline: 11px;
+    @apply gap-[10px] text-[10px];
+  }
+  .nav-label {
+    @apply ml-[11px];
+  }
+  .plan-card {
+    @apply py-[13px] px-[9px];
+  }
+  .plan-card strong {
+    @apply text-[10px];
+  }
+  .plan-card > div:first-child {
+    @apply gap-[5px];
+  }
+  .workspace-switch {
+    @apply py-[9px] px-[7px] gap-[8px];
+  }
+  .workspace-switch strong {
+    @apply text-[11px];
+  }
+  .workspace-switch small {
+    @apply text-[10px];
+  }
+  .sidebar-bottom > .nav-item {
+    @apply text-[10px];
+  }
+  .sidebar-user {
+    @apply gap-[7px];
+  }
+  .sidebar-user strong {
+    @apply text-[10px];
+  }
+  .topbar-actions {
+    @apply gap-[12px];
+  }
+  .topbar-actions > .badge {
+    @apply hidden;
+  }
+  .topbar .search-trigger span {
+    @apply hidden;
+  }
+  .topbar .search-trigger kbd {
+    @apply m-0;
+  }
+  .creator-switch {
+    @apply text-[10px];
+  }
+  .main-content {
+    @apply pt-[28px] px-[23px] pb-[35px];
+  }
+  .hero-copy {
+    @apply p-[25px];
+  }
+  .hero-copy h2 {
+    @apply text-[23px];
+  }
+  .hero-copy h2 em {
+    @apply text-[27px];
+  }
+  .hero-kicker {
+    @apply text-[10px] tracking-[1px];
+  }
+  .hero-copy p {
+    @apply text-[10px];
+  }
+  .hero-copy > .btn {
+    @apply text-[10px];
+  }
+  .hero-proof {
+    @apply text-[10px];
+  }
+  .floating-insight {
+    @apply right-[-4px] min-w-[230px] py-[12px] px-[10px] top-[95px];
+    transform: rotate(-4deg);
+  }
+  .floating-insight strong {
+    @apply text-[11px];
+  }
+  .floating-insight > svg {
+    @apply w-[30px];
+  }
+  .float-icon {
+    @apply w-[30px] h-[30px];
+  }
+  .floating-match {
+    @apply right-[5px] bottom-[45px] min-w-[200px] py-[12px] px-[9px];
+  }
+  .floating-match .match-star {
+    @apply text-[24px];
+  }
+  .orb-one {
+    @apply h-[190px] w-[190px] top-[50px] right-[5%];
+  }
+  .orb-two {
+    @apply top-[25px] w-[65px] h-[65px];
+  }
+  .orb-three {
+    @apply left-0 bottom-[20px];
+  }
+  .hero-art .orbit-line {
+    @apply w-[200px] right-0;
+  }
+  .art-cross {
+    @apply top-[35px] right-[55%];
+  }
+  .hero-art {
+    opacity: 0.85;
+  }
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    @apply gap-[13px];
+  }
+  .metric {
+    @apply p-[18px];
+  }
+  .metric-value {
+    @apply text-[28px];
+  }
+  .metric-bottom {
+    @apply text-[10px];
+  }
+  .metric-bottom > span {
+    @apply text-[10px];
+  }
+  .metric-bottom:has(.positive) .sparkline {
+    @apply block;
+  }
+  .metric-bottom .sparkline {
+    @apply w-[65px];
+  }
+  .dashboard-middle {
+    grid-template-columns: 1fr;
+  }
+  .next-idea {
+    @apply min-h-[210px] p-[24px];
+  }
+  .next-idea h3 {
+    @apply text-[29px];
+  }
+  .next-idea p {
+    @apply text-[10px] max-w-[65%];
+  }
+  .next-idea .text-link {
+    @apply text-[10px];
+  }
+  .idea-image {
+    @apply w-[32%] h-full;
+    border-top-left-radius: 100px;
+  }
+  .attention-row {
+    @apply p-[20px];
+  }
+  .attention-row strong {
+    @apply text-[11px];
+  }
+  .attention-row > div > span {
+    @apply text-[10px];
+  }
+  .attention-row .badge {
+    @apply text-[10px];
+  }
+  .attention-row .avatar {
+    @apply w-[42px] h-[42px];
+  }
+  .attention-panel .panel-head {
+    @apply p-[21px];
+  }
+  .attention-panel .panel-head h3 {
+    @apply text-[13px];
+  }
+  .attention-footer {
+    @apply text-[10px] py-[14px] px-[20px];
+  }
+  .campaign-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .campaign-cover {
+    @apply h-[150px];
+  }
+  .creators-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    @apply gap-[13px];
+  }
+  .creator-photo {
+    @apply h-[160px];
+  }
+  .creator-body {
+    @apply py-[14px] px-[11px];
+  }
+  .creator-name > button {
+    @apply text-[10px];
+  }
+  .creator-name > svg {
+    @apply w-[14px];
+  }
+  .creator-name > button svg {
+    @apply w-[10px];
+  }
+  .creator-stats strong {
+    @apply text-[11px];
+  }
+  .creator-stats > div:not(:first-child) {
+    @apply pl-[7px];
+  }
+  .creator-stats small {
+    @apply text-[10px];
+  }
+  .creator-card-bottom .text-link {
+    @apply text-[10px];
+  }
+  .creator-card-bottom > span {
+    @apply text-[10px];
+  }
+  .creator-card-bottom > span strong {
+    @apply text-[10px];
+  }
+  .creator-toolbar {
+    @apply flex-wrap;
+  }
+  .creator-toolbar .search-box {
+    max-width: none;
+    @apply min-w-[200px];
+  }
+  .creator-toolbar .select-trigger {
+    @apply max-w-[130px];
+  }
+  .view-switch {
+    @apply ml-0;
+  }
+  .discovery-prompt {
+    @apply p-[19px] gap-[12px];
+  }
+  .discovery-input label {
+    @apply text-[11px];
+  }
+  .discovery-input input {
+    @apply text-[10px];
+  }
+  .discovery-prompt .btn-ai {
+    @apply text-[10px] p-[10px];
+  }
+  .discovery-ai-mark {
+    @apply w-[38px] h-[38px];
+  }
+  .intelligence-grid {
+    grid-template-columns: 1fr;
+  }
+  .signals-panel {
+    @apply grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .signals-panel > .panel-head {
+    grid-column: 1/-1;
+  }
+  .signals-panel > .source-note {
+    grid-column: 1/-1;
+  }
+  .signal {
+    @apply py-[18px] px-[15px];
+  }
+  .signal .small-icon {
+    @apply w-[26px] h-[26px];
+  }
+  .signal {
+    @apply gap-[9px];
+  }
+  .signal h4 {
+    @apply text-[10px];
+  }
+  .signal p {
+    @apply text-[10px];
+  }
+  .intelligence-bottom {
+    grid-template-columns: 1fr;
+  }
+  .intelligence-bottom .ask-empty {
+    @apply min-h-[190px];
+  }
+  .agent-card h3 {
+    @apply text-[12px];
+  }
+  .agent-card p {
+    @apply text-[10px];
+  }
+  .agent-card {
+    @apply p-[17px];
+  }
+  .agents-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .orchestrator {
+    @apply flex-wrap p-[23px];
+  }
+  .approval-gates {
+    @apply flex flex-wrap gap-[10px] ml-[81px];
+  }
+  .campaign-summary {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px 0;
+  }
+  .campaign-summary > div:nth-child(3) {
+    border-left: 0;
+  }
+  .campaign-summary > div > span:last-child {
+    max-width: none;
+    @apply text-[10px];
+  }
+  .campaign-summary > div {
+    @apply py-0 px-[22px];
+  }
+  .wizard-layout {
+    grid-template-columns: 1fr;
+  }
+  .wizard-aside {
+    @apply hidden;
+  }
+  .wizard-progress {
+    @apply gap-[12px];
+  }
+  .wizard-progress > button > svg {
+    @apply hidden;
+  }
+  .wizard-progress > button strong {
+    @apply text-[10px];
+  }
+  .wizard-progress > button small {
+    @apply text-[10px];
+  }
+  .wizard-progress > button > span {
+    @apply h-[25px] w-[25px];
+  }
+  .wizard-progress > button {
+    @apply gap-[7px];
+  }
+  .campaign-detail-head {
+    @apply gap-[14px] flex-wrap;
+  }
+  .detail-head-actions {
+    @apply ml-0;
+  }
+  .campaign-detail-head h1 {
+    @apply text-[23px];
+  }
+  .campaign-detail-image {
+    @apply h-[70px] w-[70px];
+  }
+  .detail-meta {
+    @apply gap-[10px] text-[10px];
+  }
+  .campaign-journey {
+    @apply py-[16px] px-[10px];
+  }
+  .campaign-journey > button {
+    @apply flex-col text-center gap-[8px];
+  }
+  .campaign-journey > button > svg {
+    @apply hidden;
+  }
+  .campaign-journey small {
+    @apply text-[10px];
+  }
+  .campaign-journey strong {
+    @apply text-[10px];
+  }
+  .two-columns {
+    grid-template-columns: 1fr;
+  }
+  .outreach-layout {
+    grid-template-columns: 1fr;
+  }
+  .outreach-layout > aside {
+    @apply hidden;
+  }
+  .review-layout {
+    grid-template-columns: minmax(0, 1fr) 235px;
+  }
+  .review-list {
+    grid-column: 1/-1;
+    @apply flex overflow-x-auto;
+  }
+  .review-list > button {
+    @apply min-w-[200px];
+    border-bottom: 0;
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+  }
+  .review-list > button.selected {
+    border-bottom-color: var(--accent);
+    border-left: 0;
+  }
+  .review-list > button > div > span {
+    @apply max-w-[140px];
+  }
+  .settings-columns {
+    grid-template-columns: 1fr;
+  }
+  .theme-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .theme-preview {
+    @apply h-[130px];
+  }
+  .theme-preview-sidebar {
+    @apply py-[14px] px-[8px];
+  }
+  .theme-preview-content {
+    @apply py-[15px] px-[11px];
+  }
+  .plans-grid {
+    @apply gap-[12px];
+  }
+  .plan-option {
+    @apply p-[18px];
+  }
+  .plan-option h3 {
+    @apply text-[14px];
+  }
+  .plan-option .inline-group {
+    @apply flex-col items-start min-h-[42px] gap-[5px];
+  }
+  .plan-option > p {
+    @apply text-[10px] leading-[1.8];
+  }
+  .plan-price {
+    @apply text-[30px];
+  }
+  .plan-price > span {
+    @apply text-[10px];
+  }
+  .plan-features > span {
+    @apply text-[10px] items-start leading-[1.8];
+  }
+  .plan-features svg {
+    @apply mt-[2px];
+  }
+  .usage-card {
+    @apply gap-[25px];
+  }
+  .usage-card > div > strong {
+    @apply text-[23px];
+  }
+  .usage-card > div > span {
+    @apply text-[10px];
+  }
+  .tabs {
+    @apply gap-[20px] overflow-x-auto;
+  }
+  .tabs > button {
+    @apply text-[10px];
+  }
+  .selection-bar {
+    left: calc(50% + 90px);
+    @apply gap-[9px] p-[12px];
+  }
+  .selection-bar .btn {
+    @apply text-[10px] py-[9px] px-[11px];
+  }
+  .selection-bar > span {
+    @apply text-[10px] pr-[4px];
+  }
+  .creator-main {
+    @apply pt-[35px] px-[30px] pb-[55px];
+  }
+  .creator-task-layout {
+    grid-template-columns: minmax(0, 1fr) 275px;
+  }
+  .creator-task {
+    @apply p-[25px];
+  }
+  .creator-brief-panel > .panel {
+    @apply p-[20px];
+  }
+  .creator-task > h2 {
+    @apply text-[23px];
+  }
+  .creator-header {
+    @apply py-[22px] px-[30px];
+  }
+  .creator-welcome h1 {
+    @apply text-[36px];
+  }
+  .creator-welcome h1 em {
+    @apply text-[42px];
+  }
+  .creator-welcome-art {
+    @apply w-[220px] h-[160px] mr-[10px];
+  }
+  .creator-welcome-art > span {
+    @apply text-[21px];
+  }
+  .creator-collaborations {
+    @apply gap-[18px];
+  }
+  .collaboration-body {
+    @apply p-[18px];
+  }
+  .collaboration-body h3 {
+    @apply text-[15px];
+  }
+  .creator-steps {
+    @apply gap-[21px] py-[20px] px-[25px];
+  }
+  .creator-steps > div {
+    @apply text-[10px] gap-[8px];
+  }
+  .invitation-terms {
+    @apply gap-[10px] py-[18px] px-[13px];
+  }
+  .invitation-terms strong {
+    @apply text-[10px];
+  }
+  .invitation-terms span {
+    @apply text-[10px];
+  }
+  .invitation-terms > div:first-child strong {
+    @apply text-[20px];
+  }
+  .creator-join {
+    @apply gap-[35px];
+  }
+  .onboarding-story {
+    @apply p-[35px];
+  }
+  .onboarding-form {
+    @apply py-[40px] px-[35px];
+  }
+  .onboarding-story h1 {
+    @apply text-[43px];
+  }
+  .onboarding-story h1 em {
+    @apply text-[52px];
+  }
+  .onboarding-story > div > p {
+    @apply text-[12px];
+  }
+  .onboarding-form h2 {
+    @apply text-[23px];
+  }
+  .creator-task .panel-head.no-padding {
+    @apply flex-wrap;
+  }
+  .creator-task .presentation-shortcut {
+    @apply flex-wrap;
+  }
+}

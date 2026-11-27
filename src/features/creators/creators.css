@@ -1,0 +1,340 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
+/* Discovery */
+.discovery-prompt {
+  @apply flex items-center gap-[18px] p-[24px] bg-ai-soft border border-solid border-ai-border rounded-[10px] mb-[25px];
+}
+.discovery-ai-mark {
+  @apply h-[49px] w-[49px] rounded-[14px] grid;
+  place-items: center;
+  @apply bg-ai-soft text-ai shrink-0;
+}
+.discovery-input {
+  flex: 1;
+  @apply min-w-0;
+}
+.discovery-input label {
+  @apply text-[13px] font-[500] text-ai;
+}
+.discovery-input input {
+  @apply block w-full pt-[8px] px-0 pb-0;
+  outline: 0;
+  box-shadow: none;
+  border: 0;
+  background: none;
+  @apply text-[11px] text-ai-text;
+}
+.discovery-input input::placeholder {
+  @apply text-ai-text;
+}
+.discovery-prompt .btn-ai {
+  @apply bg-ai text-on-accent border-ai-border text-[10px] py-[11px] px-[14px];
+}
+.extracted-filters {
+  @apply flex items-center gap-[8px] py-[12px] px-[16px] border border-solid border-ai-border rounded-control bg-ai-light text-[10px] text-ai-text mb-[20px] flex-wrap;
+}
+.extracted-filters small {
+  @apply ml-auto text-[10px] text-muted;
+}
+.extracted-filters .badge {
+  @apply text-[10px];
+}
+.creator-toolbar .search-box {
+  flex: 1;
+  @apply max-w-[350px];
+}
+.creator-toolbar .select-trigger {
+  @apply text-[10px] min-h-[36px];
+}
+.creator-toolbar > .btn {
+  @apply min-h-[36px] text-[10px];
+}
+.view-switch {
+  @apply flex bg-surface border border-solid border-line p-[3px] rounded-control ml-auto;
+}
+.view-switch button {
+  @apply p-[6px] grid;
+  place-items: center;
+  @apply text-text rounded-[4px];
+}
+.view-switch button.active {
+  @apply bg-accent-soft text-accent-text;
+}
+.expanded-filters {
+  @apply flex gap-[25px] items-center bg-surface-muted border border-solid border-line rounded-[8px] py-[6px] px-[20px] my-[15px] mx-0;
+}
+.expanded-filters .field {
+  flex: 1;
+  @apply my-[10px] mx-0;
+}
+.expanded-filters .field input {
+  @apply h-[25px];
+}
+.results-heading {
+  @apply flex items-center justify-between mt-[23px] mx-0 mb-[17px] text-[10px] text-text;
+}
+.results-heading strong {
+  @apply text-[11px] text-ink font-[550];
+}
+.results-heading label {
+  @apply flex items-center gap-[8px] text-[10px];
+}
+.results-heading .select-trigger {
+  border: 0;
+  @apply pt-[3px] pr-[18px] pb-[3px] pl-[3px] bg-transparent text-[10px] text-text;
+}
+.creators-grid {
+  @apply grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  @apply gap-[19px];
+}
+.creator-card {
+  @apply rounded-[10px] border border-solid border-line bg-surface overflow-hidden;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.creator-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px var(--shadow-color);
+}
+.creator-card.is-selected {
+  @apply border-accent;
+  box-shadow: 0 0 0 1px var(--accent-border);
+}
+.creator-photo {
+  @apply relative h-[190px] overflow-hidden bg-accent-soft;
+}
+.creator-photo-link {
+  @apply block w-full h-full p-0;
+}
+.creator-photo-link img {
+  @apply h-full w-full;
+  object-position: center 35%;
+  filter: saturate(0.65);
+  transition: transform 0.5s;
+}
+.creator-photo-link:hover img {
+  transform: scale(1.035);
+}
+.creator-photo:after {
+  content: "";
+  @apply absolute;
+  inset: 60% 0 0;
+  background: linear-gradient(transparent, var(--image-overlay));
+  @apply pointer-events-none;
+}
+.creator-checkbox {
+  @apply absolute top-[12px] left-[12px] z-[2] flex;
+}
+.creator-checkbox input {
+  @apply m-0 w-[16px] h-[16px];
+}
+.save-creator {
+  @apply absolute top-[10px] right-[11px] h-[28px] w-[28px] rounded-[50%] bg-glass grid;
+  place-items: center;
+  @apply text-text z-[2];
+}
+.save-creator.saved {
+  @apply text-accent-text bg-accent-soft;
+}
+.save-creator.saved svg {
+  fill: var(--accent-border);
+}
+.creator-fit {
+  @apply absolute left-[11px] bottom-[12px] flex gap-[5px] items-center bg-glass text-accent-text border border-solid border-glass-soft rounded-[4px] py-[5px] px-[6px] text-[10px] z-[2] font-[600];
+}
+.creator-niche {
+  @apply absolute right-[11px] bottom-[13px] text-on-accent text-[10px];
+  text-shadow: 0 1px 3px var(--shadow-color);
+  @apply z-[2];
+}
+.creator-body {
+  @apply py-[16px] px-[14px];
+}
+.creator-name {
+  @apply flex items-center justify-between;
+}
+.creator-name > button {
+  @apply flex items-center gap-[5px] text-[12px] font-[550] text-ink p-0 text-left;
+}
+.creator-name > button svg {
+  @apply text-ink;
+}
+.creator-name > svg {
+  @apply text-ink;
+}
+.creator-handle {
+  @apply block text-[10px] text-muted mt-[4px];
+}
+.creator-location {
+  @apply flex gap-[3px] items-center text-[10px] text-text mt-[10px];
+}
+.creator-stats {
+  @apply grid;
+  grid-template-columns: repeat(3, 1fr);
+  @apply mt-[17px] mx-0 mb-[15px];
+}
+.creator-stats > div:not(:last-child) {
+  border-right: 1px solid var(--line);
+}
+.creator-stats > div:not(:first-child) {
+  @apply pl-[11px];
+}
+.creator-stats strong {
+  @apply block text-[13px] font-[550] text-ink;
+}
+.creator-stats small {
+  @apply block text-[10px] text-ink mt-[5px] whitespace-nowrap;
+}
+.creator-card-bottom {
+  border-top: 1px solid var(--line);
+  @apply pt-[12px] flex items-center justify-between gap-[6px];
+}
+.creator-card-bottom > span {
+  @apply text-[10px] text-text;
+}
+.creator-card-bottom > span strong {
+  @apply text-[10px] text-ink;
+}
+.creator-card-bottom .text-link {
+  @apply text-[10px] text-text gap-[4px];
+}
+.selection-bar {
+  @apply fixed bottom-[30px];
+  left: calc(50% + 105px);
+  transform: translateX(-50%);
+  @apply bg-surface border border-solid border-line;
+  box-shadow: 0 7px 40px var(--shadow-color);
+  @apply rounded-[10px] py-[13px] px-[18px] flex items-center gap-[13px] z-[35] whitespace-nowrap;
+}
+.selection-bar > span {
+  @apply text-[11px] text-text pr-[12px];
+}
+.selection-bar .btn {
+  @apply text-[10px];
+}
+.profile-banner {
+  @apply w-full h-[260px] rounded-[10px];
+  object-position: 50% 30%;
+  filter: saturate(0.7);
+}
+.profile-heading {
+  @apply flex justify-between items-center my-[20px] mx-0;
+}
+.profile-heading p {
+  @apply text-[10px] text-text mt-[10px];
+}
+.profile-heading p svg {
+  @apply mr-[5px];
+}
+.profile-bio {
+  @apply text-text text-[12px] leading-[1.9];
+}
+.profile-stats {
+  @apply grid;
+  grid-template-columns: repeat(3, 1fr);
+  @apply my-[25px] mx-0 py-[20px] px-0;
+  border-block: 1px solid var(--line);
+}
+.profile-stats > div {
+  @apply text-center;
+}
+.profile-stats > div + div {
+  border-left: 1px solid var(--line);
+}
+.profile-stats strong {
+  @apply text-[23px] font-[500] text-ink;
+}
+.profile-stats span {
+  @apply block text-[10px] text-text mt-[6px];
+}
+.profile-stats + .ai-result {
+  @apply mt-[20px];
+}
+.profile-stats + .ai-result .ai-result-title {
+  @apply text-[10px];
+}
+.profile-stats + .ai-result p {
+  @apply text-[11px];
+}
+.audience-bar {
+  @apply my-[20px] mx-0;
+}
+.audience-bar > div:first-child {
+  @apply flex justify-between text-[10px] text-text mb-[8px];
+}
+.audience-bar .progress {
+  @apply h-[5px];
+}
+.audience-bar .progress > span {
+  @apply bg-accent-mid;
+}
+.profile-rate {
+  @apply flex items-center justify-between;
+  border-block: 1px solid var(--line);
+  @apply my-[25px] mx-0 py-[20px] px-0;
+}
+.profile-rate h3 {
+  @apply text-[12px];
+}
+.profile-rate p {
+  @apply text-[10px] text-text mt-[5px];
+}
+.profile-rate > strong {
+  @apply text-[22px] text-ink font-[500];
+}
+.compare-grid {
+  @apply grid gap-[20px];
+}
+.compare-grid > div {
+  @apply text-center bg-surface-soft border border-solid border-line rounded-[9px] py-[20px] px-[15px];
+}
+.compare-grid .avatar {
+  margin: auto;
+}
+.compare-grid h3 {
+  @apply mt-[13px];
+}
+.compare-grid .muted {
+  @apply text-[10px] mt-[5px] mx-0 mb-[20px];
+}
+.compare-stat {
+  @apply flex justify-between;
+  border-top: 1px solid var(--line);
+  @apply py-[13px] px-0 text-[10px] text-text;
+}
+.compare-stat strong {
+  @apply text-ink;
+}
+.data-table {
+  @apply border-collapse w-full text-left whitespace-nowrap;
+}
+.data-table th {
+  @apply text-[10px] font-[500] bg-surface-soft text-text py-[15px] px-[20px];
+  border-bottom: 1px solid var(--line);
+}
+.data-table td {
+  @apply py-[19px] px-[20px];
+  border-bottom: 1px solid var(--line);
+  @apply text-[11px] text-text;
+}
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.data-table tbody tr:hover {
+  @apply bg-surface-soft;
+}
+.creator-table-name {
+  @apply flex items-center text-left gap-[11px] p-0;
+}
+.creator-table-name strong {
+  @apply block text-[11px] text-ink;
+}
+.creator-table-name small {
+  @apply block text-[10px] text-muted mt-[4px];
+}
+.data-table .badge {
+  @apply text-[10px];
+}

@@ -1,0 +1,633 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
+/* Onboarding and creator experience */
+.onboarding {
+  @apply grid;
+  grid-template-columns: 1fr 1fr;
+  @apply min-h-[100vh] bg-surface text-ink;
+}
+.onboarding-story {
+  @apply flex flex-col justify-between py-[45px] px-[65px] bg-accent-soft relative overflow-hidden;
+}
+.onboarding-story:before {
+  content: "";
+  @apply absolute w-[400px] h-[400px] right-[-150px] bottom-[-170px] rounded-[50%];
+  background: radial-gradient(circle at 30% 20%, transparent, var(--accent));
+  opacity: 0.15;
+}
+.onboarding-story > .brand {
+  @apply z-[1];
+}
+.onboarding-story h1 {
+  @apply text-[57px] font-[400] tracking-[-2px] leading-[1.22] my-[23px] mx-0 text-accent-text;
+}
+.onboarding-story h1 em {
+  font-family: var(--serif);
+  @apply font-[350] text-[67px];
+}
+.onboarding-story > div > p {
+  @apply text-[13px] leading-[2] max-w-[320px] text-text;
+}
+.onboarding-story .eyebrow {
+  @apply text-accent-deep;
+}
+.onboarding-people {
+  @apply flex items-center gap-[17px] mt-[40px];
+}
+.onboarding-people > span {
+  @apply text-[10px] leading-[1.9] text-text;
+}
+.onboarding-people .avatar {
+  @apply h-[35px] w-[35px];
+}
+.onboarding-story > small {
+  @apply text-[10px] text-text mt-[35px];
+}
+.onboarding-form {
+  @apply py-[50px] px-[65px] max-w-[700px];
+  align-self: center;
+  @apply w-full;
+  margin: auto;
+}
+.onboarding-form > .back-link {
+  @apply text-[10px] mb-[40px];
+}
+.onboarding-steps {
+  @apply flex gap-[22px] mb-[35px];
+}
+.onboarding-steps > span {
+  @apply flex items-center gap-[7px] text-text text-[10px];
+}
+.onboarding-steps b {
+  @apply w-[22px] h-[22px] grid;
+  place-items: center;
+  @apply border border-solid border-line rounded-[50%] text-[10px] font-[500];
+}
+.onboarding-steps .active {
+  @apply text-accent-text;
+}
+.onboarding-steps .active b {
+  @apply bg-accent-soft border-accent-soft;
+}
+.onboarding-form > h2 {
+  @apply text-[28px] text-accent-text font-[450] mb-[12px];
+}
+.onboarding-form > .muted {
+  @apply text-[11px] mb-[30px];
+}
+.onboarding-form .field {
+  @apply my-[22px] mx-0;
+}
+.onboarding-form .field > span {
+  @apply text-text text-[11px];
+}
+.onboarding-form input,
+.onboarding-form .select-trigger {
+  @apply text-[12px] p-[13px];
+}
+.onboarding-form .checkbox-label input {
+  @apply p-0;
+}
+.onboarding-themes {
+  @apply grid;
+  grid-template-columns: repeat(3, 1fr);
+  @apply gap-[12px];
+}
+.onboarding-themes > button {
+  @apply border border-solid border-transparent rounded-[8px] min-h-[90px] p-[15px] text-left bg-accent-soft text-accent-deep;
+}
+.onboarding-themes > button > span {
+  @apply grid;
+  place-items: center;
+  @apply w-[25px] h-[25px] text-on-accent rounded-[50%] mb-[10px] bg-accent;
+}
+.onboarding-themes strong {
+  @apply text-[10px];
+}
+.onboarding-themes .selected {
+  @apply border-accent;
+}
+.onboarding-plans {
+  @apply flex flex-col gap-[14px] my-[30px] mx-0;
+}
+.onboarding-plans > button {
+  @apply flex items-center gap-[15px] p-[20px] border border-solid border-line rounded-[8px] text-left;
+}
+.onboarding-plans > button.selected {
+  @apply bg-accent-light border-accent;
+}
+.onboarding-plans > button > div {
+  flex: 1;
+}
+.onboarding-plans strong {
+  @apply text-[13px] text-ink;
+}
+.onboarding-plans small {
+  @apply block text-[10px] text-muted mt-[5px];
+}
+.onboarding-plans b {
+  @apply text-[22px] text-ink font-[450];
+}
+.onboarding-plans b small {
+  @apply inline ml-[3px] text-[10px];
+}
+.creator-header {
+  @apply flex items-center justify-between;
+  padding: 25px 5%;
+  @apply bg-surface;
+  border-bottom: 1px solid var(--line);
+  @apply gap-[20px];
+}
+.creator-header .brand {
+  @apply text-[29px];
+}
+.creator-header .brand-symbol {
+  @apply h-[29px] w-[29px] text-[32px];
+}
+.creator-brand-divider {
+  @apply h-[24px] w-[1px] bg-line my-0 mx-[11px];
+}
+.creator-header .brand small {
+  font-family: var(--workspace-font);
+  @apply text-[10px] font-[450] text-muted tracking-[0];
+}
+.creator-header .select-trigger {
+  @apply text-[10px] py-[8px] px-[10px];
+}
+.creator-header > .inline-group {
+  @apply gap-[15px];
+}
+.creator-header .badge {
+  @apply text-[10px];
+}
+.creator-header .btn {
+  @apply text-[10px] min-h-[34px];
+}
+.creator-main {
+  @apply max-w-[1230px] pt-[45px] px-[35px] pb-[65px];
+  margin: auto;
+  min-height: calc(100vh - 180px);
+}
+.creator-welcome {
+  @apply flex items-center justify-between gap-[30px] pt-[10px] px-0 pb-[25px];
+}
+.creator-welcome h1 {
+  @apply text-[40px] leading-[1.3] font-[450] tracking-[-1.3px] text-accent-deep mt-[18px] mx-0 mb-[14px];
+}
+.creator-welcome h1 em {
+  font-family: var(--serif);
+  @apply font-[400] text-[48px] text-accent-text;
+}
+.creator-welcome p {
+  @apply text-[12px] text-text;
+}
+.creator-welcome-art {
+  @apply w-[270px] h-[180px];
+  border-radius: 70% 35% 50% 40%;
+  background: radial-gradient(
+    circle at 25% 25%,
+    var(--orb-highlight),
+    var(--orb-light) 60%,
+    var(--orb-mid)
+  );
+  @apply relative flex items-center justify-center;
+  transform: rotate(-6deg);
+  @apply mr-[30px];
+}
+.creator-welcome-art > span {
+  font-family: var(--serif);
+  @apply text-[24px] text-accent-deep leading-[1.5] font-[400];
+}
+.creator-welcome-art > svg {
+  @apply absolute right-[-12px] top-[20px] text-accent-text;
+}
+.creator-collaborations {
+  @apply grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  @apply gap-[23px];
+}
+.collaboration-card {
+  @apply bg-surface border border-solid border-line rounded-card p-0 text-left overflow-hidden;
+  transition: transform 0.2s;
+}
+.collaboration-card:hover {
+  transform: translateY(-4px);
+}
+.collaboration-image {
+  @apply h-[180px] relative;
+}
+.collaboration-image img {
+  @apply h-full w-full;
+  filter: saturate(0.65);
+}
+.collaboration-image .badge {
+  @apply absolute left-[14px] top-[14px] bg-glass text-[10px];
+}
+.collaboration-body {
+  @apply p-[23px];
+}
+.collaboration-body .card-eyebrow {
+  @apply text-[10px];
+}
+.collaboration-body h3 {
+  @apply text-[17px] text-ink mt-[10px] font-[500];
+}
+.collaboration-body > p {
+  @apply text-[10px] text-text my-[10px] mx-0;
+}
+.collaboration-meta {
+  @apply flex items-center justify-between my-[20px] mx-0;
+}
+.collaboration-meta > span {
+  @apply flex gap-[6px] items-center text-[10px] text-text;
+}
+.collaboration-meta > strong {
+  @apply text-[19px] text-ink font-[500];
+}
+.collaboration-cta {
+  @apply flex items-center justify-between pt-[17px];
+  border-top: 1px solid var(--line);
+  @apply text-[10px] text-text;
+}
+.creator-footer {
+  border-top: 1px solid var(--line);
+  @apply flex items-center gap-[20px];
+  padding: 23px 5%;
+  @apply text-[10px] text-text;
+}
+.creator-footer .small-brand {
+  @apply text-[20px] text-muted tracking-[-1px];
+}
+.creator-footer > .badge {
+  @apply ml-auto text-[10px];
+}
+.creator-wallet {
+  @apply grid;
+  grid-template-columns: repeat(3, 1fr);
+  @apply gap-[25px] my-[30px] mx-0;
+}
+.creator-wallet > div {
+  @apply bg-surface border border-solid border-line rounded-[10px] p-[25px];
+}
+.creator-wallet span {
+  @apply text-[11px] text-text block;
+}
+.creator-wallet strong {
+  @apply block text-[36px] font-[450] text-accent-deep tracking-[-1.5px] my-[15px] mx-0;
+}
+.creator-wallet small {
+  @apply text-[10px] text-muted;
+}
+.creator-payment-row {
+  @apply flex items-center gap-[20px] p-[23px];
+  border-bottom: 1px solid var(--line);
+}
+.creator-payment-row > div {
+  flex: 1;
+}
+.creator-payment-row strong {
+  @apply block text-[13px] text-ink;
+}
+.creator-payment-row > div > span {
+  @apply block text-[10px] text-text mt-[6px];
+}
+.creator-payment-row .badge {
+  @apply text-[10px];
+}
+.creator-profile-form {
+  @apply max-w-[600px];
+}
+.creator-profile-form > h2 {
+  @apply text-[24px] text-ink;
+}
+.creator-profile-form > .muted {
+  @apply mt-[10px] leading-[1.9];
+}
+.creator-steps {
+  @apply flex items-center justify-center bg-surface border border-solid border-line rounded-[10px] mt-[25px] mx-0 mb-[30px] py-[23px] px-[35px] gap-[32px];
+}
+.creator-steps > div {
+  @apply flex items-center gap-[12px] text-[11px] text-text;
+}
+.creator-steps > div > span {
+  @apply grid;
+  place-items: center;
+  @apply rounded-[50%] h-[29px] w-[29px] bg-surface-muted border border-solid border-line text-[10px];
+}
+.creator-steps > div.current {
+  @apply text-accent-text font-[550];
+}
+.creator-steps > div.current > span {
+  @apply bg-accent text-on-accent border-accent;
+}
+.creator-steps > div.complete > span {
+  @apply text-text bg-surface-muted;
+}
+.creator-task-layout {
+  @apply grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  @apply gap-[24px];
+  align-items: start;
+}
+.creator-task {
+  @apply p-[30px];
+}
+.creator-task > h2 {
+  @apply text-[26px] text-ink font-[450] leading-[1.4] mb-[12px];
+}
+.creator-task > .large-ai-icon {
+  @apply mb-[20px];
+}
+.creator-task > .muted {
+  @apply text-[12px] text-muted leading-[1.9];
+}
+.invitation-terms {
+  @apply grid;
+  grid-template-columns: repeat(3, 1fr);
+  @apply gap-[12px] my-[27px] mx-0 bg-surface-muted border border-solid border-line rounded-[9px] py-[22px] px-[16px];
+}
+.invitation-terms > div {
+  @apply flex flex-col gap-[9px] text-text;
+}
+.invitation-terms span {
+  @apply text-[10px] text-text;
+}
+.invitation-terms strong {
+  @apply text-[12px] text-ink font-[500];
+}
+.invitation-terms > div:first-child strong {
+  @apply text-[22px];
+}
+.creator-task > h3 {
+  @apply text-[14px] text-ink;
+}
+.brief-text {
+  @apply text-[12px] text-text leading-[2] mt-[16px];
+}
+.creator-brief-panel {
+  @apply flex flex-col gap-[23px];
+}
+.creator-brief-panel > .panel {
+  @apply p-[24px];
+}
+.creator-brief-panel .inline-group strong {
+  @apply text-[13px] text-ink;
+}
+.creator-brief-panel .inline-group .table-sub {
+  @apply text-[10px];
+}
+.creator-brief-panel .eyebrow {
+  @apply text-[10px];
+}
+.creator-brief-panel h3 {
+  @apply text-[16px] text-ink mt-[12px] mx-0 mb-[7px];
+}
+.creator-brief-panel .muted {
+  @apply text-[10px] text-muted;
+}
+.brief-details {
+  @apply py-[17px] px-0;
+  border-bottom: 1px solid var(--line);
+}
+.creator-brief-panel .btn-ai {
+  @apply text-[10px] mt-[20px] w-full;
+  white-space: normal;
+}
+.brief-help {
+  @apply bg-ai-light border border-solid border-ai-border rounded-control p-[14px] mt-[17px] text-ai-text text-[10px];
+}
+.brief-help strong {
+  @apply text-[10px] text-ai-text;
+}
+.brief-help ol {
+  @apply mt-[10px] mx-0 mb-0 pl-[15px] leading-[1.9];
+}
+.brief-help li + li {
+  @apply mt-[8px];
+}
+.creator-messages > h3 {
+  @apply text-[12px];
+}
+.creator-messages textarea {
+  @apply w-full mt-[15px] mx-0 mb-[8px] text-[10px];
+}
+.creator-messages .btn {
+  @apply text-[10px];
+}
+.creator-message-history {
+  @apply max-h-[300px] overflow-auto mt-[18px];
+}
+.creator-message-history > div {
+  @apply border border-solid border-line bg-surface-soft p-[11px] rounded-control mt-[10px];
+}
+.creator-message-history > div.from-creator {
+  @apply bg-accent-light;
+}
+.creator-message-history strong {
+  @apply text-[10px] text-ink;
+}
+.creator-message-history p {
+  @apply text-[10px] text-text leading-[1.9] mt-[5px] whitespace-pre-wrap;
+}
+.agreement-document {
+  @apply bg-surface-soft border border-solid border-line rounded-[8px] p-[26px] my-[25px] mx-0;
+}
+.agreement-logo {
+  @apply text-[15px];
+  font-family: var(--serif);
+  @apply text-text mb-[25px];
+}
+.agreement-logo > span {
+  @apply text-text my-0 mx-[12px];
+}
+.agreement-document h3 {
+  @apply text-[14px] text-ink;
+}
+.agreement-document .review-summary {
+  @apply mb-[15px];
+}
+.agreement-document .source-note {
+  @apply text-[10px];
+}
+.creator-feedback {
+  @apply flex items-start gap-[13px] bg-warning-soft border border-solid border-warning-border rounded-[8px] p-[20px] my-[23px] mx-0 text-amber;
+}
+.creator-feedback strong {
+  @apply text-[11px];
+}
+.creator-feedback p {
+  @apply text-[11px] mt-[8px] leading-[1.8];
+}
+.script-coaching {
+  @apply flex justify-between items-center my-[15px] mx-0;
+}
+.script-coaching > span {
+  @apply text-[10px] text-text;
+}
+.creator-script-checks {
+  @apply flex flex-col gap-[13px] mt-[15px];
+}
+.creator-script-checks > div {
+  @apply flex items-start gap-[9px];
+}
+.creator-script-checks strong {
+  @apply text-[10px] font-[500];
+}
+.creator-script-checks small {
+  @apply block text-[10px] text-ai-text mt-[5px];
+}
+.waiting-state {
+  @apply pt-[35px] px-[10px] pb-[15px] text-center;
+}
+.waiting-icon {
+  @apply grid;
+  place-items: center;
+  @apply w-[85px] h-[85px] rounded-[50%] bg-ai-soft text-ai-text;
+  margin: auto auto 25px;
+}
+.waiting-state h2 {
+  @apply text-[27px] text-ai font-[450] mt-[20px] mx-auto mb-[15px] max-w-[420px];
+}
+.waiting-state > p {
+  @apply text-[12px] text-ai-text max-w-[440px] my-0 mx-auto leading-[1.9];
+}
+.submission-summary {
+  @apply flex items-center gap-[16px] bg-ai-light border border-solid border-ai-border rounded-[9px] p-[20px] mt-[30px] mx-auto mb-[10px] max-w-[450px] text-ai-text text-left;
+}
+.submission-summary > div {
+  flex: 1;
+}
+.submission-summary strong {
+  @apply block text-[12px];
+  overflow-wrap: anywhere;
+}
+.submission-summary span {
+  @apply block text-[10px] text-ai-text mt-[5px];
+}
+.presentation-shortcut {
+  @apply flex items-center justify-between gap-[16px];
+  border-top: 1px solid var(--line);
+  @apply mt-[30px] pt-[23px];
+}
+.presentation-shortcut .eyebrow {
+  @apply text-[10px] tracking-[1px];
+}
+.presentation-shortcut p {
+  @apply text-[10px] text-text mt-[6px];
+}
+.presentation-shortcut .btn {
+  @apply text-[10px] min-h-[33px];
+}
+.upload-zone {
+  border: 1.5px dashed var(--line-strong);
+  @apply rounded-[10px] bg-surface-soft py-[45px] px-[20px] flex flex-col items-center gap-[12px] text-center my-[28px] mx-0 text-text;
+}
+.upload-zone h3 {
+  @apply text-[15px] text-ink;
+}
+.upload-zone p {
+  @apply text-[10px] text-text;
+}
+.upload-zone > .btn {
+  @apply mt-[7px];
+}
+.upload-zone > .text-link {
+  @apply text-[10px] mt-[5px];
+}
+.uploaded-content {
+  @apply flex items-center gap-[25px] my-[25px] mx-0;
+}
+.uploaded-content .media-preview {
+  @apply w-[180px] h-[220px] m-0 shrink-0;
+}
+.uploaded-content > div:nth-child(2) {
+  @apply min-w-0;
+}
+.uploaded-content h3 {
+  @apply text-[13px];
+  overflow-wrap: anywhere;
+  @apply text-ink;
+}
+.uploaded-content p {
+  @apply text-[10px] mt-[8px] mx-0 mb-[17px];
+}
+.uploaded-content .btn {
+  @apply text-[10px];
+}
+.success-icon {
+  @apply w-[76px] h-[76px] rounded-[50%] grid;
+  place-items: center;
+  @apply bg-surface-muted text-accent-text mt-[10px] mx-0 mb-[25px];
+}
+.creator-fee-summary {
+  @apply flex items-center justify-between gap-[15px] border border-solid border-line rounded-[9px] bg-surface-muted p-[23px] my-[25px] mx-0;
+}
+.creator-fee-summary > span:first-child {
+  @apply text-[12px] text-text;
+}
+.creator-fee-summary > strong {
+  @apply text-[27px] font-[450] text-ink tracking-[-1px] mr-auto;
+}
+.creator-fee-summary .badge {
+  @apply text-[10px];
+}
+.payment-ready {
+  @apply flex items-center gap-[17px] p-[23px] bg-surface-soft border border-solid border-line rounded-[8px] text-text;
+}
+.payment-ready strong {
+  @apply block text-[12px] text-ink;
+}
+.payment-ready p {
+  @apply text-[11px] my-[6px] mx-0 text-text;
+}
+.payment-ready small {
+  @apply text-[10px] text-muted;
+}
+.creator-join {
+  @apply max-w-[1050px];
+  margin: auto;
+  @apply py-[65px] px-[35px] grid;
+  grid-template-columns: 1fr 1fr;
+  @apply items-center gap-[65px];
+  min-height: calc(100vh - 180px);
+}
+.creator-join-art h1 {
+  @apply text-[47px] leading-[1.3] text-accent-deep font-[400] tracking-[-1.8px] my-[23px] mx-0;
+}
+.creator-join-art h1 em {
+  font-family: var(--serif);
+  @apply text-[56px] font-[400] text-accent-text;
+}
+.creator-join-art > p {
+  @apply text-[12px] text-text max-w-[320px] leading-[1.9];
+}
+.join-portraits {
+  @apply flex gap-[20px] mt-[35px] pl-[15px];
+}
+.join-portraits img {
+  @apply h-[165px] w-[130px];
+  border-radius: 65px 65px 9px 9px;
+  filter: saturate(0.7);
+  transform: rotate(-7deg);
+  border: 5px solid var(--surface);
+  box-shadow: 0 3px 10px var(--shadow-color);
+}
+.join-portraits img + img {
+  transform: rotate(8deg) translateY(20px);
+}
+.creator-join > .panel {
+  @apply p-[32px];
+}
+.creator-join > .panel > h2 {
+  @apply text-[25px] text-ink;
+}
+.creator-join > .panel > .muted {
+  @apply text-[11px] leading-[1.9] mt-[10px];
+}
+.creator-join .source-note {
+  @apply text-[10px] justify-center;
+}
+.hero-copy > .btn:hover:not(:disabled) {
+  @apply bg-accent-deep;
+}

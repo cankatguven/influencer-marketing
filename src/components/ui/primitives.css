@@ -1,0 +1,514 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
+:root {
+  --workspace-font: "Inter Variable", sans-serif;
+  --serif: "Newsreader Variable", Georgia, serif;
+}
+* {
+  @apply box-border;
+}
+body {
+  @apply m-0;
+  font-family: var(--workspace-font);
+  @apply text-[13px] text-ink bg-canvas;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+textarea,
+.select-trigger {
+  font: inherit;
+}
+button,
+a,
+input,
+textarea,
+.select-trigger {
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+a {
+  touch-action: manipulation;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  @apply cursor-pointer;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+button:disabled {
+  @apply cursor-not-allowed;
+  opacity: 0.45;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+.select-trigger:focus-visible,
+summary:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent), transparent 45%);
+  outline-offset: 3px;
+}
+button,
+input,
+textarea,
+.select-trigger {
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    box-shadow 0.18s,
+    transform 0.18s;
+}
+input,
+textarea,
+.select-trigger {
+  @apply min-w-0 border border-solid border-line rounded-control py-[11px] px-[12px] bg-surface text-ink;
+  outline: none;
+}
+input:hover,
+textarea:hover,
+.select-trigger:hover {
+  @apply border-accent-border;
+}
+input:focus,
+textarea:focus,
+.select-trigger:focus {
+  @apply border-accent;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent), transparent 92%);
+}
+input::placeholder,
+textarea::placeholder {
+  @apply text-muted;
+}
+textarea {
+  resize: vertical;
+  @apply leading-[1.75] max-w-full;
+}
+input[type="checkbox"] {
+  accent-color: var(--accent);
+  @apply h-[16px] w-[16px] shrink-0 cursor-pointer p-0;
+}
+input[type="range"] {
+  accent-color: var(--accent);
+  @apply p-0;
+  box-shadow: none;
+  border: 0;
+}
+.select-trigger {
+  @apply cursor-pointer pr-[28px] text-[12px];
+}
+h1,
+h2,
+h3,
+h4,
+p {
+  @apply m-0;
+}
+h1 {
+  @apply text-[30px] font-[560] tracking-[-1.15px] leading-[1.3];
+}
+h2 {
+  @apply text-[21px] font-[560] tracking-[-0.65px] leading-[1.4];
+}
+h3 {
+  @apply text-[14px] font-[590] tracking-[-0.25px] leading-[1.45];
+}
+h4 {
+  @apply text-[14px] font-[600];
+}
+p {
+  @apply leading-[1.75];
+}
+small {
+  @apply text-[11px] leading-[1.6];
+}
+strong,
+b {
+  @apply font-[590];
+}
+svg {
+  @apply shrink-0 align-middle;
+}
+pre {
+  font-family: inherit;
+  @apply whitespace-pre-wrap;
+  overflow-wrap: anywhere;
+  @apply leading-[1.85] text-[13px];
+}
+img {
+  @apply block max-w-full object-cover;
+}
+::selection {
+  @apply bg-accent-soft;
+}
+.font-manrope {
+  --workspace-font: "Manrope Variable", sans-serif;
+  font-family: var(--workspace-font);
+}
+.font-editorial h1,
+.font-editorial h2 {
+  font-family: var(--serif);
+  @apply font-[500] tracking-[-0.65px];
+}
+.app {
+  @apply min-h-[100vh] bg-canvas text-ink;
+}
+.boot {
+  @apply h-[100vh] flex items-center justify-center gap-[17px] text-accent-text text-[14px];
+}
+.boot .brand-symbol {
+  @apply w-[43px] h-[43px] text-[44px];
+}
+.btn {
+  @apply inline-flex items-center justify-center gap-[8px] py-[10px] px-[15px] min-h-[38px] font-[540] text-[11.5px] border border-solid border-transparent rounded-control whitespace-nowrap leading-[1.3];
+  transition: all 0.18s;
+}
+.btn-primary {
+  @apply bg-accent text-on-accent;
+  box-shadow: 0 2px 3px var(--shadow-color);
+}
+.btn-primary:hover:not(:disabled) {
+  @apply bg-accent-deep;
+  box-shadow: 0 3px 8px var(--shadow-color);
+  transform: translateY(-1px);
+}
+.btn-secondary {
+  @apply bg-surface border-line text-text;
+  box-shadow: 0 1px 2px var(--shadow-color);
+}
+.btn-secondary:hover:not(:disabled) {
+  @apply bg-surface-soft border-accent-border;
+}
+.btn-ghost {
+  @apply text-accent-text py-[8px] px-[10px];
+}
+.btn-ghost:hover:not(:disabled) {
+  @apply bg-accent-soft;
+}
+.btn-ai {
+  @apply bg-purple-soft border-ai-border text-ai;
+}
+.btn-ai:hover:not(:disabled) {
+  @apply bg-ai-soft;
+}
+.btn-danger {
+  @apply text-on-accent bg-danger;
+}
+.icon-btn {
+  @apply inline-flex items-center justify-center w-[32px] h-[32px] rounded-[6px] text-text;
+}
+.icon-btn:hover {
+  @apply bg-accent-soft text-accent-text;
+}
+.badge {
+  @apply border border-solid border-transparent inline-flex items-center gap-[5px] text-[10px] leading-[1] py-[6px] px-[8px] rounded-[5px] whitespace-nowrap font-[500];
+}
+.badge-neutral {
+  @apply text-text bg-surface-muted border border-solid border-line;
+}
+.badge-green {
+  @apply text-success bg-success-soft;
+}
+.badge-amber {
+  @apply text-amber bg-warning-soft;
+}
+.badge-purple {
+  @apply text-ai bg-ai-soft;
+}
+.badge-red {
+  @apply text-danger bg-danger-soft;
+}
+.status-dot {
+  @apply inline-block w-[5px] h-[5px] rounded-[50%] bg-current;
+}
+.positive {
+  @apply text-success inline-flex items-center gap-[4px];
+}
+.warning {
+  @apply text-amber;
+}
+.muted {
+  @apply text-muted text-[12px];
+}
+.eyebrow {
+  @apply text-muted text-[10px] font-[600] tracking-[1.5px] uppercase;
+}
+.card-eyebrow {
+  @apply block text-muted text-[10px] tracking-[1.1px] uppercase font-[550];
+}
+.inline-group {
+  @apply flex items-center gap-[9px];
+}
+.justify-between {
+  @apply justify-between;
+}
+.mt {
+  @apply mt-[20px];
+}
+.full-width {
+  @apply w-full;
+}
+.text-link {
+  @apply inline-flex items-center gap-[7px] text-[11px] font-[550] text-accent-text leading-[1.6];
+}
+.text-link:hover {
+  @apply text-accent-deep;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.back-link {
+  @apply inline-flex items-center gap-[7px] text-text text-[11px] mb-[23px] p-0;
+}
+.back-link:hover {
+  @apply text-accent-text;
+}
+.avatar {
+  @apply rounded-[50%] shrink-0 object-cover;
+  object-position: center 35%;
+  @apply bg-accent-soft inline-flex items-center justify-center;
+}
+.avatar-initial {
+  @apply text-accent-text text-[11px] font-[600] bg-accent-soft;
+}
+.avatar-stack {
+  @apply flex items-center pl-[5px] min-h-[26px];
+}
+.avatar-stack .avatar {
+  border: 2px solid var(--surface);
+  @apply ml-[-6px];
+}
+.avatar-stack .more {
+  @apply text-[10px] w-[26px] h-[26px];
+}
+.small-icon {
+  @apply w-[33px] h-[33px] inline-flex items-center justify-center rounded-[8px] shrink-0;
+}
+.mint {
+  @apply text-accent-text bg-surface-muted;
+}
+.peach {
+  @apply text-accent-muted bg-surface-muted;
+}
+.lavender {
+  @apply text-ai bg-ai-light;
+}
+.stone {
+  @apply text-text bg-surface-muted;
+}
+.live-dot {
+  @apply w-[6px] h-[6px] rounded-[50%] bg-accent-mid inline-block;
+}
+.progress {
+  @apply h-[4px] bg-surface-muted rounded-[10px] overflow-hidden;
+}
+.progress > span {
+  @apply block h-full bg-accent rounded-[10px];
+  transition: width 0.5s;
+}
+.section-divider {
+  @apply h-[1px] bg-line my-[26px] mx-0;
+}
+.table-sub {
+  @apply block text-[10px] text-muted mt-[4px];
+}
+.strong {
+  @apply font-[600];
+}
+.source-note {
+  @apply flex items-start gap-[6px] text-muted text-[10px] leading-[1.6] mt-[15px];
+}
+.source-note svg {
+  @apply mt-[2px];
+}
+.empty {
+  @apply flex flex-col items-center justify-center text-center min-h-[260px] py-[45px] px-[24px] gap-[12px];
+}
+.empty-icon {
+  @apply w-[60px] h-[60px] bg-accent-light text-text grid;
+  place-items: center;
+  @apply rounded-[18px] mb-[5px];
+}
+.empty h3 {
+  @apply text-[17px] font-[550];
+}
+.empty p {
+  @apply text-muted max-w-[420px] text-[12px];
+}
+.empty .btn {
+  @apply mt-[7px];
+}
+.page-head {
+  @apply flex justify-between items-center gap-[22px] mb-[29px];
+}
+.page-head .eyebrow {
+  @apply mb-[10px];
+}
+.page-head p {
+  @apply text-[12px] text-muted mt-[7px];
+}
+.head-actions {
+  @apply flex items-center gap-[17px] shrink-0;
+}
+.date-label {
+  @apply flex gap-[7px] items-center text-[10px] text-muted;
+}
+.panel {
+  @apply bg-surface border border-solid border-line rounded-card min-w-0 overflow-hidden;
+  box-shadow: 0 2px 3px var(--shadow-color);
+}
+.padded {
+  @apply p-[27px];
+}
+.panel-head {
+  @apply flex items-center justify-between p-[23px] gap-[15px];
+}
+.panel-head p {
+  @apply text-[11px] text-muted mt-[4px];
+}
+.panel-head.no-padding {
+  @apply p-0 mb-[22px];
+}
+.panel-bottom {
+  @apply py-[18px] px-[23px];
+  border-top: 1px solid var(--line);
+  @apply flex justify-between items-center gap-[10px];
+}
+.panel-bottom .muted {
+  @apply text-[10px];
+}
+.section-head {
+  @apply flex items-center justify-between mt-[29px] mx-0 mb-[19px];
+}
+.section-head h2 {
+  @apply text-[18px];
+}
+.section-head p {
+  @apply text-[11px] text-text mt-[4px];
+}
+.two-columns {
+  @apply grid;
+  grid-template-columns: 1fr 1fr;
+  @apply gap-[21px];
+}
+.tabs {
+  @apply flex items-center gap-[26px];
+  border-bottom: 1px solid var(--line);
+  @apply mt-[25px] mx-0 mb-[23px] min-h-[42px];
+}
+.tabs > button,
+.tab-buttons > button {
+  @apply pt-0 px-0 pb-[15px] relative text-text text-[12px] whitespace-nowrap flex gap-[8px] items-center h-[42px];
+}
+.tabs button.active {
+  @apply text-accent-text font-[600];
+}
+.tabs button.active:after {
+  content: "";
+  @apply h-[2px] bg-accent absolute left-0 right-0 bottom-[-1px];
+}
+.tabs button > span {
+  @apply text-[10px] py-[2px] px-[5px] rounded-[4px] bg-surface-muted text-text;
+}
+.tabs button.active > span {
+  @apply bg-accent-soft text-accent-text;
+}
+.tab-buttons {
+  @apply flex gap-[25px];
+}
+.tabs .select-trigger {
+  @apply ml-auto mb-[10px];
+}
+.tabs .text-link {
+  @apply pb-[13px];
+}
+.toolbar {
+  @apply flex items-center gap-[11px] my-[20px] mx-0;
+}
+.toolbar-end {
+  @apply ml-auto;
+}
+.search-box {
+  @apply flex items-center gap-[9px] border border-solid border-line rounded-control py-0 px-[12px] bg-surface min-w-[240px] text-text;
+}
+.search-box input {
+  border: 0;
+  box-shadow: none !important;
+  @apply py-[11px] px-0 w-full text-[11px] bg-transparent;
+}
+.search-box:focus-within {
+  @apply border-accent;
+}
+.search-box.large {
+  @apply py-[4px] px-[14px];
+}
+.search-box.large input {
+  @apply text-[13px];
+}
+.filter-chips {
+  @apply flex gap-[6px] flex-wrap;
+}
+.filter-chips button {
+  @apply text-[11px] text-text py-[8px] px-[12px] rounded-[6px] border border-solid border-transparent;
+}
+.filter-chips button.selected {
+  @apply text-accent-text bg-accent-soft;
+  border-color: color-mix(in srgb, var(--accent), transparent 88%);
+}
+.field {
+  @apply flex flex-col gap-[8px] my-[20px] mx-0 text-[12px];
+}
+.field > span,
+.field-label {
+  @apply text-[11px] font-[550] text-muted;
+}
+.field small {
+  @apply text-[10px] text-muted;
+}
+.field input:not([type="checkbox"]):not([type="radio"]),
+.field textarea,
+.field .select-trigger {
+  @apply w-full;
+}
+.form-grid {
+  @apply grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 17px;
+}
+.form-grid .field {
+  @apply my-[11px] mx-0;
+}
+.checkbox-label {
+  @apply flex items-start gap-[9px] text-[11px] leading-[1.8] text-muted;
+}
+.checkbox-label input {
+  @apply mt-[2px] mx-0 mb-0;
+}
+.form-error {
+  @apply flex items-center gap-[7px] text-danger text-[11px] mt-[16px];
+}
+.dialog-actions {
+  border-top: 1px solid var(--line);
+  @apply pt-[21px] mt-[23px] flex items-center justify-end gap-[12px];
+}
+.dialog-actions > .muted {
+  @apply mr-auto;
+}
+.toggle {
+  @apply inline-flex items-center p-[3px] rounded-[30px] bg-accent-soft w-[32px] h-[19px] shrink-0;
+}
+.toggle > span {
+  @apply h-[13px] w-[13px] rounded-[50%] bg-surface;
+  box-shadow: 0 1px 2px var(--shadow-color);
+  transition: transform 0.2s;
+}
+.toggle.on {
+  @apply bg-accent;
+}
+.toggle.on > span {
+  transform: translateX(13px);
+}

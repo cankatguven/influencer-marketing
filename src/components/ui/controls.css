@@ -1,0 +1,95 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
+/* Shared themed select: fixed arrow inset, custom top-layer option list. */
+.select-trigger {
+  @apply inline-flex items-center justify-between gap-[20px] text-left align-middle max-w-full min-h-[40px] relative;
+}
+.select-trigger.select-trigger {
+  @apply pr-[40px];
+}
+.select-value {
+  @apply overflow-hidden text-ellipsis whitespace-nowrap;
+}
+.select-chevron {
+  @apply absolute right-[14px] top-[50%];
+  transform: translateY(-50%);
+  @apply shrink-0 text-muted pointer-events-none;
+}
+.select-trigger[aria-expanded="true"] {
+  @apply border-accent;
+}
+.select-trigger[aria-expanded="true"] .select-chevron {
+  transform: translateY(-50%) rotate(180deg);
+}
+.select-popover {
+  @apply fixed;
+  inset: auto;
+  @apply m-0 p-[5px] border border-solid border-line rounded-[12px] bg-surface text-ink;
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--ink) 16%, transparent);
+  @apply overflow-y-auto;
+  overscroll-behavior: contain;
+  font: 12px var(--workspace-font);
+}
+.select-popover::backdrop {
+  @apply bg-transparent;
+}
+.select-option {
+  @apply flex items-center justify-between gap-[14px] min-h-[38px] py-[10px] px-[12px] rounded-control cursor-pointer leading-[1.5];
+}
+.select-option > span {
+  overflow-wrap: anywhere;
+}
+.select-option svg {
+  @apply shrink-0;
+}
+.select-option.is-active {
+  @apply bg-surface-muted;
+}
+.select-option[aria-selected="true"] {
+  @apply text-accent-text bg-accent-soft font-[600];
+}
+.select-option[aria-disabled="true"] {
+  opacity: 0.45;
+  @apply cursor-not-allowed;
+}
+.field > label {
+  @apply text-[11px] font-[550] text-muted;
+}
+.field input[type="checkbox"],
+.field input[type="radio"] {
+  @apply w-[16px] h-[16px] min-w-[16px];
+  flex: 0 0 16px;
+  @apply p-0;
+}
+.market-checkboxes {
+  @apply gap-[10px];
+}
+.market-checkboxes .checkbox-label {
+  @apply inline-flex items-center gap-[9px] py-[10px] px-[13px] border border-solid border-line rounded-[9px] bg-surface text-text cursor-pointer min-h-[42px];
+}
+.market-checkboxes .checkbox-label:has(:checked) {
+  @apply border-accent-border bg-accent-soft text-accent-text;
+}
+.market-checkboxes .checkbox-label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.market-checkboxes .checkbox-label input {
+  @apply m-0;
+}
+.agent-card {
+  @apply flex flex-col;
+}
+.agent-card-bottom {
+  @apply mt-auto pt-[16px] gap-[10px] min-h-[43px];
+}
+.agent-card p {
+  @apply mb-[22px];
+}
+.agent-card-bottom .badge {
+  @apply leading-[1] shrink-0;
+}
+.agent-card-bottom > span:last-child {
+  font-variant-numeric: tabular-nums;
+}
