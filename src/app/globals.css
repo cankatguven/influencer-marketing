@@ -1,5 +1,5 @@
 /* Entry point only. Preserve layer order so caller utilities can override recipes. */
-@layer theme, base, components, utilities;
+@layer theme, base, components, personality, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "../design-system/tailwind.css";
@@ -22,3 +22,4 @@
 @import "../features/intelligence/evidence.css" layer(components);
 @import "../styles/responsive/max-width-650px.css" layer(components);
 @import "../components/ui/controls.css" layer(components);
+@import "../design-system/personality.css" layer(personality);

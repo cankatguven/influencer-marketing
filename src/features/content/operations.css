@@ -318,7 +318,7 @@ details pre {
   @apply block text-center mt-[12px] mx-0 mb-0 text-[10px];
 }
 .media-preview {
-  @apply relative rounded-[9px] bg-surface-muted overflow-hidden w-full max-w-[280px] my-[15px] mx-auto h-[310px];
+  @apply relative rounded-md bg-surface-muted overflow-hidden w-full max-w-[280px] my-[15px] mx-auto h-[310px];
 }
 .media-preview > img,
 .media-preview > video {
@@ -329,11 +329,11 @@ details pre {
   @apply h-[390px] mt-0;
 }
 .media-label {
-  @apply absolute left-[12px] right-[12px] bottom-[13px] flex items-center gap-[6px] bg-glass text-muted py-[8px] px-[9px] rounded-[5px] text-[10px];
+  @apply absolute left-[12px] right-[12px] bottom-[13px] flex items-center gap-[6px] bg-glass text-muted py-[8px] px-[9px] rounded-xs text-[10px];
   overflow-wrap: anywhere;
 }
 .sample-image-label {
-  @apply absolute right-[10px] top-[10px] text-[10px] bg-glass-soft text-muted rounded-[4px] py-[5px] px-[7px];
+  @apply absolute right-[10px] top-[10px] text-[10px] bg-glass-soft text-muted rounded-xs py-[5px] px-[7px];
 }
 .content-transcript .eyebrow {
   @apply text-[10px];
@@ -342,7 +342,7 @@ details pre {
   @apply text-[10px] text-text;
 }
 .payment-assistant {
-  @apply flex items-center gap-[18px] p-[23px] bg-ai-soft border border-solid border-ai-border rounded-[10px] my-[26px] mx-0;
+  @apply flex items-center gap-[18px] p-[23px] bg-ai-soft border border-solid border-ai-border rounded-md my-[26px] mx-0;
 }
 .payment-assistant > div {
   flex: 1;
@@ -354,7 +354,7 @@ details pre {
   @apply text-[10px] text-ai-text mt-[6px];
 }
 .payment-explainer {
-  @apply flex items-center gap-[16px] p-[22px] mt-[25px] bg-surface-muted border border-solid border-line rounded-[9px] text-text;
+  @apply flex items-center gap-[16px] p-[22px] mt-[25px] bg-surface-muted border border-solid border-line rounded-md text-text;
 }
 .payment-explainer > div {
   flex: 1;

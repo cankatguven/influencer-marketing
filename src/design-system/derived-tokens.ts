@@ -1,58 +1,51 @@
-/** Shared semantic roles, recalculated at every nested theme boundary. */
+/**
+ * Shared semantic roles, recalculated at every nested theme boundary.
+ * Everything mixes toward --surface / --ink, so the same roles work in light and dark.
+ */
 export const derivedTokens = `
-  --accent-soft: color-mix(in srgb, var(--accent) 14%, white);
-  --accent-light: color-mix(in srgb, var(--accent) 5%, white);
-  --accent-mid: color-mix(in srgb, var(--accent) 58%, white);
-  --accent-border: color-mix(in srgb, var(--accent) 28%, white);
-  --accent-muted: color-mix(in srgb, var(--accent) 75%, #65616b);
-  --accent-text: color-mix(in srgb, var(--accent) 92%, black);
-  --on-accent: #fff;
+  --accent-soft: color-mix(in oklab, var(--accent) var(--soft-amt), var(--surface));
+  --accent-light: color-mix(in oklab, var(--accent) 5%, var(--surface));
+  --accent-mid: color-mix(in oklab, var(--accent) 55%, var(--surface));
+  --accent-border: color-mix(in oklab, var(--accent) calc(var(--soft-amt) * 2.1), var(--surface));
+  --accent-muted: color-mix(in oklab, var(--accent-text) 70%, var(--muted));
 
-  --ink: color-mix(in srgb, var(--accent-deep) 28%, #24232a);
-  --text: color-mix(in srgb, var(--accent-deep) 18%, #55535b);
-  --muted: color-mix(in srgb, var(--accent-deep) 12%, #72717a);
-  --line: color-mix(in srgb, var(--accent) 14%, white);
-  --line-strong: color-mix(in srgb, var(--accent) 30%, white);
-  --canvas: color-mix(in srgb, var(--accent) 4%, white);
-  --surface: #fff;
-  --surface-soft: color-mix(in srgb, var(--accent) 2%, white);
-  --surface-muted: color-mix(in srgb, var(--accent) 7%, white);
+  --text: color-mix(in oklab, var(--ink) 78%, var(--surface));
+  --muted: color-mix(in oklab, color-mix(in oklab, var(--ink) 70%, var(--tint)) 72%, var(--surface));
+  --line: color-mix(in oklab, var(--tint) 20%, var(--surface));
+  --line-strong: color-mix(in oklab, var(--tint) 38%, var(--surface));
+  --surface-soft: color-mix(in oklab, var(--tint) 3%, var(--surface));
+  --surface-muted: color-mix(in oklab, var(--tint) 9%, var(--surface));
 
-  --hero-bg: color-mix(in srgb, var(--accent) 17%, white);
-  --hero-bg-end: color-mix(in srgb, var(--accent) 10%, white);
-  --orb-highlight: color-mix(in srgb, var(--accent) 5%, white);
-  --orb-light: color-mix(in srgb, var(--accent) 23%, white);
-  --orb-mid: color-mix(in srgb, var(--accent) 45%, white);
-  --orb-dark: color-mix(in srgb, var(--accent) 76%, white);
-  --secondary: color-mix(in srgb, var(--accent) 58%, var(--ai));
-  --secondary-soft: color-mix(in srgb, var(--secondary) 12%, white);
+  --hero-bg: color-mix(in oklab, var(--accent) var(--hero-tint), var(--surface));
+  --hero-bg-end: color-mix(in oklab, var(--accent) calc(var(--hero-tint) * 0.55), var(--surface));
+  --orb-highlight: color-mix(in oklab, var(--accent) 4%, var(--surface));
+  --orb-light: color-mix(in oklab, var(--accent) 22%, var(--surface));
+  --orb-mid: color-mix(in oklab, var(--accent) 45%, var(--surface));
+  --orb-dark: color-mix(in oklab, var(--accent) 78%, var(--surface));
+  --secondary: color-mix(in oklab, var(--accent) 58%, var(--ai));
+  --secondary-soft: color-mix(in oklab, var(--secondary) 11%, var(--surface));
 
-  --ai-soft: color-mix(in srgb, var(--ai) 10%, white);
-  --ai-light: color-mix(in srgb, var(--ai) 4%, white);
-  --ai-border: color-mix(in srgb, var(--ai) 22%, white);
-  --ai-mid: color-mix(in srgb, var(--ai) 43%, white);
-  --ai-text: color-mix(in srgb, var(--ai) 55%, #58515f);
+  --ai-soft: color-mix(in oklab, var(--ai) 12%, var(--surface));
+  --ai-light: color-mix(in oklab, var(--ai) 5%, var(--surface));
+  --ai-border: color-mix(in oklab, var(--ai) 25%, var(--surface));
+  --ai-mid: color-mix(in oklab, var(--ai) 45%, var(--surface));
+  --ai-text: color-mix(in oklab, var(--ai) 70%, var(--ink));
   --purple: var(--ai);
   --purple-soft: var(--ai-soft);
 
   --chart: var(--accent);
   --chart-secondary: var(--accent-mid);
   --chart-grid: var(--line);
-  --shadow-color: color-mix(in srgb, var(--accent-deep) 10%, transparent);
-  --shadow-strong: color-mix(in srgb, var(--accent-deep) 22%, transparent);
-  --overlay: color-mix(in srgb, var(--ink) 38%, transparent);
+  --overlay: color-mix(in srgb, color-mix(in srgb, var(--ink) 30%, #08080a) 45%, transparent);
   --image-overlay: #16151c30;
-  --glass: color-mix(in srgb, var(--surface) 90%, transparent);
-  --glass-soft: color-mix(in srgb, var(--surface) 72%, transparent);
+  --glass: color-mix(in srgb, var(--surface) 88%, transparent);
+  --glass-soft: color-mix(in srgb, var(--surface) 70%, transparent);
 
   /* Status colors express meaning, independently of the workspace palette. */
-  --success: #347352;
-  --success-soft: #eaf5ee;
-  --success-border: #cce4d4;
-  --amber: #936526;
-  --warning-soft: #fcf3e4;
-  --warning-border: #ecdab9;
-  --danger: #ad4546;
-  --danger-soft: #fcecec;
-  --danger-border: #efcccc;
+  --success-soft: color-mix(in oklab, var(--success) 12%, var(--surface));
+  --success-border: color-mix(in oklab, var(--success) 26%, var(--surface));
+  --warning-soft: color-mix(in oklab, var(--amber) 12%, var(--surface));
+  --warning-border: color-mix(in oklab, var(--amber) 28%, var(--surface));
+  --danger-soft: color-mix(in oklab, var(--danger) 11%, var(--surface));
+  --danger-border: color-mix(in oklab, var(--danger) 26%, var(--surface));
 `;

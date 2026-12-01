@@ -16,8 +16,8 @@
   @apply mt-0 mx-[16px] mb-[33px];
 }
 .brand-symbol {
-  font-family: Georgia, serif;
-  @apply font-[700] text-[34px] italic bg-accent text-on-accent w-[30px] h-[31px] leading-[1] flex items-center justify-center rounded-[9px] pt-0 pr-[5px] pb-[4px] pl-0 tracking-[-3px];
+  font-family: var(--font-accent);
+  @apply font-[700] text-[34px] italic bg-accent text-on-accent w-[30px] h-[31px] leading-[1] flex items-center justify-center rounded-md pt-0 pr-[5px] pb-[4px] pl-0 tracking-[-3px];
 }
 .brand-period {
   @apply text-accent-text;
@@ -26,7 +26,7 @@
   @apply relative mt-0 mx-[1px] mb-[29px];
 }
 .workspace-switch {
-  @apply w-full py-[10px] px-[9px] flex items-center gap-[10px] border border-solid border-line rounded-[8px] text-left bg-surface-soft;
+  @apply w-full py-[10px] px-[9px] flex items-center gap-[10px] border border-solid border-line rounded-sm text-left bg-surface-soft;
 }
 .workspace-switch > span:nth-child(2) {
   flex: 1;
@@ -42,14 +42,14 @@
 }
 .workspace-icon {
   @apply inline-flex items-center justify-center shrink-0 w-[33px] h-[34px] rounded-control bg-accent-soft text-accent-text;
-  font-family: var(--serif);
+  font-family: var(--font-accent);
   @apply text-[23px] font-[500];
 }
 .nav-label {
   @apply text-[10px] text-muted tracking-[1.6px] mt-0 mx-[14px] mb-[13px] font-[550];
 }
 .nav-item {
-  @apply flex items-center gap-[12px] w-full py-[11px] px-[14px] mb-[5px] text-[11.5px] text-accent-text text-left rounded-[6px] min-h-[39px] leading-[1.2];
+  @apply flex items-center gap-[12px] w-full py-[11px] px-[14px] mb-[5px] text-[11.5px] text-accent-text text-left rounded-sm min-h-[39px] leading-[1.2];
 }
 .nav-item svg {
   @apply text-text;
@@ -70,17 +70,17 @@
   @apply mt-[22px];
 }
 .nav-item .new-tag {
-  @apply text-[10px] text-ai bg-ai-soft border border-solid border-ai-border rounded-[3px] py-[3px] px-[4px] tracking-[0.3px];
+  @apply text-[10px] text-ai bg-ai-soft border border-solid border-ai-border rounded-xs py-[3px] px-[4px] tracking-[0.3px];
 }
 .nav-count {
-  @apply text-text bg-surface-muted border border-solid border-line text-[10px] min-w-[18px] h-[18px] rounded-[4px] grid;
+  @apply text-text bg-surface-muted border border-solid border-line text-[10px] min-w-[18px] h-[18px] rounded-xs grid;
   place-items: center;
 }
 .sidebar-bottom {
   @apply mt-auto pt-[24px];
 }
 .plan-card {
-  @apply py-[15px] px-[12px] bg-accent-soft border border-solid rounded-[8px] mt-0 mx-[2px] mb-[20px] border-accent-border;
+  @apply py-[15px] px-[12px] bg-accent-soft border border-solid rounded-sm mt-0 mx-[2px] mb-[20px] border-accent-border;
 }
 .plan-card > div:first-child {
   @apply flex items-center gap-[7px];
@@ -127,7 +127,7 @@
   @apply w-[23px];
 }
 .popover {
-  @apply absolute bg-surface border border-solid border-line rounded-[10px] p-[8px];
+  @apply absolute bg-surface border border-solid border-line rounded-md p-[8px];
   box-shadow: 0 14px 50px var(--shadow-color);
   @apply z-[60] min-w-[240px];
 }
@@ -139,7 +139,7 @@
 }
 .popover button,
 .popover a {
-  @apply w-full flex items-center text-left gap-[10px] py-[10px] px-[8px] text-[11px] rounded-[6px];
+  @apply w-full flex items-center text-left gap-[10px] py-[10px] px-[8px] text-[11px] rounded-sm;
 }
 .popover button:hover,
 .popover a:hover {
@@ -189,7 +189,7 @@
 }
 .search-trigger kbd {
   font-family: inherit;
-  @apply text-[10px] border border-solid border-line rounded-[4px] py-[3px] px-[4px] text-text ml-[10px];
+  @apply text-[10px] border border-solid border-line rounded-xs py-[3px] px-[4px] text-text ml-[10px];
 }
 .topbar-divider {
   @apply w-[1px] h-[20px] bg-line;
@@ -226,7 +226,7 @@
   @apply flex items-center gap-[8px] bg-warning-soft border border-solid border-warning-border py-[13px] px-[16px] rounded-control text-amber text-[11px] mb-[21px];
 }
 .dialog {
-  @apply p-0 border border-solid border-line rounded-[14px];
+  @apply p-0 border border-solid border-line rounded-lg;
   max-width: calc(100vw - 35px);
   @apply w-[550px];
   max-height: 90dvh;
@@ -271,15 +271,15 @@
   @apply fixed bottom-[25px] left-[50%];
   transform: translateX(-50%);
   max-width: calc(100vw - 30px);
-  @apply z-[1000] flex items-center gap-[12px] text-on-accent bg-accent-deep py-[15px] px-[22px] rounded-[9px] text-[12px];
+  @apply z-[1000] flex items-center gap-[12px] text-on-accent bg-accent-deep py-[15px] px-[22px] rounded-md text-[12px];
   box-shadow: 0 6px 30px var(--shadow-color);
   animation: toast-in 0.25s;
 }
 .toast svg {
-  @apply text-text;
+  opacity: 0.7;
 }
 .ai-working {
-  @apply fixed right-[26px] bottom-[25px] bg-surface border border-solid border-ai-border rounded-[10px] py-[15px] px-[19px];
+  @apply fixed right-[26px] bottom-[25px] bg-surface border border-solid border-ai-border rounded-md py-[15px] px-[19px];
   box-shadow: 0 8px 35px var(--shadow-color);
   @apply flex items-center gap-[12px] z-[1001] text-[12px] text-ai;
 }
@@ -316,7 +316,7 @@
   @apply gap-[12px];
 }
 .guide-step {
-  @apply relative text-left py-[22px] px-[18px] bg-surface-soft border border-solid border-line rounded-[9px];
+  @apply relative text-left py-[22px] px-[18px] bg-surface-soft border border-solid border-line rounded-md;
 }
 .guide-step > svg:first-of-type {
   @apply text-accent-text mb-[16px] block;

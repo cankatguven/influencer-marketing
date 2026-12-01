@@ -5,7 +5,7 @@
 .opportunity-market {
   @apply flex flex-wrap items-center;
   gap: 10px 16px;
-  @apply mt-0 mx-[25px] mb-[20px] p-[16px] border border-solid border-line rounded-[12px] bg-accent-soft;
+  @apply mt-0 mx-[25px] mb-[20px] p-[16px] border border-solid border-line rounded-md bg-accent-soft;
 }
 .opportunity-market label {
   @apply text-[12px] font-[600] text-ink;
@@ -18,7 +18,7 @@
   @apply m-0 text-muted text-[11px];
 }
 .opportunity-evidence {
-  @apply my-[18px] mx-0 border border-solid border-ai-border rounded-[12px] bg-surface overflow-hidden;
+  @apply my-[18px] mx-0 border border-solid border-ai-border rounded-md bg-surface overflow-hidden;
 }
 .opportunity-evidence summary {
   @apply flex flex-wrap justify-between items-center gap-[10px] p-[15px] cursor-pointer text-ink text-[12px] font-[600];
@@ -54,13 +54,13 @@
   overflow-wrap: anywhere;
 }
 .opportunity-limit {
-  @apply flex gap-[8px] m-0 p-[12px] bg-ai-soft rounded-[8px] text-[10px] leading-[1.8] text-ai-text;
+  @apply flex gap-[8px] m-0 p-[12px] bg-ai-soft rounded-sm text-[10px] leading-[1.8] text-ai-text;
 }
 .opportunity-limit svg {
   @apply shrink-0 mt-[2px];
 }
 .opportunity-handoff {
-  @apply flex items-center gap-[14px] p-[20px] mb-[24px] border border-solid border-ai-border bg-ai-soft rounded-[14px];
+  @apply flex items-center gap-[14px] p-[20px] mb-[24px] border border-solid border-ai-border bg-ai-soft rounded-lg;
 }
 .opportunity-handoff strong {
   @apply text-[14px] text-ai;

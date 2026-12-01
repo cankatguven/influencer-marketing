@@ -84,7 +84,7 @@ Ask the team running the presentation for the application address. For a local s
 | --- | --- |
 | Aurelia | Multiple products, ready-made review and payment examples, Fixed and UGC workflows. Recommended for the main presentation. |
 | North Studio | Clothing products, a different theme and a Fixed-only preference. Shows that the product is not limited to beauty. |
-| Cosnova | The Juicy Lip Oil product, a separate campaign and the Modern Rose theme. Shows brand-specific customization. |
+| Cosnova | The Juicy Lip Oil product, a separate campaign and the Essential personality. Shows brand-specific customization. |
 
 People, campaigns and results in these workspaces are presentation examples.
 
@@ -375,9 +375,11 @@ New AI briefs use current brand and product information. Previously saved briefs
 
 ### Appearance — Appearance
 
-There are five themes: **Quiet Forest**, **Open Sky**, **Soft Iris**, **Modern Rose**, **Studio Mono**. Font options are **Inter**, **Manrope** and **Editorial**.
+There are six brand personalities: **Essential** (the default that suits any industry), **Ritual** (beauty & wellness), **Atelier** (fashion & lifestyle), **Circuit** (technology & electronics), **Kinetic** (sports & fitness) and **Harvest** (food, drink & hospitality). Each brings its own fonts, shape language, headline and button character and hero artwork; there is no separate font picker. The personality matching the brand’s industry is marked “Suggested”.
 
-The theme changes the overall interface, including page backgrounds, cards, charts, menus and the creator view. Success, warning and error colours retain their meaning. The choice belongs to the selected brand; other brands keep their own appearance.
+**Light / Dark / System** mode is a personal preference that applies across every workspace and can also be toggled with the moon/sun icon in the top bar.
+
+The personality changes the overall interface, including typography, shapes, page backgrounds, cards, charts, menus and the creator view. Success, warning and error colours retain their meaning. The choice belongs to the selected brand; other brands keep their own appearance.
 
 ### Team — Team & access
 

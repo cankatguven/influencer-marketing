@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { recommendedTheme } from "@/design-system/themes";
 import { planList,themes } from "@/features/settings/config";
 export function Onboarding() {
   const { transact, toast } = useStore();
@@ -18,7 +19,8 @@ export function Onboarding() {
   const [email, setEmail] = useState("");
   const [person, setPerson] = useState("");
   const [industry, setIndustry] = useState("Beauty & wellness");
-  const [theme, setTheme] = useState<Theme>("forest");
+  const [pickedTheme, setTheme] = useState<Theme | null>(null);
+  const theme = pickedTheme ?? recommendedTheme(industry);
   const [plan, setPlan] = useState("Growth");
   const [types, setTypes] = useState<("Fixed" | "UGC")[]>(["Fixed"]);
   const [agreed, setAgreed] = useState(false);
@@ -47,7 +49,6 @@ export function Onboarding() {
       initials: name.trim().slice(0, 1),
       industry,
       theme,
-      font: "inter",
       plan,
       credits: p.credits,
       types,
@@ -169,8 +170,10 @@ export function Onboarding() {
                 <option>Beauty & wellness</option>
                 <option>Fashion & lifestyle</option>
                 <option>Food & beverage</option>
-                <option>Technology</option>
+                <option>Sports & fitness</option>
+                <option>Technology & electronics</option>
                 <option>Travel & hospitality</option>
+                <option>Something else</option>
               </Select>
             </Field>
           </>
@@ -189,12 +192,13 @@ export function Onboarding() {
                       {theme === t.id && <Icon name="Check" size={17} />}
                     </span>
                     <strong>{t.name}</strong>
+                    <small>{t.sector}</small>
                   </button>
                 ))}
               </div>
             </Field>
             <Field label="Your campaign formats">
-              <div className="permissions-list flex flex-col gap-[15px] bg-surface-soft border border-solid border-line rounded-[8px] p-[20px]">
+              <div className="permissions-list flex flex-col gap-[15px] bg-surface-soft border border-solid border-line rounded-sm p-[20px]">
                 {(["Fixed", "UGC"] as const).map((t) => (
                   <label key={t} className="checkbox-label">
                     <Checkbox

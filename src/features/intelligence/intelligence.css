@@ -12,7 +12,7 @@
   @apply p-[25px];
 }
 .large-ai-icon {
-  @apply h-[43px] w-[43px] rounded-[12px] grid;
+  @apply h-[43px] w-[43px] rounded-md grid;
   place-items: center;
   @apply text-ai bg-ai-soft shrink-0;
 }
@@ -22,7 +22,7 @@
   @apply gap-[10px] pt-0 px-[25px] pb-[24px];
 }
 .product-selector > button {
-  @apply text-left border border-solid border-line bg-surface-soft rounded-[9px] p-[15px] flex flex-col gap-[7px];
+  @apply text-left border border-solid border-line bg-surface-soft rounded-md p-[15px] flex flex-col gap-[7px];
 }
 .product-selector > button.selected {
   @apply border-accent;
@@ -41,7 +41,7 @@
 .product-thumbnail {
   @apply h-[55px] w-[50px] grid;
   place-items: center;
-  @apply bg-accent-soft text-text rounded-[8px] mb-[7px];
+  @apply bg-accent-soft text-text rounded-sm mb-[7px];
 }
 .product-cream {
   @apply bg-accent-soft text-text;
@@ -60,7 +60,7 @@
   @apply text-[10px] text-muted mt-[5px] max-w-[370px];
 }
 .ai-result {
-  @apply bg-ai-light border border-solid border-ai-border rounded-[9px] p-[20px] my-[20px] mx-0 text-ai-text;
+  @apply bg-ai-light border border-solid border-ai-border rounded-md p-[20px] my-[20px] mx-0 text-ai-text;
 }
 .intelligence-main > .ai-result {
   @apply mt-[20px] mx-[25px] mb-[25px];
@@ -140,7 +140,7 @@
   @apply flex gap-[7px] py-0 px-[23px];
 }
 .chart-controls button {
-  @apply text-[10px] text-text py-[7px] px-[12px] rounded-[5px];
+  @apply text-[10px] text-text py-[7px] px-[12px] rounded-xs;
 }
 .chart-controls button.active {
   @apply bg-accent-soft text-accent-text;
@@ -177,7 +177,7 @@
   @apply flex flex-wrap gap-[7px] py-0 px-[23px];
 }
 .suggestion-chips button {
-  @apply flex items-center gap-[9px] py-[8px] px-[10px] text-ai-text border border-solid border-ai-border rounded-[6px] bg-ai-light text-[10px];
+  @apply flex items-center gap-[9px] py-[8px] px-[10px] text-ai-text border border-solid border-ai-border rounded-sm bg-ai-light text-[10px];
 }
 .suggestion-chips button:hover {
   @apply bg-ai-soft;
@@ -200,7 +200,7 @@
   @apply text-ai;
 }
 .ask-empty p {
-  font-family: var(--serif);
+  font-family: var(--font-accent);
   @apply text-[22px] text-ai-text leading-[1.4];
 }
 .ask-empty strong {
@@ -219,7 +219,7 @@
 .ask-input button {
   @apply w-[27px] h-[27px] grid;
   place-items: center;
-  @apply text-on-accent rounded-[5px] bg-ai;
+  @apply text-on-accent rounded-xs bg-ai;
 }
 .ask-panel > .source-note {
   @apply mt-[10px] mx-[23px] mb-[20px] text-[10px];
@@ -234,7 +234,7 @@
   @apply text-[10px];
 }
 .feedback-btn {
-  @apply border border-solid border-ai-border text-ai-text text-[10px] py-[5px] px-[8px] rounded-[4px];
+  @apply border border-solid border-ai-border text-ai-text text-[10px] py-[5px] px-[8px] rounded-xs;
 }
 .feedback-btn.selected {
   @apply bg-ai-soft text-ai;
@@ -251,7 +251,7 @@
   );
   @apply grid;
   place-items: center;
-  @apply shrink-0 rounded-[18px] text-ai;
+  @apply shrink-0 rounded-lg text-ai;
   box-shadow: 0 3px 15px var(--shadow-color);
 }
 .orchestrator > div:nth-child(2) {
@@ -281,12 +281,12 @@
   @apply gap-[18px];
 }
 .agent-card {
-  @apply bg-surface border border-solid border-line rounded-[10px] p-[23px];
+  @apply bg-surface border border-solid border-line rounded-md p-[23px];
 }
 .agent-icon {
   @apply w-[43px] h-[43px] grid;
   place-items: center;
-  @apply rounded-[12px];
+  @apply rounded-md;
 }
 .color-0 {
   @apply text-accent-text bg-surface-muted;
@@ -345,7 +345,7 @@
   @apply text-[10px] text-text ml-auto whitespace-nowrap;
 }
 .rule-version {
-  @apply flex items-center gap-[13px] bg-surface-muted border border-solid border-line rounded-[8px] p-[19px] my-[25px] mx-0 text-text;
+  @apply flex items-center gap-[13px] bg-surface-muted border border-solid border-line rounded-sm p-[19px] my-[25px] mx-0 text-text;
 }
 .rule-version > div {
   flex: 1;

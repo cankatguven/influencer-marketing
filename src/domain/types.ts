@@ -1,4 +1,4 @@
-import type { Theme } from "@/design-system/themes";
+import type { ColorScheme, Theme } from "@/design-system/themes";
 export type Permission =
   "campaigns" | "reviews" | "outreach" | "finance" | "team" | "settings";
 export type Stage =
@@ -14,7 +14,7 @@ export type Stage =
   | "publish"
   | "published"
   | "paid";
-export type { Theme } from "@/design-system/themes";
+export type { ColorScheme, Theme } from "@/design-system/themes";
 export type Member = {
   id: string;
   name: string;
@@ -55,7 +55,6 @@ export type Tenant = {
   initials: string;
   industry: string;
   theme: Theme;
-  font: string;
   plan: string;
   credits: number;
   types: ("Fixed" | "UGC")[];
@@ -154,4 +153,6 @@ export type AppState = {
   decisions: Decision[];
   opportunities?: Opportunity[];
   creatorProfile: { name: string; email: string; registered: boolean };
+  /** Personal preference, shared by every workspace in this browser. */
+  scheme?: ColorScheme;
 };

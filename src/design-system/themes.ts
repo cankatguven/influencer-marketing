@@ -1,57 +1,503 @@
 import { derivedTokens } from "./derived-tokens";
-/** Add a palette here: settings, previews, CSS boundaries and Theme all follow it. */
+
+type Palette = {
+  canvas: string;
+  surface: string;
+  ink: string;
+  /** Hue of borders, quiet fills and neutral text. */
+  tint: string;
+  accent: string;
+  /** Headlines and primary hover. Lighter than accent in dark mode. */
+  accentDeep: string;
+  accentText: string;
+  onAccent: string;
+  ai: string;
+  /** Accent share (%) in hero and orb gradients. */
+  hero: number;
+  /** Shadow opacity (%). */
+  shadow: number;
+  /** Accent share (%) in soft fills; lower for monochrome accents. */
+  soft?: number;
+};
+
+const font = {
+  inter: '"Inter Variable", ui-sans-serif, system-ui, sans-serif',
+  manrope: '"Manrope Variable", ui-sans-serif, system-ui, sans-serif',
+  fraunces: '"Fraunces Variable", Georgia, serif',
+  instrument: '"Instrument Serif", "Times New Roman", serif',
+  grotesk: '"Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif',
+  mono: '"JetBrains Mono Variable", ui-monospace, monospace',
+  archivo: '"Archivo Variable", "Arial Narrow", sans-serif',
+  bricolage: '"Bricolage Grotesque Variable", ui-sans-serif, sans-serif',
+};
+
+/**
+ * A personality is more than a palette: it owns typography, shape, rhythm and
+ * both color schemes. Add one here and settings, onboarding and CSS follow.
+ */
 export const themes = [
   {
-    id: "forest",
-    name: "Quiet Forest",
-    description: "Warm, grounded, considered.",
-    accent: "#28634f",
-    deep: "#204e3f",
-    ai: "#73598f",
+    id: "essential",
+    name: "Essential",
+    sector: "Any industry",
+    description: "Clean, neutral and quietly professional.",
+    fonts: "Inter",
+    industries: [] as string[],
+    light: {
+      canvas: "#f7f7f8",
+      surface: "#ffffff",
+      ink: "#18181b",
+      tint: "#71717a",
+      accent: "#18181b",
+      accentDeep: "#09090b",
+      accentText: "#27272a",
+      onAccent: "#ffffff",
+      ai: "#5b5bd6",
+      hero: 0,
+      shadow: 5,
+      soft: 6,
+    },
+    dark: {
+      canvas: "#09090b",
+      surface: "#131316",
+      ink: "#f4f4f5",
+      tint: "#a1a1aa",
+      accent: "#f4f4f5",
+      accentDeep: "#ffffff",
+      accentText: "#e4e4e7",
+      onAccent: "#09090b",
+      ai: "#9496f7",
+      hero: 0,
+      shadow: 40,
+      soft: 10,
+    },
+    tokens: {
+      "font-body": font.inter,
+      "font-display": font.inter,
+      "font-accent": font.inter,
+      "font-label": font.inter,
+      "display-weight": "620",
+      "display-tracking": "-0.035em",
+      "display-transform": "none",
+      "display-stretch": "100%",
+      "display-variation": "normal",
+      "display-adjust": "none",
+      "accent-weight": "620",
+      "accent-style": "normal",
+      "accent-scale": "1",
+      "title-weight": "600",
+      "label-weight": "600",
+      "label-tracking": "0.08em",
+      "label-transform": "uppercase",
+      "btn-font": "var(--font-body)",
+      "btn-weight": "560",
+      "btn-tracking": "0",
+      "btn-transform": "none",
+      "r-xs": "4px",
+      "r-sm": "7px",
+      "r-md": "10px",
+      "r-lg": "14px",
+      "r-btn": "7px",
+      "r-art": "14px",
+    },
   },
   {
-    id: "cobalt",
-    name: "Open Sky",
-    description: "Clear, confident, contemporary.",
-    accent: "#355fc6",
-    deep: "#243f86",
-    ai: "#6655a5",
+    id: "ritual",
+    name: "Ritual",
+    sector: "Beauty & wellness",
+    description: "Soft, warm and sensorial.",
+    fonts: "Fraunces · Manrope",
+    industries: ["Beauty & wellness"],
+    light: {
+      canvas: "#faf5f2",
+      surface: "#fffdfb",
+      ink: "#3b2a2f",
+      tint: "#a38b87",
+      accent: "#9a4c60",
+      accentDeep: "#6c3142",
+      accentText: "#86404f",
+      onAccent: "#ffffff",
+      ai: "#87609c",
+      hero: 16,
+      shadow: 7,
+    },
+    dark: {
+      canvas: "#161012",
+      surface: "#1f1719",
+      ink: "#f6ebe9",
+      tint: "#b49c98",
+      accent: "#e39aab",
+      accentDeep: "#f7d3db",
+      accentText: "#eeb1bf",
+      onAccent: "#2a1218",
+      ai: "#c8a5dc",
+      hero: 18,
+      shadow: 45,
+    },
+    tokens: {
+      "font-body": font.manrope,
+      "font-display": font.fraunces,
+      "font-accent": font.fraunces,
+      "font-label": font.manrope,
+      "display-weight": "380",
+      "display-tracking": "-0.02em",
+      "display-transform": "none",
+      "display-stretch": "100%",
+      "display-variation": '"SOFT" 100, "opsz" 72',
+      "display-adjust": "none",
+      "accent-weight": "340",
+      "accent-style": "italic",
+      "accent-scale": "1.18",
+      "title-weight": "650",
+      "label-weight": "650",
+      "label-tracking": "0.14em",
+      "label-transform": "uppercase",
+      "btn-font": "var(--font-body)",
+      "btn-weight": "620",
+      "btn-tracking": "0.01em",
+      "btn-transform": "none",
+      "r-xs": "7px",
+      "r-sm": "11px",
+      "r-md": "18px",
+      "r-lg": "24px",
+      "r-btn": "999px",
+      "r-art": "120px",
+    },
   },
   {
-    id: "iris",
-    name: "Soft Iris",
-    description: "Expressive, thoughtful, fresh.",
-    accent: "#7657aa",
-    deep: "#513775",
-    ai: "#565da0",
+    id: "atelier",
+    name: "Atelier",
+    sector: "Fashion & lifestyle",
+    description: "Editorial, refined and monochrome.",
+    fonts: "Instrument Serif · Inter",
+    industries: ["Fashion & lifestyle"],
+    light: {
+      canvas: "#f3f0eb",
+      surface: "#fbfaf7",
+      ink: "#121212",
+      tint: "#8a8378",
+      accent: "#121212",
+      accentDeep: "#000000",
+      accentText: "#121212",
+      onAccent: "#fbfaf7",
+      ai: "#6a5c86",
+      hero: 0,
+      shadow: 0,
+      soft: 6,
+    },
+    dark: {
+      canvas: "#0d0c0b",
+      surface: "#151412",
+      ink: "#eeeae3",
+      tint: "#9e978b",
+      accent: "#eeeae3",
+      accentDeep: "#ffffff",
+      accentText: "#eeeae3",
+      onAccent: "#121212",
+      ai: "#b6a8d6",
+      hero: 0,
+      shadow: 0,
+      soft: 10,
+    },
+    tokens: {
+      "font-body": font.inter,
+      "font-display": font.instrument,
+      "font-accent": font.instrument,
+      "font-label": font.inter,
+      "display-weight": "400",
+      "display-tracking": "-0.01em",
+      "display-transform": "none",
+      "display-stretch": "100%",
+      "display-variation": "normal",
+      "display-adjust": "0.62",
+      "accent-weight": "400",
+      "accent-style": "italic",
+      "accent-scale": "1.2",
+      "title-weight": "560",
+      "label-weight": "500",
+      "label-tracking": "0.22em",
+      "label-transform": "uppercase",
+      "btn-font": "var(--font-body)",
+      "btn-weight": "540",
+      "btn-tracking": "0.14em",
+      "btn-transform": "uppercase",
+      "r-xs": "0px",
+      "r-sm": "2px",
+      "r-md": "2px",
+      "r-lg": "3px",
+      "r-btn": "0px",
+      "r-art": "0px",
+    },
   },
   {
-    id: "rose",
-    name: "Modern Rose",
-    description: "Warm, bold, a little playful.",
-    accent: "#a94b70",
-    deep: "#76344f",
-    ai: "#8b517d",
+    id: "circuit",
+    name: "Circuit",
+    sector: "Technology & electronics",
+    description: "Precise, crisp and engineered.",
+    fonts: "Space Grotesk · Inter · JetBrains Mono",
+    industries: ["Technology & electronics"],
+    light: {
+      canvas: "#f4f6fa",
+      surface: "#ffffff",
+      ink: "#0d1424",
+      tint: "#64748b",
+      accent: "#2b50ec",
+      accentDeep: "#172c8f",
+      accentText: "#2142c8",
+      onAccent: "#ffffff",
+      ai: "#7c3aed",
+      hero: 7,
+      shadow: 6,
+    },
+    dark: {
+      canvas: "#070a12",
+      surface: "#0e1320",
+      ink: "#e6ebf5",
+      tint: "#8191ab",
+      accent: "#6684ff",
+      accentDeep: "#b2c1ff",
+      accentText: "#93a8ff",
+      onAccent: "#050816",
+      ai: "#ad8fff",
+      hero: 12,
+      shadow: 50,
+    },
+    tokens: {
+      "font-body": font.inter,
+      "font-display": font.grotesk,
+      "font-accent": font.grotesk,
+      "font-label": font.mono,
+      "display-weight": "560",
+      "display-tracking": "-0.03em",
+      "display-transform": "none",
+      "display-stretch": "100%",
+      "display-variation": "normal",
+      "display-adjust": "none",
+      "accent-weight": "560",
+      "accent-style": "normal",
+      "accent-scale": "1",
+      "title-weight": "600",
+      "label-weight": "500",
+      "label-tracking": "0.04em",
+      "label-transform": "uppercase",
+      "btn-font": "var(--font-body)",
+      "btn-weight": "560",
+      "btn-tracking": "0",
+      "btn-transform": "none",
+      "r-xs": "3px",
+      "r-sm": "6px",
+      "r-md": "8px",
+      "r-lg": "12px",
+      "r-btn": "6px",
+      "r-art": "8px",
+    },
   },
   {
-    id: "graphite",
-    name: "Studio Mono",
-    description: "Quietly precise. Always timeless.",
-    accent: "#454b54",
-    deep: "#272c34",
-    ai: "#596477",
+    id: "kinetic",
+    name: "Kinetic",
+    sector: "Sports & fitness",
+    description: "Bold, fast and full of energy.",
+    fonts: "Archivo Condensed · Archivo",
+    industries: ["Sports & fitness"],
+    light: {
+      canvas: "#f1f1ee",
+      surface: "#ffffff",
+      ink: "#111111",
+      tint: "#6f6f69",
+      accent: "#d63c06",
+      accentDeep: "#111111",
+      accentText: "#bf3504",
+      onAccent: "#ffffff",
+      ai: "#3c4ccc",
+      hero: 0,
+      shadow: 6,
+    },
+    dark: {
+      canvas: "#0a0a0a",
+      surface: "#151515",
+      ink: "#f5f5f2",
+      tint: "#91918a",
+      accent: "#ff5b1f",
+      accentDeep: "#ffffff",
+      accentText: "#ff7c4a",
+      onAccent: "#0a0a0a",
+      ai: "#8f9cff",
+      hero: 0,
+      shadow: 45,
+    },
+    tokens: {
+      "font-body": font.archivo,
+      "font-display": font.archivo,
+      "font-accent": font.archivo,
+      "font-label": font.archivo,
+      "display-weight": "800",
+      "display-tracking": "-0.005em",
+      "display-transform": "uppercase",
+      "display-stretch": "72%",
+      "display-variation": "normal",
+      "display-adjust": "none",
+      "accent-weight": "850",
+      "accent-style": "italic",
+      "accent-scale": "1",
+      "title-weight": "700",
+      "label-weight": "700",
+      "label-tracking": "0.1em",
+      "label-transform": "uppercase",
+      "btn-font": "var(--font-body)",
+      "btn-weight": "750",
+      "btn-tracking": "0.06em",
+      "btn-transform": "uppercase",
+      "r-xs": "2px",
+      "r-sm": "3px",
+      "r-md": "4px",
+      "r-lg": "6px",
+      "r-btn": "3px",
+      "r-art": "4px",
+    },
   },
-] as const;
+  {
+    id: "harvest",
+    name: "Harvest",
+    sector: "Food, drink & hospitality",
+    description: "Fresh, generous and down to earth.",
+    fonts: "Bricolage Grotesque · Manrope",
+    industries: ["Food & beverage", "Travel & hospitality"],
+    light: {
+      canvas: "#f8f4ea",
+      surface: "#fffdf7",
+      ink: "#29291b",
+      tint: "#8f8a6d",
+      accent: "#4e6a29",
+      accentDeep: "#32451a",
+      accentText: "#435c21",
+      onAccent: "#fffdf7",
+      ai: "#7d5a94",
+      hero: 14,
+      shadow: 7,
+    },
+    dark: {
+      canvas: "#10110b",
+      surface: "#191a12",
+      ink: "#f1eedf",
+      tint: "#a7a285",
+      accent: "#a8c46a",
+      accentDeep: "#d7e7aa",
+      accentText: "#bad280",
+      onAccent: "#151a0a",
+      ai: "#c4a4db",
+      hero: 14,
+      shadow: 45,
+    },
+    tokens: {
+      "font-body": font.manrope,
+      "font-display": font.bricolage,
+      "font-accent": font.fraunces,
+      "font-label": font.manrope,
+      "display-weight": "680",
+      "display-tracking": "-0.03em",
+      "display-transform": "none",
+      "display-stretch": "92%",
+      "display-variation": "normal",
+      "display-adjust": "none",
+      "accent-weight": "420",
+      "accent-style": "italic",
+      "accent-scale": "1.12",
+      "title-weight": "700",
+      "label-weight": "700",
+      "label-tracking": "0.12em",
+      "label-transform": "uppercase",
+      "btn-font": "var(--font-body)",
+      "btn-weight": "700",
+      "btn-tracking": "0",
+      "btn-transform": "none",
+      "r-xs": "6px",
+      "r-sm": "10px",
+      "r-md": "16px",
+      "r-lg": "22px",
+      "r-btn": "12px",
+      "r-art": "90px",
+    },
+  },
+] as const satisfies readonly {
+  id: string;
+  name: string;
+  sector: string;
+  description: string;
+  fonts: string;
+  industries: string[];
+  light: Palette;
+  dark: Palette;
+  tokens: Record<string, string>;
+}[];
 
 export type Theme = (typeof themes)[number]["id"];
-export const defaultTheme: Theme = "forest";
+export type ColorScheme = "light" | "dark" | "system";
+export const defaultTheme: Theme = "essential";
 
-/** Only trusted source-code palettes are serialized; never tenant-entered CSS. */
+const themeIds = new Set<string>(themes.map((t) => t.id));
+const legacyThemes: Record<string, Theme> = {
+  forest: "harvest",
+  rose: "ritual",
+  iris: "ritual",
+  cobalt: "circuit",
+  graphite: "essential",
+};
+
+export function normalizeTheme(id: string | undefined): Theme {
+  if (id && themeIds.has(id)) return id as Theme;
+  return (id && legacyThemes[id]) || defaultTheme;
+}
+
+export function recommendedTheme(industry: string): Theme {
+  return (
+    themes.find((t) => (t.industries as readonly string[]).includes(industry))
+      ?.id ?? defaultTheme
+  );
+}
+
+const status = {
+  light: { success: "#2f7a50", amber: "#94651f", danger: "#b23a3c", onImage: "#ffffff", scheme: "light" },
+  dark: { success: "#5cc28c", amber: "#e1a853", danger: "#f07a7a", onImage: "#ffffff", scheme: "dark" },
+};
+
+function paletteCSS(p: Palette, mode: "light" | "dark") {
+  const s = status[mode];
+  return [
+    `--canvas:${p.canvas}`,
+    `--surface:${p.surface}`,
+    `--ink:${p.ink}`,
+    `--tint:${p.tint}`,
+    `--accent:${p.accent}`,
+    `--accent-deep:${p.accentDeep}`,
+    `--accent-text:${p.accentText}`,
+    `--on-accent:${p.onAccent}`,
+    `--ai:${p.ai}`,
+    `--hero-tint:${p.hero}%`,
+    `--soft-amt:${p.soft ?? 13}%`,
+    `--shadow-color:color-mix(in srgb,${mode === "dark" ? "#000" : p.ink} ${p.shadow}%,transparent)`,
+    `--shadow-strong:color-mix(in srgb,${mode === "dark" ? "#000" : p.ink} ${Math.min(80, p.shadow * 3 + 8)}%,transparent)`,
+    `--success:${s.success}`,
+    `--amber:${s.amber}`,
+    `--danger:${s.danger}`,
+    `--on-image:${s.onImage}`,
+    `color-scheme:${s.scheme}`,
+  ].join(";");
+}
+
+/** Only trusted source-code themes are serialized; never tenant-entered CSS. */
 export const themeStyles = themes
-  .map(
-    (theme) =>
-      `${theme.id === defaultTheme ? ":root," : ""}.theme-${theme.id}{--accent:${theme.accent};--accent-deep:${theme.deep};--ai:${theme.ai}}`,
-  )
+  .map((t) => {
+    const root = t.id === defaultTheme;
+    const tokens = Object.entries(t.tokens)
+      .map(([k, v]) => `--${k}:${v}`)
+      .join(";");
+    const dark = `${root ? ":root[data-scheme=dark]," : ""}.scheme-dark.theme-${t.id},.scheme-dark .theme-${t.id}`;
+    return [
+      `${root ? ":root," : ""}.theme-${t.id}{${tokens};${paletteCSS(t.light, "light")}}`,
+      `${dark}{${paletteCSS(t.dark, "dark")}}`,
+      `.scheme-dark .scheme-light.theme-${t.id},.scheme-dark .scheme-light .theme-${t.id}{${paletteCSS(t.light, "light")}}`,
+    ].join("\n");
+  })
   .join("\n");
 
 export const themeBoundarySelector =

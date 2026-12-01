@@ -263,7 +263,7 @@ export function CampaignWizard() {
         }
       />
       {sourceNotice && (
-        <p className="opportunity-context-notice p-[15px] bg-accent-soft border border-solid border-line rounded-[10px] text-[12px] leading-[1.7]" role="status">
+        <p className="opportunity-context-notice p-[15px] bg-accent-soft border border-solid border-line rounded-md text-[12px] leading-[1.7]" role="status">
           {sourceNotice}
         </p>
       )}

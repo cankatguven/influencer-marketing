@@ -409,17 +409,8 @@
   .settings-columns {
     grid-template-columns: 1fr;
   }
-  .theme-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .theme-preview {
-    @apply h-[130px];
-  }
-  .theme-preview-sidebar {
-    @apply py-[14px] px-[8px];
-  }
-  .theme-preview-content {
-    @apply py-[15px] px-[11px];
+  .persona-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .plans-grid {
     @apply gap-[12px];

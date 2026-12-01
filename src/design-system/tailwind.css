@@ -1,4 +1,4 @@
-/* Tailwind v4 semantic API; palette values live only in themes.ts. */
+/* Tailwind v4 semantic API; palette, type and shape values live only in themes.ts. */
 @theme inline {
   --color-accent: var(--accent);
   --color-accent-deep: var(--accent-deep);
@@ -52,10 +52,16 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-danger-border: var(--danger-border);
-  --font-sans: var(--workspace-font);
-  --font-editorial: var(--serif);
-  --radius-control: 7px;
-  --radius-card: 11px;
+  --color-tint: var(--tint);
+  --color-on-image: var(--on-image);
+  --font-sans: var(--font-body);
+  --font-editorial: var(--font-accent);
+  --radius-xs: var(--r-xs);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-control: var(--r-sm);
+  --radius-card: var(--r-md);
   --radius-pill: 9999px;
   --shadow-card: 0 2px 3px var(--shadow-color);
   --shadow-subtle: 0 1px 2px var(--shadow-color);

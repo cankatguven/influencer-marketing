@@ -1,16 +1,12 @@
 @reference "tailwindcss/theme.css";
 @reference "../../design-system/tailwind.css";
 /* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
-:root {
-  --workspace-font: "Inter Variable", sans-serif;
-  --serif: "Newsreader Variable", Georgia, serif;
-}
 * {
   @apply box-border;
 }
 body {
   @apply m-0;
-  font-family: var(--workspace-font);
+  font-family: var(--font-body);
   @apply text-[13px] text-ink bg-canvas;
   -webkit-font-smoothing: antialiased;
 }
@@ -146,17 +142,9 @@ img {
 ::selection {
   @apply bg-accent-soft;
 }
-.font-manrope {
-  --workspace-font: "Manrope Variable", sans-serif;
-  font-family: var(--workspace-font);
-}
-.font-editorial h1,
-.font-editorial h2 {
-  font-family: var(--serif);
-  @apply font-[500] tracking-[-0.65px];
-}
 .app {
   @apply min-h-[100vh] bg-canvas text-ink;
+  font-family: var(--font-body);
 }
 .boot {
   @apply h-[100vh] flex items-center justify-center gap-[17px] text-accent-text text-[14px];
@@ -200,13 +188,13 @@ img {
   @apply text-on-accent bg-danger;
 }
 .icon-btn {
-  @apply inline-flex items-center justify-center w-[32px] h-[32px] rounded-[6px] text-text;
+  @apply inline-flex items-center justify-center w-[32px] h-[32px] rounded-sm text-text;
 }
 .icon-btn:hover {
   @apply bg-accent-soft text-accent-text;
 }
 .badge {
-  @apply border border-solid border-transparent inline-flex items-center gap-[5px] text-[10px] leading-[1] py-[6px] px-[8px] rounded-[5px] whitespace-nowrap font-[500];
+  @apply border border-solid border-transparent inline-flex items-center gap-[5px] text-[10px] leading-[1] py-[6px] px-[8px] rounded-xs whitespace-nowrap font-[500];
 }
 .badge-neutral {
   @apply text-text bg-surface-muted border border-solid border-line;
@@ -286,7 +274,7 @@ img {
   @apply text-[10px] w-[26px] h-[26px];
 }
 .small-icon {
-  @apply w-[33px] h-[33px] inline-flex items-center justify-center rounded-[8px] shrink-0;
+  @apply w-[33px] h-[33px] inline-flex items-center justify-center rounded-sm shrink-0;
 }
 .mint {
   @apply text-accent-text bg-surface-muted;
@@ -304,10 +292,10 @@ img {
   @apply w-[6px] h-[6px] rounded-[50%] bg-accent-mid inline-block;
 }
 .progress {
-  @apply h-[4px] bg-surface-muted rounded-[10px] overflow-hidden;
+  @apply h-[4px] bg-surface-muted rounded-md overflow-hidden;
 }
 .progress > span {
-  @apply block h-full bg-accent rounded-[10px];
+  @apply block h-full bg-accent rounded-md;
   transition: width 0.5s;
 }
 .section-divider {
@@ -331,7 +319,7 @@ img {
 .empty-icon {
   @apply w-[60px] h-[60px] bg-accent-light text-text grid;
   place-items: center;
-  @apply rounded-[18px] mb-[5px];
+  @apply rounded-lg mb-[5px];
 }
 .empty h3 {
   @apply text-[17px] font-[550];
@@ -412,7 +400,7 @@ img {
   @apply h-[2px] bg-accent absolute left-0 right-0 bottom-[-1px];
 }
 .tabs button > span {
-  @apply text-[10px] py-[2px] px-[5px] rounded-[4px] bg-surface-muted text-text;
+  @apply text-[10px] py-[2px] px-[5px] rounded-xs bg-surface-muted text-text;
 }
 .tabs button.active > span {
   @apply bg-accent-soft text-accent-text;
@@ -453,7 +441,7 @@ img {
   @apply flex gap-[6px] flex-wrap;
 }
 .filter-chips button {
-  @apply text-[11px] text-text py-[8px] px-[12px] rounded-[6px] border border-solid border-transparent;
+  @apply text-[11px] text-text py-[8px] px-[12px] rounded-sm border border-solid border-transparent;
 }
 .filter-chips button.selected {
   @apply text-accent-text bg-accent-soft;

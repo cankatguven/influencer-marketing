@@ -2,6 +2,7 @@
 import { Input } from "@/components/ui";
 
 import { Avatar,Badge,Button,Icon,Modal } from "@/components/ui";
+import { useResolvedScheme } from "@/design-system/use-color-scheme";
 import { creators } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import Link from "next/link";
@@ -30,6 +31,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useState(false);
   const [roleMenu, setRoleMenu] = useState(false);
   const [resetConfirm, setResetConfirm] = useState(false);
+  const scheme = useResolvedScheme(state.scheme);
   const reviewCount = campaigns
     .flatMap((c) => c.participants)
     .filter((p) => p.stage.endsWith("_review")).length;
@@ -88,7 +90,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
     );
   return (
-    <div className={`app theme-${tenant.theme} font-${tenant.font}`}>
+    <div
+      className={`app theme-${tenant.theme} ${scheme === "dark" ? "scheme-dark" : ""}`}
+    >
       {path === "/creator" ||
       path.startsWith("/creator/") ||
       path === "/onboarding" ? (
@@ -272,6 +276,19 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <Icon name="Search" size={16} />
                   <span>Search anything</span>
                   <kbd>⌘ K</kbd>
+                </button>
+                <button
+                  className="icon-btn"
+                  aria-label={
+                    scheme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+                  }
+                  onClick={() =>
+                    transact((s) => {
+                      s.scheme = scheme === "dark" ? "light" : "dark";
+                    })
+                  }
+                >
+                  <Icon name={scheme === "dark" ? "Sun" : "Moon"} size={17} />
                 </button>
                 <button
                   className="icon-btn notification-button"

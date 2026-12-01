@@ -352,10 +352,10 @@ test("tenant isolation, theme persistence, employee permissions and agent pause"
   page,
 }) => {
   await ready(page, "/settings?tab=appearance");
-  await page.getByRole("button", { name: /Open Sky Clear/ }).click();
-  await expect(page.locator(".app")).toHaveClass(/theme-cobalt/);
+  await page.getByRole("button", { name: /^Circuit/ }).click();
+  await expect(page.locator(".app")).toHaveClass(/theme-circuit/);
   await page.reload();
-  await expect(page.locator(".app")).toHaveClass(/theme-cobalt/);
+  await expect(page.locator(".app")).toHaveClass(/theme-circuit/);
   await page.locator(".workspace-switch").click();
   await page
     .getByRole("button", { name: "N North Studio", exact: false })
@@ -456,7 +456,7 @@ test("creator filters and search, team custom permissions, new tenant subscripti
   await page.getByLabel("Work email").fill("owner@example.com");
   await page.getByLabel("Brand name", { exact: true }).fill("Lumen Test");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByRole("button", { name: "Modern Rose", exact: true }).click();
+  await page.getByRole("button", { name: /^Kinetic/ }).click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: /Scale 30 seats/ }).click();
   await page.getByRole("checkbox").check();
@@ -468,7 +468,7 @@ test("creator filters and search, team custom permissions, new tenant subscripti
   );
   expect(t.name).toBe("Lumen Test");
   expect(t.plan).toBe("Scale");
-  expect(t.theme).toBe("rose");
+  expect(t.theme).toBe("kinetic");
   expect(
     state.campaigns.filter((c: { tenantId: string }) => c.tenantId === t.id),
   ).toHaveLength(0);

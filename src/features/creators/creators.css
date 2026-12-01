@@ -3,10 +3,10 @@
 /* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
 /* Discovery */
 .discovery-prompt {
-  @apply flex items-center gap-[18px] p-[24px] bg-ai-soft border border-solid border-ai-border rounded-[10px] mb-[25px];
+  @apply flex items-center gap-[18px] p-[24px] bg-ai-soft border border-solid border-ai-border rounded-md mb-[25px];
 }
 .discovery-ai-mark {
-  @apply h-[49px] w-[49px] rounded-[14px] grid;
+  @apply h-[49px] w-[49px] rounded-lg grid;
   place-items: center;
   @apply bg-ai-soft text-ai shrink-0;
 }
@@ -56,13 +56,13 @@
 .view-switch button {
   @apply p-[6px] grid;
   place-items: center;
-  @apply text-text rounded-[4px];
+  @apply text-text rounded-xs;
 }
 .view-switch button.active {
   @apply bg-accent-soft text-accent-text;
 }
 .expanded-filters {
-  @apply flex gap-[25px] items-center bg-surface-muted border border-solid border-line rounded-[8px] py-[6px] px-[20px] my-[15px] mx-0;
+  @apply flex gap-[25px] items-center bg-surface-muted border border-solid border-line rounded-sm py-[6px] px-[20px] my-[15px] mx-0;
 }
 .expanded-filters .field {
   flex: 1;
@@ -90,7 +90,7 @@
   @apply gap-[19px];
 }
 .creator-card {
-  @apply rounded-[10px] border border-solid border-line bg-surface overflow-hidden;
+  @apply rounded-md border border-solid border-line bg-surface overflow-hidden;
   transition:
     transform 0.2s,
     box-shadow 0.2s;
@@ -143,10 +143,10 @@
   fill: var(--accent-border);
 }
 .creator-fit {
-  @apply absolute left-[11px] bottom-[12px] flex gap-[5px] items-center bg-glass text-accent-text border border-solid border-glass-soft rounded-[4px] py-[5px] px-[6px] text-[10px] z-[2] font-[600];
+  @apply absolute left-[11px] bottom-[12px] flex gap-[5px] items-center bg-glass text-accent-text border border-solid border-glass-soft rounded-xs py-[5px] px-[6px] text-[10px] z-[2] font-[600];
 }
 .creator-niche {
-  @apply absolute right-[11px] bottom-[13px] text-on-accent text-[10px];
+  @apply absolute right-[11px] bottom-[13px] text-on-image text-[10px];
   text-shadow: 0 1px 3px var(--shadow-color);
   @apply z-[2];
 }
@@ -207,7 +207,7 @@
   transform: translateX(-50%);
   @apply bg-surface border border-solid border-line;
   box-shadow: 0 7px 40px var(--shadow-color);
-  @apply rounded-[10px] py-[13px] px-[18px] flex items-center gap-[13px] z-[35] whitespace-nowrap;
+  @apply rounded-md py-[13px] px-[18px] flex items-center gap-[13px] z-[35] whitespace-nowrap;
 }
 .selection-bar > span {
   @apply text-[11px] text-text pr-[12px];
@@ -216,7 +216,7 @@
   @apply text-[10px];
 }
 .profile-banner {
-  @apply w-full h-[260px] rounded-[10px];
+  @apply w-full h-[260px] rounded-md;
   object-position: 50% 30%;
   filter: saturate(0.7);
 }
@@ -289,7 +289,7 @@
   @apply grid gap-[20px];
 }
 .compare-grid > div {
-  @apply text-center bg-surface-soft border border-solid border-line rounded-[9px] py-[20px] px-[15px];
+  @apply text-center bg-surface-soft border border-solid border-line rounded-md py-[20px] px-[15px];
 }
 .compare-grid .avatar {
   margin: auto;

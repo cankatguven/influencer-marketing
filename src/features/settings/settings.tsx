@@ -326,7 +326,7 @@ export function Settings() {
                 ))}
               </Select>
             </Field>
-            <div className="permissions-list flex flex-col gap-[15px] bg-surface-soft border border-solid border-line rounded-[8px] p-[20px]">
+            <div className="permissions-list flex flex-col gap-[15px] bg-surface-soft border border-solid border-line rounded-sm p-[20px]">
               {permissions.map((p) => (
                 <label className="checkbox-label" key={p}>
                   <Checkbox

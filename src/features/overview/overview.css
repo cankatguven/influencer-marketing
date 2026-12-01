@@ -7,7 +7,7 @@
   grid-template-columns: 1.22fr 1fr;
   @apply min-h-[298px];
   background: linear-gradient(115deg, var(--hero-bg), var(--hero-bg-end));
-  @apply border border-solid rounded-[12px] relative overflow-hidden border-accent-border;
+  @apply border border-solid rounded-md relative overflow-hidden border-accent-border;
 }
 .hero-copy {
   @apply py-[31px] px-[34px] z-[2];
@@ -18,13 +18,13 @@
 .ai-symbol {
   @apply grid;
   place-items: center;
-  @apply text-accent-text w-[23px] h-[23px] rounded-[5px] bg-accent-soft;
+  @apply text-accent-text w-[23px] h-[23px] rounded-xs bg-accent-soft;
 }
 .hero-copy h2 {
   @apply text-[29px] leading-[1.35] tracking-[-0.8px] font-[500] text-accent-deep mt-[14px];
 }
 .hero-copy h2 em {
-  font-family: var(--serif);
+  font-family: var(--font-accent);
   @apply font-[420] text-[35px] text-accent-text tracking-[-0.5px];
 }
 .hero-copy p {
@@ -89,13 +89,13 @@
   @apply absolute top-[86px] right-[21px] min-w-[290px] bg-glass;
   backdrop-filter: blur(14px);
   box-shadow: 0 8px 22px var(--shadow-color);
-  @apply border border-solid border-surface rounded-[10px] flex items-center py-[18px] px-[15px] gap-[11px];
+  @apply border border-solid border-surface rounded-md flex items-center py-[18px] px-[15px] gap-[11px];
   transform: rotate(-3deg);
 }
 .float-icon {
   @apply w-[37px] h-[37px] bg-surface-muted text-accent-text grid;
   place-items: center;
-  @apply rounded-[8px];
+  @apply rounded-sm;
 }
 .floating-insight span:not(.float-icon) {
   @apply block text-[10px] text-text;
@@ -113,7 +113,7 @@
   @apply text-chart ml-[10px] w-[60px];
 }
 .floating-match {
-  @apply absolute right-[30px] bottom-[47px] flex gap-[12px] items-center bg-glass py-[14px] px-[16px] border border-solid border-surface rounded-[9px];
+  @apply absolute right-[30px] bottom-[47px] flex gap-[12px] items-center bg-glass py-[14px] px-[16px] border border-solid border-surface rounded-md;
   box-shadow: 0 7px 20px var(--shadow-color);
   transform: rotate(4deg);
   @apply min-w-[242px];
@@ -143,7 +143,7 @@
   @apply gap-[14px] my-[23px] mx-0;
 }
 .metric {
-  @apply pt-[20px] px-[20px] pb-[18px] border border-solid border-line rounded-[9px] bg-surface min-w-0;
+  @apply pt-[20px] px-[20px] pb-[18px] border border-solid border-line rounded-md bg-surface min-w-0;
 }
 .metric-label {
   @apply flex items-center justify-between text-muted text-[10px];
@@ -190,7 +190,7 @@
   @apply w-[27px] h-[27px];
 }
 .count-bubble {
-  @apply text-[10px] min-w-[17px] py-[2px] px-[4px] text-center text-amber bg-warning-soft rounded-[4px];
+  @apply text-[10px] min-w-[17px] py-[2px] px-[4px] text-center text-amber bg-warning-soft rounded-xs;
 }
 .attention-row {
   @apply flex items-center gap-[12px] py-[18px] px-[23px];
@@ -224,14 +224,14 @@
   border-top: 1px solid var(--ai-border);
 }
 .next-idea {
-  @apply relative overflow-hidden border border-solid border-line rounded-[10px] bg-secondary-soft min-h-[226px] p-[23px];
+  @apply relative overflow-hidden border border-solid border-line rounded-md bg-secondary-soft min-h-[226px] p-[23px];
   isolation: isolate;
 }
 .next-idea > .eyebrow {
   @apply text-[10px] text-accent-muted;
 }
 .next-idea h3 {
-  font-family: var(--serif);
+  font-family: var(--font-accent);
   @apply text-[27px] font-[450] leading-[1.1] text-accent-deep mt-[14px] tracking-[-0.4px];
 }
 .next-idea p {
@@ -256,8 +256,8 @@
   background: linear-gradient(90deg, var(--secondary-soft), transparent 60%);
 }
 .idea-image span {
-  font-family: var(--serif);
-  @apply absolute bottom-[13px] right-[9px] italic text-on-accent text-[14px];
+  font-family: var(--font-accent);
+  @apply absolute bottom-[13px] right-[9px] italic text-on-image text-[14px];
   transform: rotate(-8deg);
   @apply z-[1];
 }
@@ -267,7 +267,7 @@
   @apply gap-[20px];
 }
 .campaign-card {
-  @apply block bg-surface border border-solid border-line rounded-[10px] overflow-hidden;
+  @apply block bg-surface border border-solid border-line rounded-md overflow-hidden;
   transition:
     transform 0.2s,
     box-shadow 0.2s;
@@ -298,7 +298,7 @@
   @apply absolute left-[13px] top-[13px] text-[10px] bg-glass border border-solid border-glass-soft z-[1];
 }
 .cover-type {
-  @apply absolute right-[12px] top-[13px] text-text bg-glass rounded-[4px] py-[5px] px-[7px] text-[10px] z-[1];
+  @apply absolute right-[12px] top-[13px] text-text bg-glass rounded-xs py-[5px] px-[7px] text-[10px] z-[1];
 }
 .campaign-card-body {
   @apply p-[18px];

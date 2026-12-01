@@ -1,3 +1,4 @@
+import { normalizeTheme } from "@/design-system/themes";
 import type { AppState } from "@/domain/types";
 
 // Preserve this key and version unless an explicit data migration is provided.
@@ -14,6 +15,7 @@ export function loadWorkspace(): AppState | null {
     !parsed.tenants.some((t: { id: string }) => t.id === parsed.activeTenant)
   )
     return null;
+  for (const tenant of parsed.tenants) tenant.theme = normalizeTheme(tenant.theme);
   return parsed as AppState;
 }
 

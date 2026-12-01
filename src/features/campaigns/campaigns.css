@@ -5,7 +5,7 @@
 .campaign-summary {
   @apply grid;
   grid-template-columns: repeat(4, 1fr);
-  @apply border border-solid border-line rounded-[10px] bg-surface py-[23px] px-[5px];
+  @apply border border-solid border-line rounded-md bg-surface py-[23px] px-[5px];
 }
 .campaign-summary > div {
   @apply flex items-center gap-[11px] py-0 px-[20px];
@@ -20,7 +20,7 @@
   @apply text-[10px] text-text max-w-[52px] leading-[1.7];
 }
 .wizard-progress {
-  @apply flex border border-solid border-line rounded-[10px] bg-surface py-[20px] px-[24px] mb-[27px];
+  @apply flex border border-solid border-line rounded-md bg-surface py-[20px] px-[24px] mb-[27px];
 }
 .wizard-progress > button {
   @apply flex items-center gap-[11px];
@@ -77,7 +77,7 @@
   @apply gap-[10px];
 }
 .format-options > button {
-  @apply flex items-center gap-[15px] p-[18px] border border-solid border-line rounded-[8px] text-left bg-surface-soft text-text;
+  @apply flex items-center gap-[15px] p-[18px] border border-solid border-line rounded-sm text-left bg-surface-soft text-text;
 }
 .format-options > button.selected {
   @apply border-accent bg-surface-muted;
@@ -121,7 +121,7 @@
 }
 .aside-note h3 {
   @apply text-[17px];
-  font-family: var(--serif);
+  font-family: var(--font-accent);
   @apply font-[450] leading-[1.4] text-ink mt-[13px] mx-0 mb-[10px];
 }
 .aside-note p {
@@ -164,7 +164,7 @@
   @apply flex items-center gap-[5px];
 }
 .wizard-creator {
-  @apply flex items-center gap-[13px] p-[16px] border border-solid border-line rounded-[9px] cursor-pointer;
+  @apply flex items-center gap-[13px] p-[16px] border border-solid border-line rounded-md cursor-pointer;
 }
 .wizard-creator.selected {
   @apply bg-accent-light border-accent;
@@ -206,13 +206,13 @@
   @apply flex gap-[12px] flex-wrap;
 }
 .selected-people > div {
-  @apply flex items-center gap-[8px] border border-solid border-line rounded-[8px] p-[10px] text-[10px] text-text;
+  @apply flex items-center gap-[8px] border border-solid border-line rounded-sm p-[10px] text-[10px] text-text;
 }
 .selected-people .badge {
   @apply text-[10px];
 }
 .approval-checkbox {
-  @apply p-[18px] rounded-[8px] bg-surface-muted border border-solid border-line mt-[24px] text-text text-[11px];
+  @apply p-[18px] rounded-sm bg-surface-muted border border-solid border-line mt-[24px] text-text text-[11px];
 }
 .campaign-detail-head {
   @apply flex items-center gap-[20px] mb-[27px];
@@ -220,7 +220,7 @@
 .campaign-detail-image {
   @apply h-[82px] w-[82px] shrink-0;
   border: 4px solid var(--surface);
-  @apply rounded-[14px];
+  @apply rounded-lg;
   box-shadow: 0 2px 6px var(--shadow-color);
   @apply overflow-hidden;
 }
@@ -255,7 +255,7 @@
   @apply bg-surface;
 }
 .campaign-journey {
-  @apply flex border border-solid border-line rounded-[9px] bg-surface py-[22px] px-[16px];
+  @apply flex border border-solid border-line rounded-md bg-surface py-[22px] px-[16px];
 }
 .campaign-journey > button {
   @apply flex items-center gap-[9px];
@@ -263,7 +263,7 @@
   @apply text-left py-0 px-[6px];
 }
 .journey-icon {
-  @apply w-[32px] h-[32px] rounded-[8px] bg-surface-muted text-text grid;
+  @apply w-[32px] h-[32px] rounded-sm bg-surface-muted text-text grid;
   place-items: center;
   @apply shrink-0;
 }
@@ -349,7 +349,7 @@
   @apply block text-[10px] text-muted mt-[4px];
 }
 .terms-summary {
-  @apply py-[20px] px-[17px] rounded-[8px] bg-surface-muted text-text;
+  @apply py-[20px] px-[17px] rounded-sm bg-surface-muted text-text;
 }
 .terms-summary > svg {
   @apply mb-[10px];
@@ -374,7 +374,7 @@
   @apply max-h-[52vh] overflow-auto flex flex-col gap-[17px];
 }
 .invitation-previews > div {
-  @apply border border-solid border-line rounded-[8px] p-[21px] bg-surface-soft;
+  @apply border border-solid border-line rounded-sm p-[21px] bg-surface-soft;
 }
 .invitation-previews .inline-group strong {
   @apply text-[12px] text-ink;

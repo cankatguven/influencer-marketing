@@ -29,7 +29,7 @@
 .product-mini {
   @apply grid;
   place-items: center;
-  @apply shrink-0 h-[49px] w-[43px] bg-surface-muted text-text rounded-[8px];
+  @apply shrink-0 h-[49px] w-[43px] bg-surface-muted text-text rounded-sm;
 }
 .product-row > div {
   flex: 1;
@@ -54,83 +54,161 @@
 .knowledge-note strong {
   @apply text-[11px] block text-ai-text mb-[6px];
 }
-.theme-grid {
+.persona-grid {
   @apply grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  @apply gap-[17px] my-[25px] mx-0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  @apply gap-[16px] my-[25px] mx-0;
 }
-.theme-option {
-  @apply border border-solid border-line rounded-[8px] pt-[9px] px-[9px] pb-[15px] text-left bg-surface;
+.persona-card {
+  @apply relative flex flex-col text-left overflow-hidden border border-solid border-line rounded-md bg-surface text-ink p-0;
+  font-family: var(--font-body);
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s,
+    transform 0.18s;
 }
-.theme-option.selected {
+.persona-card:hover:not(:disabled) {
+  @apply border-line-strong;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px var(--shadow-color);
+}
+.persona-card.selected {
   @apply border-accent;
   box-shadow: 0 0 0 1px var(--accent);
 }
-.theme-preview {
-  @apply h-[130px] rounded-[5px] flex relative overflow-hidden bg-hero-bg;
+.persona-card:disabled {
+  opacity: 0.6;
 }
-.theme-preview-sidebar {
-  @apply w-[24%] h-full bg-glass-soft py-[14px] px-[7px] flex flex-col gap-[10px];
+.persona-preview {
+  @apply flex flex-col gap-[10px] pt-[18px] px-[18px] pb-[16px] bg-hero-bg min-h-[150px];
+  background: linear-gradient(130deg, var(--hero-bg), var(--canvas));
+  border-bottom: 1px solid var(--line);
 }
-.theme-preview-sidebar > span {
-  @apply w-[14px] h-[14px] rounded-[4px] mb-[7px] bg-accent;
+.persona-sector {
+  font-family: var(--font-label);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  text-transform: var(--label-transform);
+  @apply text-[9px] text-muted;
 }
-.theme-preview-sidebar > i {
-  @apply h-[3px] w-[20px] bg-accent-border rounded-[2px];
+.persona-title {
+  @apply block text-[22px] leading-[1.12] text-accent-deep;
 }
-.theme-preview-content {
-  @apply py-[15px] px-[10px];
-  flex: 1;
+.persona-title em {
+  font-family: var(--font-accent);
+  font-style: var(--accent-style);
+  font-weight: var(--accent-weight);
+  @apply text-accent-text;
 }
-.theme-preview-content > i {
-  @apply block h-[5px] w-[60%] bg-accent-mid rounded-[2px] mt-[4px] mx-0 mb-[12px];
+.persona-ui {
+  @apply flex items-center gap-[6px] mt-auto;
 }
-.theme-preview-content > div {
-  @apply h-[38px] w-full rounded-[3px];
-  opacity: 0.35;
-  @apply mb-[10px] bg-accent;
+.persona-btn,
+.persona-ghost {
+  @apply inline-flex items-center h-[24px] px-[10px] text-[9.5px];
+  border-radius: var(--r-btn);
+  font-family: var(--btn-font);
+  font-weight: var(--btn-weight);
+  letter-spacing: var(--btn-tracking);
+  text-transform: var(--btn-transform);
 }
-.theme-preview-content > span {
-  @apply inline-block w-[44%] h-[20px] bg-glass-soft rounded-[3px] mr-[5px];
+.persona-btn {
+  @apply bg-accent text-on-accent;
 }
-.theme-color {
-  @apply absolute bottom-[12px] right-[10px] grid;
-  place-items: center;
-  @apply h-[23px] w-[23px] rounded-[50%] text-on-accent bg-accent;
+.persona-ghost {
+  @apply bg-surface text-text border border-solid border-line;
 }
-.theme-option > strong {
-  @apply block text-[11px] text-ink mt-[14px] mx-[4px] mb-[4px];
+.persona-swatches {
+  @apply flex ml-auto;
 }
-.theme-option > p {
-  @apply text-[10px] text-text leading-[1.7] my-0 mx-[4px];
+.persona-swatches i {
+  @apply block w-[14px] h-[14px] rounded-[50%] ml-[-4px];
+  border: 2px solid var(--surface);
 }
-.font-options {
-  @apply grid;
-  grid-template-columns: repeat(3, 1fr);
-  @apply gap-[18px] mt-[25px] mx-0 mb-[30px];
+.persona-meta {
+  @apply flex flex-col gap-[4px] py-[14px] px-[16px];
 }
-.font-options > button {
-  @apply text-left relative border border-solid border-line rounded-[8px] p-[20px] bg-surface-soft text-text;
+.persona-name {
+  @apply flex items-center gap-[8px] min-h-[22px];
 }
-.font-options > button.selected {
-  @apply border-accent bg-accent-light;
+.persona-name strong {
+  @apply text-[13px] text-ink;
 }
-.font-options > button > span {
-  @apply block text-[40px] leading-[1.3] text-accent-text;
+.persona-name .badge {
+  @apply text-[9px] py-[4px] px-[6px];
 }
-.font-options strong {
-  @apply text-[11px] block my-[8px] mx-0;
+.persona-meta small {
+  @apply text-[10.5px] text-text leading-[1.55];
 }
-.font-options small {
+.persona-meta .persona-fonts {
   @apply text-[10px] text-muted;
 }
-.font-options > button > svg {
-  @apply absolute right-[17px] top-[20px] text-accent-text;
+.persona-check {
+  @apply ml-auto grid w-[20px] h-[20px] rounded-[50%] bg-accent text-on-accent;
+  place-items: center;
+}
+.scheme-options {
+  @apply grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  @apply gap-[16px] mt-[20px] mx-0 mb-[30px];
+}
+.scheme-options > button {
+  @apply flex flex-col text-left gap-[12px] p-[10px] border border-solid border-line rounded-md bg-surface;
+}
+.scheme-options > button:hover {
+  @apply border-line-strong;
+}
+.scheme-options > button.selected {
+  @apply border-accent;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.scheme-split {
+  @apply grid h-[92px] overflow-hidden rounded-sm;
+  grid-template-columns: 1fr 1fr;
+}
+.scheme-split .scheme-preview {
+  @apply rounded-none;
+}
+.scheme-preview {
+  @apply flex h-[92px] overflow-hidden rounded-sm bg-canvas border border-solid border-line;
+}
+.scheme-preview-sidebar {
+  @apply flex flex-col gap-[7px] w-[30%] py-[12px] px-[9px] bg-surface;
+  border-right: 1px solid var(--line);
+}
+.scheme-preview-sidebar b {
+  @apply block w-[12px] h-[12px] mb-[4px] rounded-xs bg-accent;
+}
+.scheme-preview-sidebar i {
+  @apply block h-[4px] w-[80%] rounded-xs bg-surface-muted;
+}
+.scheme-preview-sidebar i:first-of-type {
+  @apply bg-accent-soft;
+}
+.scheme-preview-content {
+  @apply flex flex-wrap content-start gap-[6px] p-[12px];
+  flex: 1;
+}
+.scheme-preview-content i {
+  @apply block w-full h-[22px] rounded-xs bg-hero-bg border border-solid border-line;
+}
+.scheme-preview-content span {
+  @apply block h-[30px] rounded-xs bg-surface border border-solid border-line;
+  flex: 1;
+}
+.scheme-label {
+  @apply flex items-center gap-[8px] px-[4px] pb-[2px] text-text;
+}
+.scheme-label strong {
+  @apply text-[12px] text-ink;
+}
+.scheme-label small {
+  @apply text-[10px] text-muted ml-auto;
 }
 .appearance-live-preview {
   @apply p-[32px] bg-accent-soft;
   border: 1px solid color-mix(in srgb, var(--accent), transparent 85%);
-  @apply rounded-[9px] relative overflow-hidden;
+  @apply rounded-md relative overflow-hidden;
 }
 .appearance-live-preview:after {
   content: "";
@@ -147,13 +225,19 @@
   @apply text-accent-deep text-[10px];
 }
 .appearance-live-preview h2 {
-  @apply text-[30px] text-accent-text font-[450] my-[15px] mx-0 leading-[1.3];
+  @apply text-[30px] text-accent-deep font-[450] my-[15px] mx-0 leading-[1.3];
 }
 .appearance-live-preview p {
   @apply text-[11px] text-text mt-[10px] mx-0 mb-[20px];
 }
 .appearance-live-preview .btn:disabled {
   opacity: 1;
+}
+.appearance-live-preview h2 em {
+  @apply text-accent-text;
+}
+.appearance-live-preview > *:not(.eyebrow) {
+  @apply relative z-[1];
 }
 .team-banner {
   @apply flex items-center justify-between my-[26px] mx-0 gap-[20px];
@@ -167,7 +251,7 @@
 .inline-you {
   display: inline !important;
   font-size: 10px !important;
-  @apply ml-[7px] border border-solid border-line rounded-[3px] py-[1px] px-[4px];
+  @apply ml-[7px] border border-solid border-line rounded-xs py-[1px] px-[4px];
   color: var(--text) !important;
 }
 .permission-badges {
@@ -183,10 +267,10 @@
   @apply text-[11px] mt-[8px];
 }
 .billing-cycle {
-  @apply flex border border-solid border-line bg-surface p-[4px] rounded-[8px];
+  @apply flex border border-solid border-line bg-surface p-[4px] rounded-sm;
 }
 .billing-cycle > button {
-  @apply flex items-center gap-[7px] text-[10px] py-[9px] px-[11px] text-text rounded-[5px];
+  @apply flex items-center gap-[7px] text-[10px] py-[9px] px-[11px] text-text rounded-xs;
 }
 .billing-cycle > button.selected {
   @apply bg-accent-soft text-accent-text;
@@ -200,7 +284,7 @@
   @apply gap-[21px];
 }
 .plan-option {
-  @apply border border-solid border-line rounded-[10px] p-[25px] bg-surface;
+  @apply border border-solid border-line rounded-md p-[25px] bg-surface;
 }
 .plan-option.recommended {
   @apply border-accent;

@@ -507,7 +507,7 @@
     @apply p-[22px] gap-[15px];
   }
   .orchestrator-icon {
-    @apply h-[49px] w-[49px] rounded-[14px];
+    @apply h-[49px] w-[49px] rounded-lg;
   }
   .orchestrator > div:nth-child(2) {
     flex-basis: calc(100% - 65px);
@@ -1317,42 +1317,15 @@
   .knowledge-note p {
     @apply text-[10px];
   }
-  .theme-grid {
-    grid-template-columns: 1fr 1fr;
-    @apply gap-[14px];
+  .persona-grid {
+    grid-template-columns: 1fr;
+    @apply gap-[12px];
   }
-  .theme-preview {
-    @apply h-[115px];
+  .scheme-options {
+    @apply gap-[8px];
   }
-  .theme-preview-sidebar {
-    @apply py-[12px] px-[6px];
-  }
-  .theme-preview-content {
-    @apply py-[14px] px-[9px];
-  }
-  .theme-option > strong {
-    @apply text-[10px] mt-[12px] mx-[3px] mb-[5px];
-  }
-  .theme-option > p {
-    @apply text-[10px];
-  }
-  .font-options {
-    @apply gap-[10px];
-  }
-  .font-options > button {
-    @apply py-[15px] px-[11px];
-  }
-  .font-options > button > span {
-    @apply text-[32px];
-  }
-  .font-options strong {
-    @apply text-[10px] my-[7px] mx-0;
-  }
-  .font-options small {
-    @apply text-[10px] leading-[1.7] block;
-  }
-  .font-options > button > svg {
-    @apply w-[14px] h-[14px] right-[10px] top-[15px];
+  .scheme-label small {
+    @apply hidden;
   }
   .appearance-live-preview {
     @apply p-[25px];
@@ -1536,7 +1509,7 @@
     grid-template-columns: repeat(3, 1fr);
   }
   .onboarding-themes strong {
-    @apply text-[10px];
+    @apply text-[14px];
   }
   .onboarding-themes > button {
     @apply p-[13px] min-h-[90px];

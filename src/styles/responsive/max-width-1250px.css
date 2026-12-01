@@ -207,24 +207,6 @@
   .outreach-layout > .padded {
     @apply p-[23px];
   }
-  .theme-grid {
-    @apply gap-[12px];
-  }
-  .theme-preview {
-    @apply h-[110px];
-  }
-  .theme-preview-sidebar {
-    @apply py-[10px] px-[4px];
-  }
-  .theme-preview-sidebar > i {
-    @apply w-[15px];
-  }
-  .theme-preview-content {
-    @apply py-[12px] px-[7px];
-  }
-  .theme-preview-content > span {
-    @apply mr-[2px];
-  }
   .plan-option {
     @apply p-[21px];
   }

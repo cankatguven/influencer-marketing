@@ -84,7 +84,7 @@ Sunumu açacak ekipten çalışan uygulamanın adresini alın. Yerel kurulum kul
 | --- | --- |
 | Aurelia | Birden fazla ürün, hazır onay ve ödeme örnekleri, Fixed ve UGC akışları. Ana sunum için önerilir. |
 | North Studio | Giyim ürünleri, farklı tema ve yalnızca Fixed tercihi. Ürünün güzellik sektörüyle sınırlı olmadığını gösterir. |
-| Cosnova | Juicy Lip Oil ürünü, ayrı kampanya ve Modern Rose teması. Marka bazlı kişiselleştirmeyi gösterir. |
+| Cosnova | Juicy Lip Oil ürünü, ayrı kampanya ve Essential kişiliği. Marka bazlı kişiselleştirmeyi gösterir. |
 
 Bu markalardaki kişiler, kampanyalar ve sonuçlar sunum örnekleridir.
 
@@ -375,9 +375,11 @@ Yeni AI brief’leri güncel marka ve ürün bilgilerini kullanır. Daha önce k
 
 ### Görünüm — Appearance
 
-Beş tema vardır: **Quiet Forest**, **Open Sky**, **Soft Iris**, **Modern Rose**, **Studio Mono**. Yazı tipi seçenekleri **Inter**, **Manrope**, **Editorial**’dır.
+Altı marka kişiliği vardır: **Essential** (her sektöre uyan varsayılan), **Ritual** (güzellik & wellness), **Atelier** (moda & yaşam), **Circuit** (teknoloji & elektronik), **Kinetic** (spor & fitness) ve **Harvest** (yiyecek-içecek & ağırlama). Her kişilik kendi fontlarını, köşe dilini, başlık ve buton karakterini ve hero görselini getirir; ayrı bir font seçimi yoktur. Markanın sektörüne uyan kişilik “Suggested” olarak işaretlenir.
 
-Tema; sayfa zemini, kartlar, grafikler, menüler ve creator görünümü dahil arayüzün genelini değiştirir. Başarı, uyarı ve hata renkleri kendi anlamlarını korur. Tercih seçili markaya aittir; diğer markaların görünümü ayrı kalır.
+**Light / Dark / System** modu kişisel bir tercihtir; tüm workspace’lerde geçerlidir ve üst bardaki ay/güneş simgesiyle de değiştirilebilir.
+
+Kişilik; tipografi, şekiller, sayfa zemini, kartlar, grafikler, menüler ve creator görünümü dahil arayüzün genelini değiştirir. Başarı, uyarı ve hata renkleri kendi anlamlarını korur. Tercih seçili markaya aittir; diğer markaların görünümü ayrı kalır.
 
 ### Ekip — Team & access
 
