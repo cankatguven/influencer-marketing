@@ -29,7 +29,7 @@
   @apply text-ai-text;
 }
 .discovery-prompt .btn-ai {
-  @apply bg-ai text-on-accent border-ai-border text-[10px] py-[11px] px-[14px];
+  @apply bg-ai text-on-ai border-ai-border text-[10px] py-[11px] px-[14px];
 }
 .extracted-filters {
   @apply flex items-center gap-[8px] py-[12px] px-[16px] border border-solid border-ai-border rounded-control bg-ai-light text-[10px] text-ai-text mb-[20px] flex-wrap;

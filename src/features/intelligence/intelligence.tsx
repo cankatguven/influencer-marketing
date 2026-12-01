@@ -21,6 +21,7 @@ PageHead,
 import { Select } from "@/components/ui/select";
 import { OpportunityEvidence } from "@/features/intelligence/opportunity-evidence";
 import { analyzeOpportunity,matchingSampleCreators } from "@/lib/intelligence";
+import { useImagery } from "@/lib/imagery";
 import { compact,money,uid,type Opportunity } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { useRouter } from "next/navigation";
@@ -29,6 +30,7 @@ import { useState } from "react";
 export function Intelligence() {
   const { tenant, campaigns, runAI, busy, log, has, toast, transact } =
     useStore();
+  const imagery = useImagery();
   const router = useRouter();
   const [selected, setSelected] = useState(tenant.products[0]?.id || "");
   const [analysis, setAnalysis] = useState<Opportunity | null>(null);
@@ -89,7 +91,7 @@ export function Intelligence() {
         actions={
           <Badge tone="purple">
             <Icon name="Sparkles" size={13} />
-            Powered by Forma intelligence
+            Powered by dubme intelligence
           </Badge>
         }
       />
@@ -117,8 +119,8 @@ export function Intelligence() {
                 }}
                 className={selected === p.id ? "selected" : ""}
               >
-                <div className={`product-thumbnail product-${p.id}`}>
-                  <Icon name="Package" size={25} />
+                <div className="product-thumbnail">
+                  <img src={imagery.product(p.id)} alt="" />
                 </div>
                 <strong>{p.name}</strong>
                 <small>
@@ -517,7 +519,7 @@ export function Intelligence() {
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="Ask about your products, creators or campaigns…"
-              aria-label="Ask Forma intelligence"
+              aria-label="Ask dubme intelligence"
             />
             <button
               aria-label="Run analysis"

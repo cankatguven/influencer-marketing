@@ -14,7 +14,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Providers } from "./providers";
 export const metadata: Metadata = {
-  title: "Forma — A better kind of influence",
+  title: "dubme — A better kind of influence",
   description:
     "Your creators, campaigns and next big idea. One thoughtfully connected workspace.",
 };

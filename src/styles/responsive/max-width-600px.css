@@ -1460,7 +1460,11 @@
     @apply py-[30px] px-[25px] min-h-0;
   }
   .onboarding-story > .brand {
-    @apply text-[29px] mb-[40px];
+    @apply mb-[36px];
+  }
+  .onboarding-story .brand-mark {
+    width: 86px;
+    height: 77px;
   }
   .onboarding-story h1 {
     @apply text-[38px] leading-[1.2] my-[15px] mx-0;
@@ -1525,9 +1529,6 @@
   }
   .creator-header .brand {
     @apply text-[27px] gap-[6px];
-  }
-  .creator-header .brand-symbol {
-    @apply h-[26px] w-[26px] text-[29px];
   }
   .creator-header .creator-brand-divider {
     @apply my-0 mx-[4px] h-[20px];

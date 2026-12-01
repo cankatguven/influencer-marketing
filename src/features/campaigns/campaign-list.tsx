@@ -3,6 +3,7 @@ import { ButtonLink,Input,TabBar } from "@/components/ui";
 
 import { AvatarStack,Badge,Empty,Icon,PageHead } from "@/components/ui";
 import { Select } from "@/components/ui/select";
+import { useImagery } from "@/lib/imagery";
 import { money } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import Link from "next/link";
@@ -10,6 +11,7 @@ import { useState } from "react";
 
 export function Campaigns() {
   const { campaigns, has } = useStore();
+  const imagery = useImagery();
   const [filter, setFilter] = useState("All campaigns");
   const [search, setSearch] = useState("");
   const [type, setType] = useState("All types");
@@ -135,7 +137,7 @@ export function Campaigns() {
               className="campaign-card"
             >
               <div className="campaign-cover">
-                <img src={`/images/${c.cover}.jpg`} alt={c.product} />
+                <img src={imagery.cover(c.cover)} alt={c.product} />
                 <Badge
                   tone={
                     c.status === "Active"

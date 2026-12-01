@@ -11,14 +11,18 @@ Icon,
 Metric,
 PageHead,
 } from "@/components/ui";
+import { useImagery } from "@/lib/imagery";
 import { compact,creators,money } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 export function Dashboard() {
   const { tenant, campaigns, state, has } = useStore();
   const { reviews, active, totalReach, committed, creatorCount } =
     useCampaignMetrics(campaigns);
+  const imagery = useImagery();
+  const { story } = imagery;
   return (
     <>
       <PageHead
@@ -40,7 +44,19 @@ export function Dashboard() {
           </>
         }
       />
-      <div className="overview-hero">
+      <div
+        className={`overview-hero ${imagery.heroImage ? "has-photo" : ""} ${story.heroDark ? `theme-${tenant.theme} scheme-dark` : ""}`}
+        style={
+          imagery.heroImage
+            ? ({ "--hero-photo": `url(${imagery.heroImage})` } as CSSProperties)
+            : undefined
+        }
+      >
+        {imagery.heroImage && (
+          <div className="hero-photo">
+            <img src={imagery.heroImage} alt={story.hero?.alt ?? ""} />
+          </div>
+        )}
         <div className="hero-copy">
           <div className="hero-kicker">
             <span className="ai-symbol">
@@ -81,11 +97,7 @@ export function Dashboard() {
             </span>
             <div>
               <span>A trend worth your attention</span>
-              <strong>
-                {tenant.products[0]?.category === "Style"
-                  ? "Everyday essentials"
-                  : "Skin-first beauty"}
-              </strong>
+              <strong>{story.trend}</strong>
               <small>
                 <b>+{tenant.products[0]?.trend || 34}%</b> interest this month
               </small>
@@ -202,24 +214,20 @@ export function Dashboard() {
         <section className="next-idea">
           <span className="eyebrow">THE NEXT GOOD IDEA</span>
           <h3>
-            Small routines.
+            {story.ideaTitle[0]}
             <br />
-            Real influence.
+            {story.ideaTitle[1]}
           </h3>
           <p>
-            Creators with everyday rituals are driving deeper conversations in{" "}
-            {tenant.industry.toLowerCase()}.
+            {story.ideaText} {tenant.industry.toLowerCase()}.
           </p>
           <Link href="/creators" className="text-link">
             Meet your next collaborators
             <Icon name="ArrowUpRight" size={15} />
           </Link>
           <div className="idea-image">
-            <img
-              src="/images/campaign-summer.jpg"
-              alt="Creator enjoying a quiet moment outdoors"
-            />
-            <span>Made for real life.</span>
+            <img src={imagery.ideaImage} alt={story.ideaAlt} />
+            <span>{story.ideaTag}</span>
           </div>
         </section>
       </div>
@@ -241,7 +249,7 @@ export function Dashboard() {
             className="campaign-card"
           >
             <div className="campaign-cover">
-              <img src={`/images/${c.cover}.jpg`} alt={c.product} />
+              <img src={imagery.cover(c.cover)} alt={c.product} />
               <Badge tone={c.status === "Active" ? "green" : "neutral"} dot>
                 {c.status}
               </Badge>

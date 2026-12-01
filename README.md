@@ -1,4 +1,4 @@
-# Forma — Creator marketing workspace
+# dubme — Creator marketing workspace
 
 Bağımsız, yalnızca **Next.js + React + TypeScript** ile geliştirilmiş influencer marketing sunum projesi. Marka–creator ilişkisinin tüm adımları ortak bir demo veri modeli üzerinden çalışır. Ayrı backend, veritabanı, API anahtarı veya harici hesap bağlantısı gerektirmez.
 

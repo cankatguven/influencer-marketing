@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 170" fill="none" aria-hidden="true">
+  <g transform="rotate(-18 105 85)" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M28 28h154a18 18 0 0 1 18 18v62a18 18 0 0 1-18 18H118l-18 28-10-28H28a18 18 0 0 1-18-18V46a18 18 0 0 1 18-18z"/>
+    <g fill="currentColor" stroke="none" font-family="ui-sans-serif, system-ui, sans-serif" font-size="34" font-weight="800" letter-spacing="1.5">
+      <text x="42" y="92">DUBME</text>
+    </g>
+  </g>
+</svg>

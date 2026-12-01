@@ -142,7 +142,7 @@ export function CampaignOutreach({ campaign: c }: { campaign: Campaign }) {
           id="outreach-draft"
           className="outreach-editor"
           rows={15}
-          placeholder="Write a warm invitation, or let Forma help you get started…"
+          placeholder="Write a warm invitation, or let dubme help you get started…"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
         />

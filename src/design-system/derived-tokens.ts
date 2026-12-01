@@ -33,8 +33,8 @@ export const derivedTokens = `
   --purple: var(--ai);
   --purple-soft: var(--ai-soft);
 
-  --chart: var(--accent);
-  --chart-secondary: var(--accent-mid);
+  --chart: var(--chart-color);
+  --chart-secondary: color-mix(in oklab, var(--chart-color) 55%, var(--surface));
   --chart-grid: var(--line);
   --overlay: color-mix(in srgb, color-mix(in srgb, var(--ink) 30%, #08080a) 45%, transparent);
   --image-overlay: #16151c30;

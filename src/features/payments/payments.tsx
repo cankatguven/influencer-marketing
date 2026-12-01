@@ -149,7 +149,7 @@ export function Payments() {
         <div>
           <h3>A little less admin. A little more peace of mind.</h3>
           <p>
-            Let Forma check completed deliveries and prepare eligible payments
+            Let dubme check completed deliveries and prepare eligible payments
             for your review.
           </p>
         </div>

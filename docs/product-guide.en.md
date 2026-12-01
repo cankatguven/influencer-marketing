@@ -1,15 +1,15 @@
-# Forma — User and presentation guide
+# dubme — User and presentation guide
 
 **For non-technical users and presentation teams**  
 Language: English · [Türkçe sürüm](product-guide.tr.md)
 
-If this is your first time opening Forma, start with **2. Quick start** and **4. The ten-minute presentation**. To demonstrate one collaboration from beginning to end, follow **6. An end-to-end campaign**.
+If this is your first time opening dubme, start with **2. Quick start** and **4. The ten-minute presentation**. To demonstrate one collaboration from beginning to end, follow **6. An end-to-end campaign**.
 
 The interface is in English. **Bold interface labels** in this guide identify the menus and buttons to look for on screen. Timings are suggested presentation lengths; allow more time if you want to explore the details.
 
 ## Contents
 
-1. [What is Forma?](#about)
+1. [What is dubme?](#about)
 2. [Quick start and essential controls](#start)
 3. [Screen map and main workflow](#map)
 4. [The ten-minute presentation](#quick-demo)
@@ -23,9 +23,9 @@ The interface is in English. **Bold interface labels** in this guide identify th
 12. [Suggested presentation wording and demo boundaries](#presentation)
 
 <a id="about"></a>
-## 1. What is Forma?
+## 1. What is dubme?
 
-Forma is a product demo showing how brands can manage influencer collaborations in a single workspace. It takes a brand from finding a campaign idea for its products through creator selection, communication, content approval and payment.
+dubme is a product demo showing how brands can manage influencer collaborations in a single workspace. It takes a brand from finding a campaign idea for its products through creator selection, communication, content approval and payment.
 
 **The central idea:** AI helps with preparation and review; the brand and creator make decisions directly together. There is no additional agency or platform team that must approve each step.
 
@@ -464,7 +464,7 @@ An Active campaign can have creators at different stages. Maya may be waiting fo
 
 ### A thirty-second introduction
 
-> “Forma is designed to help brands manage influencer collaborations from the initial idea through to payment in one workspace. AI helps with product and campaign preparation; the brand selects creators and manages communication and approvals directly. Each brand can define its own team, appearance and way of working. Creators get a simpler experience focused on the task they need to complete next.”
+> “dubme is designed to help brands manage influencer collaborations from the initial idea through to payment in one workspace. AI helps with product and campaign preparation; the brand selects creators and manages communication and approvals directly. Each brand can define its own team, appearance and way of working. Creators get a simpler experience focused on the task they need to complete next.”
 
 ### Transitions between screens
 

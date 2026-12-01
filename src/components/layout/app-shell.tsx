@@ -2,6 +2,7 @@
 import { Input } from "@/components/ui";
 
 import { Avatar,Badge,Button,Icon,Modal } from "@/components/ui";
+import { BrandMark } from "@/components/brand/brand-mark";
 import { useResolvedScheme } from "@/design-system/use-color-scheme";
 import { creators } from "@/lib/model";
 import { useStore } from "@/lib/store";
@@ -83,7 +84,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (!ready)
     return (
       <div className="boot">
-        <span className="brand-symbol">f</span>
+        <BrandMark href={null} size="lg" />
         <span>
           Making room for great things<span className="dots">…</span>
         </span>
@@ -107,12 +108,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             />
           )}
           <aside className={`sidebar ${mobile ? "mobile-open" : ""}`}>
-            <Link href="/" className="brand">
-              <span className="brand-symbol">f</span>
-              <span>
-                forma<span className="brand-period">.</span>
-              </span>
-            </Link>
+            <BrandMark />
             <div className="workspace-switch-wrap">
               <button
                 className="workspace-switch"
@@ -317,7 +313,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {children}
             </main>
             <footer className="app-footer">
-              <span>Thoughtfully connected. Powered by Forma.</span>
+              <span>Thoughtfully connected. Powered by dubme.</span>
               <span>
                 <span className="live-dot" />
                 All changes saved in this browser
@@ -338,7 +334,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Icon name="Sparkles" size={16} />
           </span>
           <span>
-            Forma is connecting the dots<span className="dots">…</span>
+            dubme is connecting the dots<span className="dots">…</span>
             <small>Reviewing brand context and campaign signals</small>
           </span>
         </div>
@@ -445,7 +441,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         open={guide}
         onClose={() => setGuide(false)}
         title="One idea. Every step connected."
-        description="A presentation path through your Forma workspace."
+        description="A presentation path through your dubme workspace."
         wide
       >
         <div className="guide-grid">

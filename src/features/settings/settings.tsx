@@ -16,6 +16,7 @@ Modal,
 PageHead
 } from "@/components/ui";
 import { Select } from "@/components/ui/select";
+import { useImagery } from "@/lib/imagery";
 import {
 money,
 permissions,
@@ -43,6 +44,7 @@ export function Settings() {
     runAI,
     busy,
   } = useStore();
+  const imagery = useImagery();
   const [tab, setTab] = useState("Brand & products");
   const [name, setName] = useState(tenant.name);
   const [industry, setIndustry] = useState(tenant.industry);
@@ -246,7 +248,7 @@ export function Settings() {
             {tenant.products.map((p) => (
               <div className="product-row" key={p.id}>
                 <span className="product-mini">
-                  <Icon name="Package" size={24} />
+                  <img src={imagery.product(p.id)} alt="" />
                 </span>
                 <div>
                   <strong>{p.name}</strong>

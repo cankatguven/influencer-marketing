@@ -8,6 +8,26 @@
   @apply min-h-[298px];
   background: linear-gradient(115deg, var(--hero-bg), var(--hero-bg-end));
   @apply border border-solid rounded-md relative overflow-hidden border-accent-border;
+  isolation: isolate;
+}
+.overview-hero .hero-photo {
+  @apply absolute inset-0 z-0 pointer-events-none overflow-hidden;
+}
+.overview-hero .hero-photo img {
+  @apply h-full w-full object-cover;
+  opacity: 0.34;
+  filter: saturate(0.75) contrast(1.05);
+}
+.overview-hero.has-photo:after {
+  content: "";
+  @apply absolute inset-0 z-[1] pointer-events-none;
+  background:
+    linear-gradient(105deg, color-mix(in oklab, var(--surface) 88%, transparent) 32%, transparent 78%),
+    linear-gradient(0deg, color-mix(in oklab, var(--surface) 40%, transparent), transparent 55%);
+}
+.overview-hero .hero-copy,
+.overview-hero .hero-art {
+  @apply relative z-[2];
 }
 .hero-copy {
   @apply py-[31px] px-[34px] z-[2];

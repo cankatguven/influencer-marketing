@@ -1,0 +1,98 @@
+"use client";
+import type { Theme } from "@/design-system/themes";
+import type { Product } from "@/domain/types";
+import { useStore } from "@/lib/store";
+
+type Story = {
+  /** Full-bleed or shaped hero photography. Personalities without one keep pure geometry. */
+  hero?: { alt: string };
+  /** Renders the dashboard hero in the dark scheme, even in light mode. */
+  heroDark?: boolean;
+  trend: string;
+  ideaTitle: [string, string];
+  ideaText: string;
+  ideaTag: string;
+  ideaAlt: string;
+};
+
+/** Illustrative demo photography per personality. Sources: public/images/sources.json. */
+const stories: Record<Theme, Story> = {
+  essential: {
+    trend: "Considered essentials",
+    ideaTitle: ["Real people.", "Real reach."],
+    ideaText: "Creators with genuine, everyday voices are driving deeper conversations in",
+    ideaTag: "Made for real life.",
+    ideaAlt: "A calm workspace with a laptop by the window",
+  },
+  ritual: {
+    hero: { alt: "Rose-gold beauty tools on a soft linen surface" },
+    trend: "Skin-first beauty",
+    ideaTitle: ["Small routines.", "Real influence."],
+    ideaText: "Creators with everyday rituals are driving deeper conversations in",
+    ideaTag: "Made for real life.",
+    ideaAlt: "Creator enjoying a quiet moment outdoors",
+  },
+  atelier: {
+    hero: { alt: "Model in a tailored coat on a city street" },
+    trend: "Quiet luxury edits",
+    ideaTitle: ["Style,", "not trends."],
+    ideaText: "Creators with a strong personal edit are shaping how people shop",
+    ideaTag: "Worn, not styled.",
+    ideaAlt: "Creator carrying shopping bags in the city",
+  },
+  circuit: {
+    hero: { alt: "Close-up of a circuit board" },
+    heroDark: true,
+    trend: "Desk setup tours",
+    ideaTitle: ["Real setups.", "Honest reviews."],
+    ideaText: "Creators who test, compare and unbox are the most trusted voices in",
+    ideaTag: "Tested for real.",
+    ideaAlt: "Creator streaming from a gaming setup",
+  },
+  kinetic: {
+    hero: { alt: "Sprinter in the starting blocks on a track" },
+    trend: "Run club culture",
+    ideaTitle: ["Train hard.", "Post real."],
+    ideaText: "Creators who share real training, not highlight reels, are moving communities in",
+    ideaTag: "Earned, not posed.",
+    ideaAlt: "Athlete tying his running shoes in the city",
+  },
+  harvest: {
+    hero: { alt: "A colourful bowl of fresh vegetables" },
+    trend: "Weeknight recipes",
+    ideaTitle: ["Good food.", "Shared tables."],
+    ideaText: "Creators who cook, taste and share honestly are feeding conversations in",
+    ideaTag: "Made to share.",
+    ideaAlt: "Two creators cooking together at home",
+  },
+};
+
+const coverSlots: Record<string, number> = {
+  "campaign-serum": 1,
+  "campaign-ritual": 2,
+  "campaign-summer": 3,
+};
+
+const root = (theme: Theme) => `/images/personas/${theme}`;
+
+export function coverImage(theme: Theme, cover: string) {
+  return `${root(theme)}/cover-${coverSlots[cover] ?? 1}.jpg`;
+}
+
+export function productImage(theme: Theme, products: Product[], id: string) {
+  const index = Math.max(0, products.findIndex((p) => p.id === id));
+  return `${root(theme)}/product-${(index % 3) + 1}.jpg`;
+}
+
+export function useImagery() {
+  const { tenant } = useStore();
+  const theme = tenant.theme;
+  const story = stories[theme];
+  return {
+    story,
+    heroImage: story.hero ? `${root(theme)}/hero.jpg` : undefined,
+    ideaImage: `${root(theme)}/idea.jpg`,
+    cover: (cover: string) => coverImage(theme, cover),
+    product: (id: string) => productImage(theme, tenant.products, id),
+  };
+}

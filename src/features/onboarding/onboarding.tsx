@@ -5,6 +5,7 @@ import { AvatarStack,Button,Field,Icon } from "@/components/ui";
 import { Select } from "@/components/ui/select";
 import { agents,permissions,uid,type Tenant,type Theme } from "@/lib/model";
 import { useStore } from "@/lib/store";
+import { BrandMark } from "@/components/brand/brand-mark";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -83,10 +84,7 @@ export function Onboarding() {
   return (
     <div className={`onboarding theme-${theme}`}>
       <aside className="onboarding-story">
-        <Link href="/" className="brand">
-          <span className="brand-symbol">f</span>
-          <span>forma.</span>
-        </Link>
+        <BrandMark size="lg" />
         <div>
           <span className="eyebrow">A BETTER KIND OF INFLUENCE</span>
           <h1>

@@ -1,15 +1,15 @@
-# Forma — Kullanım ve sunum rehberi
+# dubme — Kullanım ve sunum rehberi
 
 **Teknik olmayan kullanıcılar ve sunum yapan ekipler için**  
 Dil: Türkçe · [English version](product-guide.en.md)
 
-Forma’yı ilk kez açıyorsanız önce **2. Hızlı başlangıç** ve **4. On dakikalık sunum** bölümlerini okuyun. Tek bir iş birliğini baştan sona göstermek için **6. Uçtan uca kampanya** bölümünü izleyin.
+dubme’yı ilk kez açıyorsanız önce **2. Hızlı başlangıç** ve **4. On dakikalık sunum** bölümlerini okuyun. Tek bir iş birliğini baştan sona göstermek için **6. Uçtan uca kampanya** bölümünü izleyin.
 
 Arayüz İngilizcedir. Bu rehberde **kalın yazılan İngilizce ifadeler**, ekranda arayacağınız menü veya buton adlarıdır. Süreler yaklaşık sunum önerileridir; aynı ekranda daha fazla ayrıntı göstermek isterseniz uzayabilir.
 
 ## İçindekiler
 
-1. [Forma nedir?](#about)
+1. [dubme nedir?](#about)
 2. [Hızlı başlangıç ve temel kontroller](#start)
 3. [Ekran haritası ve ana akış](#map)
 4. [On dakikalık sunum planı](#quick-demo)
@@ -23,9 +23,9 @@ Arayüz İngilizcedir. Bu rehberde **kalın yazılan İngilizce ifadeler**, ekra
 12. [Sunumda kullanılabilecek anlatım ve demo sınırları](#presentation)
 
 <a id="about"></a>
-## 1. Forma nedir?
+## 1. dubme nedir?
 
-Forma, markaların influencer iş birliklerini tek bir çalışma alanından yönetmesini gösteren bir ürün demosudur. Bir markanın ürünleri için kampanya fikri bulmasından creator seçimine, iletişime, içerik onayına ve ödemeye kadar ilerler.
+dubme, markaların influencer iş birliklerini tek bir çalışma alanından yönetmesini gösteren bir ürün demosudur. Bir markanın ürünleri için kampanya fikri bulmasından creator seçimine, iletişime, içerik onayına ve ödemeye kadar ilerler.
 
 **Temel fikir:** AI hazırlık ve incelemeyi kolaylaştırır; marka ve creator kararları doğrudan birlikte verir. Arada ayrıca onay vermesi gereken bir ajans veya platform ekibi yoktur.
 
@@ -464,7 +464,7 @@ Bir kampanya Active iken creator’ları farklı aşamalarda olabilir. Maya sena
 
 ### Otuz saniyelik giriş
 
-> “Forma, markaların influencer iş birliklerini fikirden ödemeye kadar tek bir alanda yönetmesini sağlamak için tasarlandı. AI ürün ve kampanya hazırlığında yardımcı oluyor; marka creator’ları seçiyor, iletişimi ve onayları doğrudan yönetiyor. Her marka kendi ekibini, görünümünü ve çalışma biçimini belirleyebiliyor. Creator tarafı ise yalnızca o anda yapılması gereken işi gösteren sade bir deneyim sunuyor.”
+> “dubme, markaların influencer iş birliklerini fikirden ödemeye kadar tek bir alanda yönetmesini sağlamak için tasarlandı. AI ürün ve kampanya hazırlığında yardımcı oluyor; marka creator’ları seçiyor, iletişimi ve onayları doğrudan yönetiyor. Her marka kendi ekibini, görünümünü ve çalışma biçimini belirleyebiliyor. Creator tarafı ise yalnızca o anda yapılması gereken işi gösteren sade bir deneyim sunuyor.”
 
 ### Ekranlar arasında geçerken
 

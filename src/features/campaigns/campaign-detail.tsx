@@ -30,6 +30,7 @@ money,
 stageLabel,
 type Campaign,
 } from "@/lib/model";
+import { useImagery } from "@/lib/imagery";
 import { useStore } from "@/lib/store";
 import Link from "next/link";
 import { useEffect,useState } from "react";
@@ -37,6 +38,7 @@ import { CampaignOutreach } from "./campaign-outreach";
 
 export function CampaignDetail({ id }: { id: string }) {
   const { campaigns, tenant, has, updateCampaign, log, toast } = useStore();
+  const imagery = useImagery();
   const c = campaigns.find((c) => c.id === id);
   const [tab, setTab] = useState("Overview");
   const [edit, setEdit] = useState(false);
@@ -87,7 +89,7 @@ export function CampaignDetail({ id }: { id: string }) {
       </Link>
       <div className="campaign-detail-head">
         <div className="campaign-detail-image">
-          <img src={`/images/${c.cover}.jpg`} alt={c.product} />
+          <img src={imagery.cover(c.cover)} alt={c.product} />
         </div>
         <div>
           <div className="inline-group">

@@ -10,6 +10,8 @@
   --color-accent-muted: var(--accent-muted);
   --color-accent-text: var(--accent-text);
   --color-on-accent: var(--on-accent);
+  --color-on-ai: var(--on-ai);
+  --color-accent-hover: var(--accent-hover);
   --color-ink: var(--ink);
   --color-text: var(--text);
   --color-muted: var(--muted);

@@ -11,6 +11,7 @@ Icon,
 PageHead,
 } from "@/components/ui";
 import { Select } from "@/components/ui/select";
+import { useImagery } from "@/lib/imagery";
 import { creators,money,now,stageLabel,uid } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { useRouter } from "next/navigation";
@@ -28,6 +29,7 @@ export function Inbox() {
     toast,
     transact,
   } = useStore();
+  const imagery = useImagery();
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
@@ -269,7 +271,7 @@ export function Inbox() {
             <aside className="chat-context">
               <span className="eyebrow">THE SHARED CONTEXT</span>
               <img
-                src={`/images/${current.c.cover}.jpg`}
+                src={imagery.cover(current.c.cover)}
                 alt={current.c.product}
               />
               <h3>{current.c.title}</h3>

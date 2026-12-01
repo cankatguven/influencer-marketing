@@ -18,7 +18,11 @@
   opacity: 0.15;
 }
 .onboarding-story > .brand {
-  @apply z-[1];
+  @apply z-[1] mb-[70px] text-accent-deep;
+}
+.onboarding-story .brand-mark {
+  width: 110px;
+  height: 98px;
 }
 .onboarding-story h1 {
   @apply text-[57px] font-[400] tracking-[-2px] leading-[1.22] my-[23px] mx-0 text-accent-text;
@@ -153,17 +157,25 @@
   @apply gap-[20px];
 }
 .creator-header .brand {
-  @apply text-[29px];
+  @apply text-accent-deep gap-[10px];
 }
-.creator-header .brand-symbol {
-  @apply h-[29px] w-[29px] text-[32px];
+.creator-header .brand-mark {
+  width: 58px;
+  height: 52px;
 }
-.creator-brand-divider {
-  @apply h-[24px] w-[1px] bg-line my-0 mx-[11px];
+.creator-brand {
+  @apply items-center;
 }
-.creator-header .brand small {
+.creator-brand small {
   font-family: var(--font-body);
   @apply text-[10px] font-[450] text-muted tracking-[0];
+}
+.creator-brand-divider {
+  @apply h-[24px] w-[1px] bg-line my-0 mx-[2px];
+}
+.small-brand.brand-sm .brand-mark {
+  width: 42px;
+  height: 38px;
 }
 .creator-header .select-trigger {
   @apply text-[10px] py-[8px] px-[10px];
@@ -642,5 +654,5 @@
   @apply text-[10px] justify-center;
 }
 .hero-copy > .btn:hover:not(:disabled) {
-  @apply bg-accent-deep;
+  @apply bg-accent-hover;
 }

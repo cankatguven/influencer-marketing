@@ -1,5 +1,5 @@
 {
-  "note": "Illustrative Unsplash imagery. No endorsement or real creator-brand relationship implied.",
+  "note": "Illustrative Unsplash imagery for demo personalities. No endorsement or real creator-brand relationship implied.",
   "images": {
     "campaign-serum.jpg": "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108",
     "campaign-ritual.jpg": "https://images.unsplash.com/photo-1556229010-6c3f2c9ca5f8",
@@ -12,5 +12,13 @@
     "creator-leo.jpg": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d",
     "creator-hana.jpg": "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df",
     "creator-lena.jpg": "https://images.unsplash.com/photo-1517841905240-472988babdf9"
+  },
+  "personas": {
+    "ritual": "Beauty & wellness product and lifestyle photography",
+    "atelier": "Fashion & editorial street photography",
+    "circuit": "Consumer electronics and desk-setup photography",
+    "kinetic": "Sports, training and outdoor activity photography",
+    "harvest": "Food, cooking and hospitality photography",
+    "essential": "Neutral workspace and everyday product photography"
   }
 }

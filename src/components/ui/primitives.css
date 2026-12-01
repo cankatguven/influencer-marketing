@@ -47,7 +47,7 @@ input:focus-visible,
 textarea:focus-visible,
 .select-trigger:focus-visible,
 summary:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--accent), transparent 45%);
+  outline: 3px solid color-mix(in srgb, var(--focus-ring), transparent 45%);
   outline-offset: 3px;
 }
 button,
@@ -149,8 +149,12 @@ img {
 .boot {
   @apply h-[100vh] flex items-center justify-center gap-[17px] text-accent-text text-[14px];
 }
-.boot .brand-symbol {
-  @apply w-[43px] h-[43px] text-[44px];
+.boot .brand {
+  @apply text-accent-deep;
+}
+.boot .brand-mark {
+  width: 92px;
+  height: 82px;
 }
 .btn {
   @apply inline-flex items-center justify-center gap-[8px] py-[10px] px-[15px] min-h-[38px] font-[540] text-[11.5px] border border-solid border-transparent rounded-control whitespace-nowrap leading-[1.3];
@@ -161,7 +165,7 @@ img {
   box-shadow: 0 2px 3px var(--shadow-color);
 }
 .btn-primary:hover:not(:disabled) {
-  @apply bg-accent-deep;
+  @apply bg-accent-hover;
   box-shadow: 0 3px 8px var(--shadow-color);
   transform: translateY(-1px);
 }

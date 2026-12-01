@@ -1,9 +1,11 @@
 "use client";
 import { Card,Input,TabBar } from "@/components/ui";
 
+import { BrandMark } from "@/components/brand/brand-mark";
 import { Avatar,Badge,Button,Empty,Field,Icon } from "@/components/ui";
 import { Select } from "@/components/ui/select";
 import { creators,money,stageLabel,type Campaign } from "@/lib/model";
+import { coverImage } from "@/lib/imagery";
 import { useStore } from "@/lib/store";
 import Link from "next/link";
 import { usePathname,useRouter } from "next/navigation";
@@ -55,9 +57,13 @@ export function CreatorPortal() {
   return (
     <div className="creator-portal min-h-[100vh] bg-canvas">
       <header className="creator-header">
-        <Link href="/creator" className="brand" onClick={() => setSelected("")}>
-          <span className="brand-symbol">f</span>
-          <span>forma.</span>
+        <Link
+          href="/creator"
+          className="brand brand-md creator-brand"
+          onClick={() => setSelected("")}
+          aria-label="dubme for creators"
+        >
+          <span className="brand-mark" aria-hidden="true" />
           <span className="creator-brand-divider" />
           <small>For creators</small>
         </Link>
@@ -270,7 +276,7 @@ export function CreatorPortal() {
                         >
                           <div className="collaboration-image">
                             <img
-                              src={`/images/${c.cover}.jpg`}
+                              src={coverImage(brand.theme, c.cover)}
                               alt={c.product}
                             />
                             <Badge
@@ -485,9 +491,7 @@ export function CreatorPortal() {
         </main>
       )}
       <footer className="creator-footer">
-        <Link href="/creator" className="brand small-brand">
-          forma.
-        </Link>
+        <BrandMark href="/creator" size="sm" className="small-brand" />
         <span>A little less admin. A lot more creating.</span>
         <Badge tone="neutral">Presentation mode</Badge>
       </footer>
