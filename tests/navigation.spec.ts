@@ -63,7 +63,7 @@ test("wizard restores steps, edits, selections and reloads without duplicate sub
   await expect(page).toHaveURL(destination);
   const count = await page.evaluate(
     () =>
-      JSON.parse(localStorage.getItem("forma-workspace-v3")!).campaigns.filter(
+      JSON.parse(localStorage.getItem("dubme-workspace-v3")!).campaigns.filter(
         (c: { title: string }) => c.title === "Navigation demo",
       ).length,
   );
@@ -196,7 +196,7 @@ test("returning from an opportunity handoff restores the analysis without rerunn
   const credits = () =>
     page.evaluate(
       () =>
-        JSON.parse(localStorage.getItem("forma-workspace-v3")!).tenants[0]
+        JSON.parse(localStorage.getItem("dubme-workspace-v3")!).tenants[0]
           .credits,
     );
   const remaining = await credits();

@@ -1,0 +1,85 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Products */
+.products-metrics {
+  @apply grid gap-[16px] mb-[24px];
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.product-grid {
+  @apply grid gap-[20px];
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+.product-card {
+  @apply flex flex-col overflow-hidden;
+}
+.product-photo {
+  @apply relative overflow-hidden bg-surface-muted;
+  aspect-ratio: 4 / 3;
+  border-bottom: 1px solid var(--line);
+}
+.product-photo img {
+  @apply h-full w-full object-cover;
+  object-position: 50% 62%;
+  transition: transform 0.5s ease;
+}
+.product-card:hover .product-photo img {
+  transform: scale(1.03);
+}
+.product-photo .badge {
+  @apply absolute top-[12px] left-[12px];
+  background: color-mix(in oklab, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+}
+.product-body {
+  @apply flex flex-1 flex-col gap-[12px] p-[20px];
+}
+.product-title {
+  @apply flex items-start justify-between gap-[12px];
+}
+.product-title h3 {
+  @apply text-[14px] text-ink;
+}
+.product-title strong {
+  @apply text-[13px] text-ink shrink-0;
+}
+.product-body > p {
+  @apply text-[11px] leading-[1.7] text-muted;
+}
+.product-meta {
+  @apply flex items-center justify-between gap-[10px] text-[10px];
+}
+.product-meta span {
+  @apply inline-flex items-center gap-[5px];
+}
+.product-actions {
+  @apply mt-auto flex items-center justify-between gap-[10px] pt-[4px];
+}
+.product-modal-photo {
+  @apply flex items-center gap-[14px] mb-[18px];
+}
+.product-modal-photo img {
+  @apply h-[72px] w-[72px] shrink-0 rounded-md object-cover;
+  border: 1px solid var(--line);
+}
+.product-modal-photo span {
+  @apply text-[10px] text-muted;
+}
+.knowledge-note {
+  @apply flex items-start gap-[12px] bg-ai-light;
+  border: 1px solid var(--ai-border);
+  @apply p-[22px] text-ai-text rounded-md;
+}
+.knowledge-note.products-note {
+  @apply mt-[24px];
+}
+.knowledge-note strong {
+  @apply text-[11px] block text-ai-text mb-[6px];
+}
+.knowledge-note p {
+  @apply text-[10px] leading-[1.8] text-ai-text;
+}
+@media (max-width: 800px) {
+  .products-metrics {
+    grid-template-columns: 1fr;
+  }
+}

@@ -3,6 +3,8 @@ import { Input } from "@/components/ui";
 
 import { Avatar,Badge,Button,Icon,Modal } from "@/components/ui";
 import { BrandMark } from "@/components/brand/brand-mark";
+import { TenantLogo } from "@/components/brand/tenant-logo";
+import { memberPhoto } from "@/lib/avatars";
 import { useResolvedScheme } from "@/design-system/use-color-scheme";
 import { creators } from "@/lib/model";
 import { useStore } from "@/lib/store";
@@ -13,6 +15,7 @@ const navigation = [
   { path: "/", label: "Overview", icon: "LayoutDashboard" },
   { path: "/intelligence", label: "Intelligence", icon: "Sparkles" },
   { path: "/campaigns", label: "Campaigns", icon: "Megaphone" },
+  { path: "/products", label: "Products", icon: "Package" },
   { path: "/creators", label: "Creators", icon: "UsersRound" },
   { path: "/inbox", label: "Messages", icon: "MessageSquare" },
   { path: "/content", label: "Content review", icon: "Clapperboard" },
@@ -114,7 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 onClick={() => setWorkspaceMenu(!workspaceMenu)}
                 aria-expanded={workspaceMenu}
               >
-                <span className="workspace-icon">{tenant.initials}</span>
+                <TenantLogo tenant={tenant} />
                 <span>
                   <strong>{tenant.name}</strong>
                   <small>Brand workspace</small>
@@ -137,9 +140,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                         router.push("/");
                       }}
                     >
-                      <span className={`workspace-icon theme-${t.theme}`}>
-                        {t.initials}
-                      </span>
+                      <TenantLogo tenant={t} className={`theme-${t.theme}`} />
                       <span>{t.name}</span>
                       {tenant.id === t.id && <Icon name="Check" size={16} />}
                     </button>
@@ -150,13 +151,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </div>
               )}
             </div>
+            <div className="sidebar-scroll">
             <div className="nav-label">WORKSPACE</div>
             <nav aria-label="Main navigation">
               {navigation.map((n, i) => (
                 <Link
                   key={n.path}
                   href={n.path}
-                  className={`nav-item ${path === n.path || (n.path !== "/" && path.startsWith(n.path)) ? "active" : ""} ${i === 6 ? "nav-spaced" : ""}`}
+                  className={`nav-item ${path === n.path || (n.path !== "/" && path.startsWith(n.path)) ? "active" : ""} ${n.path === "/payments" ? "nav-spaced" : ""}`}
                 >
                   <Icon name={n.icon} size={19} />
                   <span>{n.label}</span>
@@ -169,6 +171,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </Link>
               ))}
             </nav>
+            </div>
             <div className="sidebar-bottom">
               <div className="plan-card">
                 <div>
@@ -201,7 +204,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 Presentation guide <Icon name="ArrowUpRight" size={14} />
               </button>
               <div className="sidebar-user">
-                <Avatar name={activeMember.name} size={33} />
+                <Avatar
+                  name={activeMember.name}
+                  photo={memberPhoto(activeMember.id)}
+                  size={33}
+                />
                 <span>
                   <strong>{activeMember.name}</strong>
                   <small>{activeMember.role}</small>

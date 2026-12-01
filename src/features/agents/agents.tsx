@@ -34,7 +34,7 @@ export function Agents() {
           <Icon name="Sparkles" size={28} />
         </div>
         <div>
-          <span className="eyebrow">FORMA ORCHESTRATOR</span>
+          <span className="eyebrow">DUBME ORCHESTRATOR</span>
           <h3>Everything in the right hands, at the right time.</h3>
           <p>
             Connected context across your brand, products and campaigns. Six
@@ -155,7 +155,7 @@ export function Agents() {
               icon="Download"
               onClick={() =>
                 DownloadCSV(
-                  "forma-decision-history.csv",
+                  "dubme-decision-history.csv",
                   ["Time", "Agent", "Action", "Reason"],
                   logs.map((l) => [l.time, l.agent, l.action, l.reason]),
                 )

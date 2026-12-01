@@ -13,12 +13,13 @@ uid,
 type Member
 } from "@/lib/model";
 import { useStore } from "@/lib/store";
+import { memberPhoto } from "@/lib/avatars";
 import type { Dispatch,SetStateAction } from "react";
 export function TeamSettings({setMember,setError}: {setMember: Dispatch<SetStateAction<Member | null>>; setError: Dispatch<SetStateAction<string>>}) {
 const {tenant,state,updateTenant,has,transact,log,toast,runAI,busy} = useStore();
 const columns: Column<Member>[] = [
-{ id: "member", header: <>Team member</>, cell: (m) => <><div className="creator-table-name">
-                        <Avatar name={m.name} size={38} />
+{ id: "member", className: "col-member", header: <>Team member</>, cell: (m) => <><div className="creator-table-name">
+                        <Avatar name={m.name} photo={memberPhoto(m.id)} size={38} />
                         <span>
                           <strong>
                             {m.name}
@@ -29,8 +30,8 @@ const columns: Column<Member>[] = [
                           <small>{m.email}</small>
                         </span>
                       </div></> },
-{ id: "role", header: <>Role</>, cell: (m) => <>{m.role}</> },
-{ id: "access", header: <>Access</>, cell: (m) => <><div className="permission-badges">
+{ id: "role", className: "col-role", header: <>Role</>, cell: (m) => <>{m.role}</> },
+{ id: "access", className: "col-access", header: <>Access</>, cell: (m) => <><div className="permission-badges">
                         {m.permissions.length === 6 ? (
                           <Badge>Full workspace access</Badge>
                         ) : m.permissions.length ? (
@@ -39,21 +40,23 @@ const columns: Column<Member>[] = [
                           <Badge>View only</Badge>
                         )}
                       </div></> },
-{ id: "status", header: <>Status</>, cell: (m) => <><Badge tone={m.active ? "green" : "neutral"} dot>
+{ id: "status", className: "col-status", header: <>Status</>, cell: (m) => <><Badge tone={m.active ? "green" : "neutral"} dot>
                         {m.active ? "Active" : "Deactivated"}
                       </Badge></> },
-{ id: "actions", header: <><span className="sr-only">Actions</span></>, cell: (m) => <>{m.id !== "owner" && (
+{ id: "actions", className: "col-actions", header: <><span className="sr-only">Actions</span></>, cell: (m) => <>{m.id !== "owner" && (
                         <div className="inline-group">
-                          <button
-                            className="text-link"
+                          <Button
+                            variant="secondary"
+                            size="sm"
                             disabled={!has("team")}
+                            aria-label={`Edit ${m.name}`}
                             onClick={() => {
                               setMember(structuredClone(m));
                               setError("");
                             }}
                           >
                             Edit
-                          </button>
+                          </Button>
                           <Toggle
                             checked={m.active}
                             label={`${m.name} active`}
@@ -110,7 +113,7 @@ return ((
             </Button>
           </div>
           <Card className="table-wrap overflow-x-auto">
-            <DataTable rows={tenant.members} columns={columns} rowKey={member => member.id} caption="Workspace team members" />
+            <DataTable className="team-table" rows={tenant.members} columns={columns} rowKey={member => member.id} caption="Workspace team members" />
           </Card>
           <div className="demo-note">
             <Icon name="Eye" size={18} />

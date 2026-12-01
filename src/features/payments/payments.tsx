@@ -93,7 +93,7 @@ export function Payments() {
             icon="Download"
             onClick={() =>
               DownloadCSV(
-                "forma-payments.csv",
+                "dubme-payments.csv",
                 ["Creator", "Campaign", "Fee", "Currency", "Status", "Invoice"],
                 rows.map((r) => [
                   r.creator.name,

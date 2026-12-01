@@ -79,9 +79,51 @@ export function coverImage(theme: Theme, cover: string) {
   return `${root(theme)}/cover-${coverSlots[cover] ?? 1}.jpg`;
 }
 
-export function productImage(theme: Theme, products: Product[], id: string) {
-  const index = Math.max(0, products.findIndex((p) => p.id === id));
-  return `${root(theme)}/product-${(index % 3) + 1}.jpg`;
+/** Categories a brand can pick for a product; each maps to a photo pool. */
+export const productCategories = [
+  "Skincare",
+  "Beauty",
+  "Style",
+  "Technology",
+  "Sports & fitness",
+  "Food & drink",
+  "Home & living",
+  "Other",
+] as const;
+
+const productPools: Record<string, string[]> = {
+  skincare: ["skincare-1", "skincare-2", "skincare-3"],
+  beauty: ["beauty-1", "skincare-1", "skincare-2"],
+  style: ["style-1", "style-2", "style-3"],
+  fashion: ["style-1", "style-2", "style-3"],
+  technology: ["tech-1", "tech-2", "tech-3"],
+  tech: ["tech-1", "tech-2", "tech-3"],
+  sports: ["sports-1", "sports-2", "sports-3"],
+  food: ["food-1", "food-2", "food-3"],
+  home: ["home-1"],
+  other: ["home-1"],
+};
+
+/** Hand-picked photos for the demo catalogue so every product matches its name. */
+const productPhotos: Record<string, string> = {
+  serum: "skincare-1",
+  cream: "skincare-2",
+  cleanser: "skincare-3",
+  lip: "beauty-1",
+  linen: "style-3",
+};
+
+function poolFor(category: string) {
+  const key = category.trim().toLowerCase();
+  const match = Object.keys(productPools).find((k) => key.startsWith(k));
+  return productPools[match ?? "other"];
+}
+
+/** Product photos follow the product itself, not the brand theme. */
+export function productImage(product: Pick<Product, "id" | "category">) {
+  const pool = poolFor(product.category);
+  const hash = [...product.id].reduce((n, c) => n + c.charCodeAt(0), 0);
+  return `/images/products/${productPhotos[product.id] ?? pool[hash % pool.length]}.jpg`;
 }
 
 export function useImagery() {
@@ -93,6 +135,9 @@ export function useImagery() {
     heroImage: story.hero ? `${root(theme)}/hero.jpg` : undefined,
     ideaImage: `${root(theme)}/idea.jpg`,
     cover: (cover: string) => coverImage(theme, cover),
-    product: (id: string) => productImage(theme, tenant.products, id),
+    product: (id: string) => {
+      const p = tenant.products.find((item) => item.id === id);
+      return productImage(p ?? { id, category: "Other" });
+    },
   };
 }

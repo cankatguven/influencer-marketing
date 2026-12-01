@@ -3,15 +3,17 @@ export function Avatar({
   id,
   name,
   size = 36,
+  photo,
 }: {
   id?: string;
   name?: string;
   size?: number;
+  photo?: string;
 }) {
-  return id ? (
+  return id || photo ? (
     <img
       className="avatar"
-      src={`/images/creator-${id}.jpg`}
+      src={photo ?? `/images/creator-${id}.jpg`}
       alt={name || ""}
       width={size}
       height={size}

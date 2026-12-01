@@ -86,7 +86,7 @@ export function Onboarding() {
     });
     setDone(true);
     toast("Your workspace is ready. Add your products to begin.");
-    flow.finish("/settings");
+    flow.finish("/products");
   }
   if (flow.completed) return null;
   return (

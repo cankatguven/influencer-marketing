@@ -63,7 +63,7 @@ test("analyzed opportunity reaches an editable, persisted campaign brief", async
   await expect(result).toContainText("Amira Hassan");
   await expect(result).not.toContainText("Maya Chen");
   await page.screenshot({
-    path: "/private/tmp/forma-intelligence-desktop.png",
+    path: "/private/tmp/dubme-intelligence-desktop.png",
     fullPage: true,
   });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -80,7 +80,7 @@ test("analyzed opportunity reaches an editable, persisted campaign brief", async
     )
     .toBeLessThanOrEqual(0);
   await page.screenshot({
-    path: "/private/tmp/forma-intelligence-mobile.png",
+    path: "/private/tmp/dubme-intelligence-mobile.png",
     fullPage: true,
   });
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -125,7 +125,7 @@ test("analyzed opportunity reaches an editable, persisted campaign brief", async
     "Rank 2 of 3",
   );
   const saved = await page.evaluate((id) => {
-    const state = JSON.parse(localStorage.getItem("forma-workspace-v3")!);
+    const state = JSON.parse(localStorage.getItem("dubme-workspace-v3")!);
     return state.campaigns.find(
       (campaign: { id: string }) => campaign.id === id,
     );
@@ -163,9 +163,9 @@ test("changing context removes stale reasoning and another tenant cannot use a h
     page.getByLabel("Creative brief", { exact: true }),
   ).not.toContainText("WHY THIS PRODUCT, WHY NOW");
   await page.evaluate(() => {
-    const state = JSON.parse(localStorage.getItem("forma-workspace-v3")!);
+    const state = JSON.parse(localStorage.getItem("dubme-workspace-v3")!);
     state.activeTenant = "north";
-    localStorage.setItem("forma-workspace-v3", JSON.stringify(state));
+    localStorage.setItem("dubme-workspace-v3", JSON.stringify(state));
   });
   await page.goto(handoffUrl);
   await expect(

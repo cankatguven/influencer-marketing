@@ -56,7 +56,7 @@ test("agent switches keep the entire grid stationary; market checkboxes fit thei
         const rect = item.getBoundingClientRect();
         return {
           top: Math.round((rect.top - items[0].getBoundingClientRect().top) * 100) / 100,
-          height: rect.height,
+          height: Math.round(rect.height * 100) / 100,
         };
       }),
     );
@@ -91,7 +91,7 @@ test("agent switches keep the entire grid stationary; market checkboxes fit thei
     expect(result.fits).toBe(true);
   }
   await page.screenshot({
-    path: "/private/tmp/forma-controls-settings.png",
+    path: "/private/tmp/dubme-controls-settings.png",
     fullPage: true,
   });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -121,4 +121,27 @@ test("custom options work inside a dialog without dismissing the dialog", async 
   await control.press("Escape");
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(control).toBeFocused();
+});
+
+test("team table keeps its columns when a member is deactivated from the edit dialog", async ({
+  page,
+}) => {
+  await page.goto("/settings?tab=team");
+  const widths = () =>
+    page
+      .locator("thead th")
+      .evaluateAll((cells) =>
+        cells.map((c) => Math.round(c.getBoundingClientRect().width)),
+      );
+  await expect(page.getByRole("button", { name: "Edit Ella Thompson" })).toBeVisible();
+  const before = await widths();
+  await page.getByRole("button", { name: "Edit Ella Thompson" }).click();
+  await page.getByRole("checkbox", { name: "Approve creator payments" }).check();
+  await page.getByRole("switch", { name: "Member active" }).click();
+  await page.getByRole("button", { name: "Save team member" }).click();
+  await expect(page.getByText("Deactivated", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("switch", { name: "Ella Thompson active" }),
+  ).toHaveAttribute("aria-checked", "false");
+  expect(await widths()).toEqual(before);
 });

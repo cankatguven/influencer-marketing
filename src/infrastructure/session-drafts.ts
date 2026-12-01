@@ -1,5 +1,5 @@
 /** UI drafts live only in this browser tab, separate from committed workspace data. */
-const prefix = "forma-draft-v1:";
+const prefix = "dubme-draft-v1:";
 const cache = new Map<string, unknown>();
 const listeners = new Set<() => void>();
 

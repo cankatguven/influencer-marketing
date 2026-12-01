@@ -11,6 +11,7 @@
 @import "../features/campaigns/campaigns.css" layer(components);
 @import "../features/content/operations.css" layer(components);
 @import "../features/settings/settings.css" layer(components);
+@import "../features/products/products.css" layer(components);
 @import "../features/creator/creator.css" layer(components);
 @import "../styles/animations.css" layer(components);
 @import "../styles/responsive/min-width-1600px.css" layer(components);

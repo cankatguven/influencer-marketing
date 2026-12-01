@@ -19,6 +19,7 @@ Icon,
 PageHead,
 } from "@/components/ui";
 import { Select } from "@/components/ui/select";
+import { TenantLogo } from "@/components/brand/tenant-logo";
 import { OpportunityEvidence } from "@/features/intelligence/opportunity-evidence";
 import { opportunityBrief } from "@/lib/intelligence";
 import {
@@ -253,7 +254,7 @@ export function CampaignWizard() {
         description="Add your first product and its approved claims to give your campaign and AI assistants the right context."
         icon="Package"
         action={
-          <ButtonLink variant="primary" href="/settings">
+          <ButtonLink variant="primary" href="/products">
             Add your first product
             <Icon name="ArrowRight" size={16} />
           </ButtonLink>
@@ -652,7 +653,7 @@ export function CampaignWizard() {
         </Card>
         <aside className="wizard-aside">
           <div className="aside-brand">
-            <span className="workspace-icon">{tenant.initials}</span>
+            <TenantLogo tenant={tenant} />
             <div>
               <strong>{tenant.name}</strong>
               <small>Your brand, your story.</small>

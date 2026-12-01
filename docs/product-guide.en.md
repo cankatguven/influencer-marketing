@@ -97,12 +97,13 @@ People, campaigns and results in these workspaces are presentation examples.
 | **Overview** | What is happening right now? | See active campaigns, pending work, budget and summary indicators. |
 | **Intelligence** | Which product should we focus on, and how? | Select a product and market; turn a reasoned demo analysis into a campaign. |
 | **Campaigns** | Where does each collaboration stand? | Create campaigns and manage briefs, creators, outreach and results. |
+| **Products** | What are we promoting? | Manage the product catalogue: photo, category, price and approved claims, then plan a campaign around a product. |
 | **Creators** | Who could we work with? | Search, filter, inspect profiles, compare creators and build a shortlist. |
 | **Messages** | What have we discussed with each person? | Manage campaign conversations and follow-up messages. |
 | **Content review** | What needs a decision? | Run demo AI checks and approve or request changes to scripts and content. |
 | **Payments** | Whose payment is ready? | Review fees, delivery/invoice status and demo payments. |
 | **AI studio** | How is AI helping, and what decisions were made? | Explore assistants, decision history and a brand rule. |
-| **Settings** | How does this brand want to work? | Manage products, appearance, team, subscription and campaign types. |
+| **Settings** | How does this brand want to work? | Manage brand details, appearance, team, subscription and campaign types. |
 
 ### Main workflow diagram
 
@@ -353,7 +354,7 @@ flowchart LR
 
 In words: **Register → Choose preferences → Select a plan → Add products → Start working.**
 
-Complete **Your brand**, **Your way** and **Your plan**. A new brand opens with empty product and campaign lists. Add its first product and brand information through **Settings → Brand & products**. It is normal for the new workspace to have no existing customer work.
+Complete **Your brand**, **Your way** and **Your plan**. A new brand opens with empty product and campaign lists. Add its first product on the **Products** page and its brand information in **Settings → Brand**. It is normal for the new workspace to have no existing customer work.
 
 Plan selection creates a demo subscription; no card is charged.
 
@@ -366,9 +367,9 @@ No Instagram or TikTok connection is required. No real email is sent. Registrati
 <a id="settings"></a>
 ## 9. Brand settings, team and subscription
 
-### Brand and products — Brand & products
+### Brand — Brand
 
-Edit the brand name, markets, products and **Brand knowledge** here. Brand knowledge is a short description of the brand’s voice and important guidelines.
+Edit the brand name, industry, markets and **Brand knowledge** here. Products live on their own **Products** page. Brand knowledge is a short description of the brand’s voice and important guidelines.
 
 Example: “Use simple, friendly language. Show the product in natural light. Avoid unsupported clinical claims.”
 
@@ -449,7 +450,7 @@ An Active campaign can have creators at different stages. Maya may be waiting fo
 | The new campaign is missing from the creator portal. | A shortlist is not an invitation. Send the invitation from the outreach preview. |
 | A button is disabled or a permission message appears. | Return to Owner, check that the campaign is Active, and complete the required fields. |
 | AI will not run. | Are at least 5 credits available? Is the relevant assistant enabled in AI studio? Is another AI operation still running? |
-| Intelligence is empty for a new brand. | Add a product through Settings → Brand & products. |
+| Intelligence is empty for a new brand. | Add a product on the Products page. |
 | The analysis says Limited evidence. | This is not an error. There is insufficient sample support for that market or product. |
 | An opportunity link does not open in another brand. | The analysis belongs to its original brand. Return to that workspace or run a new analysis. |
 | Changing product/market cleared my brief. | The draft is cleared to prevent old reasoning being used in the wrong context. Generate a new brief. |

@@ -22,39 +22,14 @@
   gap: 15px 20px;
   @apply flex-wrap my-[8px] mx-0;
 }
-.product-row {
-  @apply flex items-start gap-[13px] p-[24px];
-  border-top: 1px solid var(--line);
+.catalogue-link {
+  @apply flex flex-col items-start gap-[14px];
 }
-.product-mini {
-  @apply grid shrink-0 h-[52px] w-[52px] bg-surface-muted text-text rounded-sm overflow-hidden;
-  place-items: center;
+.catalogue-link .settings-section-title {
+  @apply mb-0;
 }
-.product-mini img {
-  @apply h-full w-full object-cover;
-}
-.product-row > div {
-  flex: 1;
-}
-.product-row strong {
-  @apply text-[12px] text-ink block;
-}
-.product-row span:not(.product-mini) {
-  @apply text-[10px] block text-text my-[6px] mx-0;
-}
-.product-row small {
-  @apply text-[10px] leading-[1.9] text-muted block;
-}
-.knowledge-note {
-  @apply flex items-start gap-[12px] bg-ai-light;
-  border-top: 1px solid var(--ai-border);
-  @apply p-[22px] text-ai-text;
-}
-.knowledge-note p {
-  @apply text-[10px] leading-[1.8] text-ai-text;
-}
-.knowledge-note strong {
-  @apply text-[11px] block text-ai-text mb-[6px];
+.catalogue-link p {
+  @apply text-[11px] leading-[1.7] text-muted;
 }
 .persona-grid {
   @apply grid;
@@ -355,4 +330,40 @@
 }
 .preference-row p {
   @apply text-[11px] text-text mt-[6px] max-w-[650px];
+}
+/* Team table: fixed column widths so status changes never reflow the grid */
+.team-table {
+  table-layout: fixed;
+  min-width: 860px;
+}
+.team-table .col-member {
+  width: 29%;
+}
+.team-table .col-role {
+  width: 16%;
+}
+.team-table .col-access {
+  width: 27%;
+}
+.team-table .col-status {
+  width: 14%;
+}
+.team-table .col-actions {
+  width: 14%;
+}
+.team-table td .badge {
+  @apply whitespace-nowrap;
+}
+.team-table .col-actions .inline-group {
+  @apply justify-end gap-[12px];
+}
+.member-status {
+  @apply mt-[16px] flex items-center justify-between gap-[16px] rounded-sm p-[16px];
+  border: 1px solid var(--line);
+}
+.member-status strong {
+  @apply block text-[11px] text-ink;
+}
+.member-status small {
+  @apply mt-[4px] block text-[10px] leading-[1.6] text-muted;
 }

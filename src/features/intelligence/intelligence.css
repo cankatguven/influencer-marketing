@@ -39,13 +39,15 @@
   @apply text-[10px] mt-[5px];
 }
 .product-thumbnail {
-  @apply h-[58px] w-full grid overflow-hidden;
+  @apply relative w-full block overflow-hidden;
+  aspect-ratio: 4 / 3;
   place-items: center;
   @apply bg-accent-soft text-text rounded-sm mb-[7px];
   border: 1px solid var(--line);
 }
 .product-thumbnail img {
-  @apply h-full w-full object-cover;
+  @apply absolute inset-0 h-full w-full object-cover;
+  object-position: 50% 62%;
 }
 .analysis-prompt {
   border-top: 1px solid var(--line);

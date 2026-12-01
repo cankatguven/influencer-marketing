@@ -78,7 +78,7 @@ export function Intelligence() {
         description="Add your first product to connect market opportunities, creator recommendations and campaign ideas."
         icon="Package"
         action={
-          <ButtonLink variant="primary" href="/settings">
+          <ButtonLink variant="primary" href="/products">
             Build your product catalogue
             <Icon name="ArrowRight" size={16} />
           </ButtonLink>
@@ -424,7 +424,7 @@ export function Intelligence() {
               className="text-link"
               onClick={() =>
                 DownloadCSV(
-                  "forma-campaign-insights.csv",
+                  "dubme-campaign-insights.csv",
                   [
                     "Campaign",
                     "Product",

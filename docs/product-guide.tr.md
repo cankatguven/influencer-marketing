@@ -97,12 +97,13 @@ Bu markalardaki kişiler, kampanyalar ve sonuçlar sunum örnekleridir.
 | **Overview** | Şu anda neler oluyor? | Aktif kampanyalar, bekleyen işler, bütçe ve özet göstergeler görülür. |
 | **Intelligence** | Hangi ürüne, hangi yaklaşımla odaklanmalıyız? | Ürün ve pazar seçilir; gerekçeli demo analizinden kampanyaya geçilir. |
 | **Campaigns** | İş birlikleri hangi aşamada? | Kampanya oluşturulur; brief, creator listesi, outreach ve sonuçlar yönetilir. |
+| **Products** | Neyi tanıtıyoruz? | Ürün kataloğu yönetilir: fotoğraf, kategori, fiyat ve onaylı iddialar; ürün etrafında kampanya planlanır. |
 | **Creators** | Kimlerle çalışabiliriz? | Creator aranır, filtrelenir, profili incelenir, karşılaştırılır ve kısa liste oluşturulur. |
 | **Messages** | Kimle ne konuştuk? | Kampanya konuşmaları ve takip mesajları yönetilir. |
 | **Content review** | Neye karar vermemiz gerekiyor? | Senaryo ve içerik için AI kontrolü, onay ve revizyon yapılır. |
 | **Payments** | Kimin ödemesi hazır? | Ücretler, teslim/fatura durumu ve demo ödemeler görülür. |
 | **AI studio** | AI nasıl yardımcı oluyor, hangi kararlar alındı? | Asistanlar, karar geçmişi ve marka kuralı gösterilir. |
-| **Settings** | Marka nasıl çalışmak istiyor? | Ürünler, görünüm, ekip, abonelik ve kampanya türleri düzenlenir. |
+| **Settings** | Marka nasıl çalışmak istiyor? | Marka bilgileri, görünüm, ekip, abonelik ve kampanya türleri düzenlenir. |
 
 ### Ana akış şeması
 
@@ -353,7 +354,7 @@ flowchart LR
 
 Kısaca: **Kaydol → Tercihlerini seç → Planını seç → Ürünlerini ekle → Çalışmaya başla.**
 
-**Your brand**, **Your way**, **Your plan** adımlarını tamamlayın. Yeni marka boş ürün/kampanya listesiyle açılır. **Settings → Brand & products** üzerinden ilk ürünü ve marka bilgisini ekleyin. Yeni markanın hazır müşteri işleriyle dolu olmaması normaldir.
+**Your brand**, **Your way**, **Your plan** adımlarını tamamlayın. Yeni marka boş ürün/kampanya listesiyle açılır. **Products** sayfasından ilk ürünü, **Settings → Brand** üzerinden marka bilgisini ekleyin. Yeni markanın hazır müşteri işleriyle dolu olmaması normaldir.
 
 Plan seçimi demo aboneliği oluşturur; karttan ödeme alınmaz.
 
@@ -366,9 +367,9 @@ Instagram veya TikTok hesabına bağlanmak gerekmez. Gerçek email gönderilmez.
 <a id="settings"></a>
 ## 9. Marka ayarları, ekip ve abonelik
 
-### Marka ve ürünler — Brand & products
+### Marka — Brand
 
-Marka adı, pazarlar, ürünler ve **Brand knowledge** burada düzenlenir. Brand knowledge, markanın tonu ve dikkat edilmesi gereken noktaları anlatan kısa bilgidir.
+Marka adı, sektör, pazarlar ve **Brand knowledge** burada düzenlenir. Ürünler ayrı **Products** sayfasındadır. Brand knowledge, markanın tonu ve dikkat edilmesi gereken noktaları anlatan kısa bilgidir.
 
 Örnek: “Sade ve samimi dil kullan. Ürünü doğal ışıkta göster. Desteklenmeyen klinik iddialardan kaçın.”
 
@@ -449,7 +450,7 @@ Bir kampanya Active iken creator’ları farklı aşamalarda olabilir. Maya sena
 | Creator portalında yeni kampanya görünmüyor. | Kısa listeye almak yetmez. Outreach önizlemesinden daveti gerçekten gönderin. |
 | Buton kapalı veya yetki uyarısı var. | Owner rolüne dönün; kampanyanın Active olduğundan ve gerekli alanların tamamlandığından emin olun. |
 | AI çalışmıyor. | Kredi en az 5 mi? AI studio’da ilgili asistan açık mı? Başka AI işlemi sürüyor mu? |
-| Yeni markada Intelligence boş. | Settings → Brand & products üzerinden ürün ekleyin. |
+| Yeni markada Intelligence boş. | Products sayfasından ürün ekleyin. |
 | Analizde Limited evidence görüyorum. | Bu hata değildir. İlgili pazar veya ürün için yeterli örnek dayanak olmadığını anlatır. |
 | Başka markada fırsat bağlantısı açılmıyor. | Analiz seçili markaya aittir. Doğru workspace’e dönün veya yeni analiz yapın. |
 | Ürün/pazar değiştirdim, brief boşaldı. | Eski önerinin yanlış bağlamda kullanılmasını önlemek için taslak temizlenir. Yeni brief üretin. |

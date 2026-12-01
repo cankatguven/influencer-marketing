@@ -86,11 +86,11 @@ function makeTenant(
   };
 }
 export function initialState(): AppState {
-  const aurelia = makeTenant("aurelia", "Aurelia", "ritual");
+  const aurelia = makeTenant("aurelia", "Aurelia", "essential");
   const north = makeTenant(
     "north",
     "North Studio",
-    "atelier",
+    "circuit",
     "Fashion & lifestyle",
   );
   north.products = [
@@ -108,7 +108,7 @@ export function initialState(): AppState {
     "North Studio makes understated, considered clothing. Tone: confident, minimal, inclusive. No unsupported sustainability claims. Paid posts must include #ad.";
   north.types = ["Fixed"];
   north.shortlist = ["leo", "lena"];
-  const cosnova = makeTenant("cosnova", "Cosnova", "essential");
+  const cosnova = makeTenant("cosnova", "Cosnova", "ritual");
   cosnova.products = [
     {
       id: "lip",

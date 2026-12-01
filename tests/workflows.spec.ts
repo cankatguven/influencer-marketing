@@ -7,7 +7,7 @@ async function ready(page: Page, path = "/") {
 }
 async function snapshot(page: Page) {
   return page.evaluate(() =>
-    JSON.parse(localStorage.getItem("forma-workspace-v3") || "{}"),
+    JSON.parse(localStorage.getItem("dubme-workspace-v3") || "{}"),
   );
 }
 async function creatorCampaign(page: Page, title: string) {
@@ -37,6 +37,7 @@ test("all pages render, all images load, responsive layouts remain within the vi
   for (const path of [
     "/",
     "/intelligence",
+    "/products",
     "/creators",
     "/campaigns",
     "/campaigns/daily-rituals",
@@ -83,6 +84,7 @@ test("all pages render, all images load, responsive layouts remain within the vi
   await page.setViewportSize({ width: 390, height: 844 });
   for (const path of [
     "/",
+    "/products",
     "/creators",
     "/campaigns/new",
     "/campaigns/daily-rituals",
@@ -102,7 +104,7 @@ test("all pages render, all images load, responsive layouts remain within the vi
     ).toBe(true);
   }
   await page.screenshot({
-    path: "/private/tmp/forma-onboarding-mobile.png",
+    path: "/private/tmp/dubme-onboarding-mobile.png",
     fullPage: true,
   });
   await ready(page, "/creators");
@@ -345,14 +347,17 @@ test("tenant isolation, theme persistence, employee permissions and agent pause"
   page,
 }) => {
   await ready(page, "/settings?tab=appearance");
-  await page.getByRole("button", { name: /^Circuit/ }).click();
-  await expect(page.locator(".app")).toHaveClass(/theme-circuit/);
+  await expect(page.locator(".app")).toHaveClass(/theme-essential/);
+  await page.getByRole("button", { name: /^Kinetic/ }).click();
+  await expect(page.locator(".app")).toHaveClass(/theme-kinetic/);
   await page.reload();
-  await expect(page.locator(".app")).toHaveClass(/theme-circuit/);
+  await expect(page.locator(".app")).toHaveClass(/theme-kinetic/);
   await page.locator(".workspace-switch").click();
   await page
-    .getByRole("button", { name: "N North Studio", exact: false })
+    .locator(".workspace-popover")
+    .getByRole("button", { name: /North Studio/ })
     .click();
+  await expect(page.locator(".app")).toHaveClass(/theme-circuit/);
   await expect(
     page.getByRole("heading", { name: "Everyday, considered" }),
   ).toBeVisible();
@@ -368,7 +373,7 @@ test("tenant isolation, theme persistence, employee permissions and agent pause"
   await page.locator(".workspace-switch").click();
   await page
     .locator(".workspace-popover")
-    .getByRole("button", { name: /A Aurelia/ })
+    .getByRole("button", { name: /Aurelia/ })
     .click();
   await page.getByRole("button", { name: "Switch demo role" }).click();
   await page.getByRole("button", { name: "Julia Kim Viewer" }).click();
@@ -408,7 +413,8 @@ test("tenant isolation, theme persistence, employee permissions and agent pause"
   // Opening a collaboration from the wallet must use that brand's AI context.
   await page.locator(".workspace-switch").click();
   await page
-    .getByRole("button", { name: "N North Studio", exact: false })
+    .locator(".workspace-popover")
+    .getByRole("button", { name: /North Studio/ })
     .click();
   await ready(page, "/creator");
   await selectOption(page.getByLabel("Preview as creator"), "sofia");
@@ -454,7 +460,7 @@ test("creator filters and search, team custom permissions, new tenant subscripti
   await page.getByRole("button", { name: /Scale 30 seats/ }).click();
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Create my workspace" }).click();
-  await expect(page).toHaveURL(/\/settings/);
+  await expect(page).toHaveURL(/\/products/);
   const state = await snapshot(page);
   const t = state.tenants.find(
     (t: { id: string }) => t.id === state.activeTenant,

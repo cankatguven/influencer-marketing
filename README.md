@@ -14,7 +14,7 @@ Teknik olmayan kullanıcılar için ekran tanıtımları, akış şemaları, 10 
 Node.js 22 veya üzeri önerilir.
 
 ```bash
-cd forma
+cd forma  # the project folder
 npm install
 npm run dev
 ```
@@ -68,7 +68,8 @@ Sol alttaki **Presentation guide** ana akışı açıklar. Aynı paneldeki **Res
 - **Settings → Appearance:** Altı marka kişiliği: Essential (her sektöre uyan varsayılan), Ritual (güzellik & wellness), Atelier (moda & yaşam), Circuit (teknoloji & elektronik), Kinetic (spor & fitness) ve Harvest (yiyecek-içecek & ağırlama). Her kişiliğin kendi font eşleşmesi, köşe dili, başlık/etiket/buton karakteri ve hero görseli vardır; ayrıca font seçimi yoktur. Markanın sektörüne uyan kişilik “Suggested” olarak işaretlenir. Light / Dark / System modu kişisel tercihtir ve tüm workspace’lerde geçerlidir; üst bardaki ay/güneş simgesiyle de değiştirilebilir.
 - Temalar tüm arayüzün paletini değiştirir: sayfa zemini, hero ve dekoratif şekiller, kartlar, metinler, grafikler, AI yüzeyleri, formlar ve creator portalı. Başarı/uyarı/hata renkleri anlamlarını korur. Kişiliklerin tek kaynağı `src/design-system/themes.ts` (açık/koyu palet, fontlar, şekil ve tipografi token’ları); kişiliğe özel görsel kurallar `src/design-system/personality.css` içindedir. Tema önizlemeleri ve onboarding de aynı tanımları kullanır. Eski tema kimlikleri yüklenirken yenilerine eşlenir.
 - **Settings → Campaign preferences:** Fixed ve UGC formatları marka bazında açılıp kapatılır. Mevcut kampanyalar korunur; en az bir format açık kalır.
-- **Settings → Brand & products:** Marka bilgi tabanı, ürünler ve pazarlar düzenlenir. Yeni brief’ler güncel marka/ürün bağlamını kullanır.
+- **Products:** Ürün kataloğu (fotoğraf, kategori, fiyat, onaylı iddialar) kendi sayfasında yönetilir; ürün fotoğrafı kategoriye göre seçilir, marka temasından bağımsızdır. Karttan doğrudan kampanya planlanabilir.
+- **Settings → Brand:** Marka bilgi tabanı, sektör ve pazarlar düzenlenir. Yeni brief’ler güncel marka/ürün bağlamını kullanır.
 - **Settings → Team & access:** Çalışan ekleme, düzenleme, aktifleştirme/devre dışı bırakma; preset veya özel izinler.
 - Sol alttaki kullanıcı menüsü **Owner / Campaign manager / Finance / Viewer** rollerini önizler. Salt görüntüleme rolü kampanya değiştiremez; finans rolü ödeme yapabilir fakat kampanya oluşturamaz.
 - **/onboarding:** Marka kaydı, tema ve kampanya tipi tercihi, demo abonelik seçimi. Yeni tenant boş kampanya/ürün kayıtlarıyla başlar.
@@ -92,8 +93,8 @@ AI davranışları bilinçli olarak **deterministik demo simülasyonudur**. Ger�
 ## Veri ve durum yönetimi
 
 - Gezinme ve taslak kuralları: [Navigation and draft state](docs/navigation.md). Adımlar, sekmeler ve seçili kayıtlar URL geçmişinde; tamamlanmamış çalışmalar sekmeye özel `sessionStorage` içinde tutulur.
-- Uygulama verisi: `localStorage`, anahtar `forma-workspace-v3`.
-- Yüklenen medya: `IndexedDB`, veritabanı `forma-media`.
+- Uygulama verisi: `localStorage`, anahtar `dubme-workspace-v3`.
+- Yüklenen medya: `IndexedDB`, veritabanı `dubme-media`.
 - Görsel/video başına demo sınırı: **25 MB**.
 - `src/lib/model.ts`: Tipler, seed, aşama geçişleri, senaryo kontrolü.
 - `src/lib/intelligence.ts`: Ürün özelliklerine göre demo öneriler, katalog sıralaması, yerel creator kapsamı ve brief’e taşınan analiz bağlamı.

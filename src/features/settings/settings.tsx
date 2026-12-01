@@ -3,28 +3,25 @@ import { useQueryState } from "@/hooks/use-navigation-state";
 
 import {
 Card,
-CardHeader,
 Checkbox,
 Input,
 Tabs,
-Textarea
+Textarea,
+Toggle
 } from "@/components/ui";
 
 import {
 Button,
+ButtonLink,
 Field,
 Icon,
 Modal,
 PageHead
 } from "@/components/ui";
 import { Select } from "@/components/ui/select";
-import { useImagery } from "@/lib/imagery";
 import {
-money,
 permissions,
-uid,
 type Member,
-type Product,
 } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { useState } from "react";
@@ -46,8 +43,7 @@ export function Settings() {
     runAI,
     busy,
   } = useStore();
-  const imagery = useImagery();
-  const settingsTabs: Record<string, string> = { brand: "Brand & products", appearance: "Appearance", team: "Team & access", billing: "Plans & billing", campaigns: "Campaign preferences" };
+  const settingsTabs: Record<string, string> = { brand: "Brand", appearance: "Appearance", team: "Team & access", billing: "Plans & billing", campaigns: "Campaign preferences" };
   const [tabKey, setTabKey] = useQueryState("tab", "brand", { values: Object.keys(settingsTabs) });
   const tab = settingsTabs[tabKey];
   const setTab = (value: string) => setTabKey(Object.keys(settingsTabs).find((key) => settingsTabs[key] === value) || "brand");
@@ -55,7 +51,6 @@ export function Settings() {
   const [industry, setIndustry] = useState(tenant.industry);
   const [knowledge, setKnowledge] = useState(tenant.knowledge);
   const [member, setMember] = useState<Member | null>(null);
-  const [product, setProduct] = useState<Product | null>(null);
   const [error, setError] = useState("");
   const [plan, setPlan] = useState("");
   const [yearly, setYearly] = useState(false);
@@ -78,9 +73,11 @@ export function Settings() {
       setError("A team member with this email already exists.");
       return;
     }
-    const isNew = !tenant.members.some((m) => m.id === member.id);
+    const existing = tenant.members.find((m) => m.id === member.id);
+    const isNew = !existing;
+    const reactivating = !!existing && !existing.active && member.active;
     if (
-      isNew &&
+      (isNew || reactivating) &&
       tenant.members.filter((m) => m.active).length >=
         (planList.find((p) => p.name === tenant.plan)?.seats || 10)
     ) {
@@ -99,7 +96,13 @@ export function Settings() {
     );
     log(
       "Access control",
-      isNew ? "Team member added" : "Permissions updated",
+      isNew
+        ? "Team member added"
+        : existing.active !== member.active
+          ? member.active
+            ? "Member activated"
+            : "Member deactivated"
+          : "Permissions updated",
       `${member.name} · ${member.role}`,
     );
     setMember(null);
@@ -118,14 +121,14 @@ export function Settings() {
         value={tab}
         onValueChange={setTab}
         options={[
-          "Brand & products",
+          "Brand",
           "Appearance",
           "Team & access",
           "Plans & billing",
           "Campaign preferences",
         ]}
       />
-      {tab === "Brand & products" ? (
+      {tab === "Brand" ? (
         <div className="settings-columns">
           <Card as="section" padding="default">
             <div className="settings-section-title">
@@ -153,8 +156,10 @@ export function Settings() {
                 <option>Beauty & wellness</option>
                 <option>Fashion & lifestyle</option>
                 <option>Food & beverage</option>
-                <option>Technology</option>
+                <option>Sports & fitness</option>
+                <option>Technology & electronics</option>
                 <option>Travel & hospitality</option>
+                <option>Something else</option>
               </Select>
             </Field>
             <Field
@@ -219,64 +224,28 @@ export function Settings() {
               Save brand details
             </Button>
           </Card>
-          <Card as="section">
-            <CardHeader>
+          <Card as="section" padding="default" className="catalogue-link">
+            <div className="settings-section-title">
+              <span className="small-icon mint">
+                <Icon name="Package" size={20} />
+              </span>
               <div>
-                <h3>Your product stories</h3>
-                <p>The starting point for relevant ideas.</p>
+                <h3>Your products</h3>
+                <p>
+                  {tenant.products.length === 1
+                    ? "1 product in your catalogue."
+                    : `${tenant.products.length} products in your catalogue.`}
+                </p>
               </div>
-              <Button
-                variant="secondary"
-                icon="Plus"
-                disabled={!has("settings")}
-                onClick={() => {
-                  setProduct({
-                    id: uid(),
-                    name: "",
-                    category: "Skincare",
-                    price: 0,
-                    trend: 0,
-                    description: "",
-                  });
-                  setError("");
-                }}
-              >
-                Add product
-              </Button>
-            </CardHeader>
-            {tenant.products.map((p) => (
-              <div className="product-row" key={p.id}>
-                <span className="product-mini">
-                  <img src={imagery.product(p.id)} alt="" />
-                </span>
-                <div>
-                  <strong>{p.name}</strong>
-                  <span>
-                    {p.category} · {money(p.price)}
-                  </span>
-                  <small>{p.description}</small>
-                </div>
-                <button
-                  className="icon-btn"
-                  disabled={!has("settings")}
-                  aria-label={`Edit ${p.name}`}
-                  onClick={() => {
-                    setProduct({ ...p });
-                    setError("");
-                  }}
-                >
-                  <Icon name="Settings" size={16} />
-                </button>
-              </div>
-            ))}
-            <div className="knowledge-note">
-              <Icon name="Sparkles" size={20} />
-              <p>
-                <strong>Better context. Better suggestions.</strong>Your
-                catalogue connects product signals, campaign briefs and creator
-                content. Every recommendation starts here.
-              </p>
             </div>
+            <p>
+              Add, edit and plan campaigns around your products from the
+              Products page.
+            </p>
+            <ButtonLink variant="secondary" href="/products">
+              Open products
+              <Icon name="ArrowRight" size={16} />
+            </ButtonLink>
           </Card>
         </div>
       ) : tab === "Appearance" ? <AppearanceSettings /> : tab === "Team & access" ? <TeamSettings setMember={setMember} setError={setError} /> : tab === "Plans & billing" ? <BillingSettings yearly={yearly} setYearly={setYearly} setPlan={setPlan} /> : <CampaignPreferences />}
@@ -346,6 +315,27 @@ export function Settings() {
                 </label>
               ))}
             </div>
+            {tenant.members.some((m) => m.id === member.id) &&
+              member.id !== "owner" && (
+                <div className="member-status">
+                  <div>
+                    <strong>
+                      {member.active ? "Account active" : "Account deactivated"}
+                    </strong>
+                    <small>
+                      {member.id === state.memberId
+                        ? "You can’t deactivate the account you’re using."
+                        : "Deactivated members keep their history but can’t open the workspace or use a seat."}
+                    </small>
+                  </div>
+                  <Toggle
+                    checked={member.active}
+                    label="Member active"
+                    disabled={member.id === state.memberId}
+                    onChange={(active) => setMember({ ...member, active })}
+                  />
+                </div>
+              )}
             <p className="source-note">
               Every active member can view the workspace. Action permissions are
               granted individually.
@@ -360,86 +350,6 @@ export function Settings() {
                 Cancel
               </Button>
               <Button onClick={saveMember}>Save team member</Button>
-            </div>
-          </>
-        )}
-      </Modal>
-      <Modal
-        open={!!product}
-        onClose={() => setProduct(null)}
-        title="Give your product a little context."
-      >
-        {product && (
-          <>
-            <Field label="Product name">
-              <Input
-                value={product.name}
-                onChange={(e) =>
-                  setProduct({ ...product, name: e.target.value })
-                }
-              />
-            </Field>
-            <div className="form-grid">
-              <Field label="Category">
-                <Input
-                  value={product.category}
-                  onChange={(e) =>
-                    setProduct({ ...product, category: e.target.value })
-                  }
-                />
-              </Field>
-              <Field label="Retail price (EUR)">
-                <Input
-                  type="number"
-                  min="0"
-                  value={product.price}
-                  onChange={(e) =>
-                    setProduct({ ...product, price: Number(e.target.value) })
-                  }
-                />
-              </Field>
-            </div>
-            <Field label="Product facts & approved claims">
-              <Textarea
-                rows={4}
-                value={product.description}
-                onChange={(e) =>
-                  setProduct({ ...product, description: e.target.value })
-                }
-              />
-            </Field>
-            {error && <p className="form-error">{error}</p>}
-            <div className="dialog-actions">
-              <Button variant="secondary" onClick={() => setProduct(null)}>
-                Cancel
-              </Button>
-              <Button
-                onClick={() => {
-                  if (
-                    !product.name.trim() ||
-                    !product.category.trim() ||
-                    product.description.trim().length < 10 ||
-                    !Number.isFinite(product.price) ||
-                    product.price < 0
-                  ) {
-                    setError(
-                      "Add a name, category, valid price and at least 10 characters of product context.",
-                    );
-                    return;
-                  }
-                  updateTenant({
-                    products: tenant.products.some((p) => p.id === product.id)
-                      ? tenant.products.map((p) =>
-                          p.id === product.id ? product : p,
-                        )
-                      : [...tenant.products, product],
-                  });
-                  setProduct(null);
-                  toast("Product catalogue updated.");
-                }}
-              >
-                Save product
-              </Button>
             </div>
           </>
         )}

@@ -355,13 +355,13 @@
   }
   .product-selector > button {
     @apply grid;
-    grid-template-columns: 45px 1fr;
+    grid-template-columns: 48px 1fr;
     gap: 4px 12px;
     @apply p-[13px] text-left;
   }
   .product-thumbnail {
     grid-row: 1/4;
-    @apply h-[49px] w-[42px] m-0;
+    @apply h-[48px] w-[48px] m-0;
   }
   .product-selector strong {
     @apply text-[11px];
@@ -1294,21 +1294,6 @@
     gap: 13px 17px;
   }
   .market-checkboxes .checkbox-label {
-    @apply text-[10px];
-  }
-  .product-row {
-    @apply p-[21px] gap-[12px];
-  }
-  .product-row strong {
-    @apply text-[11px];
-  }
-  .product-row small {
-    @apply text-[10px] leading-[1.9];
-  }
-  .product-row .product-mini {
-    @apply h-[43px] w-[37px];
-  }
-  .product-row span:not(.product-mini) {
     @apply text-[10px];
   }
   .knowledge-note {

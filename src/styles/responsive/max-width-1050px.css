@@ -9,7 +9,7 @@
     @apply ml-[190px];
   }
   .sidebar > .brand {
-    @apply mt-0 mx-[14px] mb-[29px];
+    @apply mt-0 mx-[12px] mb-[18px];
   }
   .nav-item {
     padding-inline: 11px;

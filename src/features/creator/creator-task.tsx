@@ -9,6 +9,7 @@ Input,
 Textarea,
 } from "@/components/ui";
 
+import { TenantLogo } from "@/components/brand/tenant-logo";
 import { MediaPreview } from "@/components/media/media-preview";
 import {
 AIButton,
@@ -776,7 +777,7 @@ export function CreatorTask({
         <aside className="creator-brief-panel">
           <Card as="section" padding="default">
             <div className="inline-group">
-              <span className="workspace-icon">{brand.initials}</span>
+              <TenantLogo tenant={brand} />
               <div>
                 <strong>{brand.name}</strong>
                 <span className="table-sub">Your direct brand partner</span>
