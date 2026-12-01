@@ -10,6 +10,16 @@
   @apply flex flex-col pt-[22px] px-[16px] pb-0 z-[40];
   height: 100dvh;
 }
+.sidebar::before {
+  content: "";
+  @apply pointer-events-none absolute;
+  inset: 0 0 auto 0;
+  height: 112px;
+  z-index: -1;
+  background: radial-gradient(circle at 1px 1px, var(--line-strong) 1px, transparent 0) 0 0 / 12px 12px;
+  -webkit-mask-image: radial-gradient(ellipse 130px 100px at 100% 0%, #000 0%, transparent 100%);
+  mask-image: radial-gradient(ellipse 130px 100px at 100% 0%, #000 0%, transparent 100%);
+}
 .brand {
   @apply inline-flex items-center text-accent-deep leading-[1] shrink-0;
 }
