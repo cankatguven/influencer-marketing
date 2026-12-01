@@ -68,6 +68,7 @@ Ask the team running the presentation for the application address. For a local s
 
 ### Controls you will use frequently
 
+- **Browser Back / Forward:** Return to flow steps, tabs and selected conversations. Campaign forms, message drafts and script drafts are retained in the same tab, including after a refresh. Starting a new campaign opens a separate draft. Closing the tab or using **Reset demo** clears these drafts. Going back does not undo a submitted approval or payment.
 - **Brand selector at the top left:** Switch between Aurelia, North Studio and Cosnova.
 - **Left navigation:** Main screens. On a phone, open it with the menu icon.
 - **Creator view:** Enter the creator portal from the top right.

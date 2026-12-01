@@ -1,4 +1,6 @@
 "use client";
+import { useQueryState } from "@/hooks/use-navigation-state";
+
 import {
 Card,
 Input,
@@ -38,8 +40,8 @@ import { useState } from "react";
 
 export function Payments() {
   const { campaigns, has, move, log, toast, runAI, busy } = useStore();
-  const [filter, setFilter] = useState("All payments");
-  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useQueryState("filter", "All payments");
+  const [search, setSearch] = useQueryState("q", "", { mode: "replace" });
   const [confirm, setConfirm] = useState<{ c: Campaign; p: Participation }[]>(
     [],
   );

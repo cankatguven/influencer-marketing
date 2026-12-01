@@ -44,7 +44,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     setMobile(false);
     setWorkspaceMenu(false);
     setRoleMenu(false);
-    window.scrollTo(0, 0);
   }, [path]);
   useEffect(() => {
     const listener = (e: KeyboardEvent) => {

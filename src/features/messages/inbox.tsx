@@ -1,4 +1,7 @@
 "use client";
+import { useQueryState, useConversationSelection } from "@/hooks/use-navigation-state";
+import { useSessionState } from "@/hooks/use-session-state";
+
 import { ButtonLink,Input,Textarea } from "@/components/ui";
 
 import {
@@ -15,7 +18,7 @@ import { useImagery } from "@/lib/imagery";
 import { creators,money,now,stageLabel,uid } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { useRouter } from "next/navigation";
-import { useEffect,useState } from "react";
+
 
 export function Inbox() {
   const {
@@ -31,11 +34,9 @@ export function Inbox() {
   } = useStore();
   const imagery = useImagery();
   const router = useRouter();
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all");
-  const [selected, setSelected] = useState("");
-  const [draft, setDraft] = useState("");
-  const [channel, setChannel] = useState("Email");
+  const [search, setSearch] = useQueryState("q", "", { mode: "replace" });
+  const [filter, setFilter] = useQueryState("filter", "all");
+  const [selected, setSelected] = useConversationSelection();
   const conversations = campaigns.flatMap((c) =>
     c.participants.map((p) => ({
       c,
@@ -52,12 +53,8 @@ export function Inbox() {
         .includes(search.toLowerCase()),
   );
   const current = filtered.find((v) => v.key === selected) || filtered[0];
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const cid = params.get("campaign");
-    const creator = params.get("creator");
-    if (cid && creator) setSelected(cid + ":" + creator);
-  }, []);
+  const [draft, setDraft] = useSessionState(`message:${tenant.id}:${current?.key}:text`, "");
+  const [channel, setChannel] = useSessionState(`message:${tenant.id}:${current?.key}:channel`, "Email");
   function send() {
     if (
       !current ||
@@ -137,7 +134,6 @@ export function Inbox() {
               key={v.key}
               onClick={() => {
                 setSelected(v.key);
-                setDraft("");
               }}
             >
               <Avatar id={v.creator.id} size={42} />

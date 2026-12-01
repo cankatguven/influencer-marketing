@@ -1,4 +1,7 @@
 "use client";
+import { useQueryState } from "@/hooks/use-navigation-state";
+import { useSessionState } from "@/hooks/use-session-state";
+
 import {
 ButtonLink,
 Card,
@@ -33,25 +36,24 @@ type Campaign,
 import { useImagery } from "@/lib/imagery";
 import { useStore } from "@/lib/store";
 import Link from "next/link";
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
 import { CampaignOutreach } from "./campaign-outreach";
 
 export function CampaignDetail({ id }: { id: string }) {
   const { campaigns, tenant, has, updateCampaign, log, toast } = useStore();
   const imagery = useImagery();
   const c = campaigns.find((c) => c.id === id);
-  const [tab, setTab] = useState("Overview");
+  const [tab, setTab] = useQueryState("tab", "Overview", { values: ["Overview", "Brief", "Creators", "Outreach", "Content", "Results"] });
   const [edit, setEdit] = useState(false);
   const [editTitle, setEditTitle] = useState("");
   const [editBudget, setEditBudget] = useState("");
   const [editEnd, setEditEnd] = useState("");
-  const [brief, setBrief] = useState("");
+  const [brief, setBrief] = useSessionState(`brief:${tenant.id}:${id}`, c?.brief || "");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
   const decisionLog = useStoreDecisionLog(id);
   useEffect(() => {
     if (c) {
-      setBrief(c.brief);
       setEditTitle(c.title);
       setEditBudget(String(c.budget));
       setEditEnd(c.end);

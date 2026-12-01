@@ -91,6 +91,7 @@ AI davranışları bilinçli olarak **deterministik demo simülasyonudur**. Ger�
 
 ## Veri ve durum yönetimi
 
+- Gezinme ve taslak kuralları: [Navigation and draft state](docs/navigation.md). Adımlar, sekmeler ve seçili kayıtlar URL geçmişinde; tamamlanmamış çalışmalar sekmeye özel `sessionStorage` içinde tutulur.
 - Uygulama verisi: `localStorage`, anahtar `forma-workspace-v3`.
 - Yüklenen medya: `IndexedDB`, veritabanı `forma-media`.
 - Görsel/video başına demo sınırı: **25 MB**.

@@ -1,4 +1,5 @@
 "use client";
+import { useSessionState } from "@/hooks/use-session-state";
 import {
 ButtonLink,
 Card,
@@ -32,7 +33,7 @@ type Campaign,
 type Participation,
 } from "@/lib/model";
 import { saveFile,useStore } from "@/lib/store";
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
 
 export function CreatorTask({
   campaign: c,
@@ -47,7 +48,8 @@ export function CreatorTask({
     useStore();
   const creator = creators.find((cr) => cr.id === p.creatorId)!;
   const brand = state.tenants.find((t) => t.id === c.tenantId)!;
-  const [script, setScript] = useState(p.script);
+  const draftKey = `creator:${c.tenantId}:${c.id}:${p.creatorId}:${p.stage}:${p.version}`;
+  const [script, setScript] = useSessionState(`${draftKey}:script`, p.script);
   const [checks, setChecks] = useState<ReturnType<typeof reviewScript> | null>(
     null,
   );
@@ -55,18 +57,17 @@ export function CreatorTask({
   const [consent, setConsent] = useState(false);
   const [decline, setDecline] = useState(false);
   const [declineReason, setDeclineReason] = useState("");
-  const [url, setUrl] = useState(p.publishedUrl || "");
+  const [url, setUrl] = useSessionState(`${draftKey}:url`, p.publishedUrl || "");
   const [paymentName, setPaymentName] = useState("");
   const [account, setAccount] = useState("");
   const [invoice, setInvoice] = useState("");
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useSessionState(`${draftKey}:message`, "");
   const [briefHelp, setBriefHelp] = useState(false);
   const active = c.status === "Active";
   const stage = p.stage;
   useEffect(() => {
-    setScript(p.script);
     setChecks(null);
     setError("");
   }, [c.id, p.stage, p.version]);

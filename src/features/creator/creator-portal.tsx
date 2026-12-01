@@ -1,4 +1,5 @@
 "use client";
+import { useQueryState, updateQuery } from "@/hooks/use-navigation-state";
 import { Card,Input,TabBar } from "@/components/ui";
 
 import { BrandMark } from "@/components/brand/brand-mark";
@@ -9,17 +10,18 @@ import { coverImage } from "@/lib/imagery";
 import { useStore } from "@/lib/store";
 import Link from "next/link";
 import { usePathname,useRouter } from "next/navigation";
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
 import { CreatorTask } from "./creator-task";
 
 export function CreatorPortal() {
   const { state, transact, toast } = useStore();
   const router = useRouter();
   const path = usePathname();
-  const creator =
-    creators.find((c) => c.id === state.activeCreator) || creators[0];
-  const [tab, setTab] = useState("Collaborations");
-  const [selected, setSelected] = useState("");
+  const [previewCreator] = useQueryState("as", state.activeCreator, { values: creators.map((c) => c.id) });
+  const creator = creators.find((c) => c.id === previewCreator) || creators[0];
+  const [tab, setTab] = useQueryState("tab", "Collaborations", { values: ["Collaborations", "My payments", "My profile"] });
+  const [selected] = useQueryState("campaign", "");
+  const setSelected = (campaign: string) => updateQuery({ campaign: campaign || null, as: creator.id });
   const [name, setName] = useState(state.creatorProfile.name);
   const [email, setEmail] = useState(state.creatorProfile.email);
   const [joinName, setJoinName] = useState("");
@@ -38,8 +40,14 @@ export function CreatorPortal() {
     }))
     .filter((v) => !["invited", "declined", "contract"].includes(v.p.stage));
   useEffect(() => {
-    setSelected("");
-  }, [creator.id]);
+    if (path !== "/creator") return;
+    // Anchor the initial preview too, so Back can restore it after changing people.
+    if (!new URLSearchParams(window.location.search).has("as")) {
+      updateQuery({ as: creator.id }, "replace");
+    }
+    if (state.activeCreator !== creator.id) transact((s) => { s.activeCreator = creator.id; });
+    if (current && state.activeTenant !== current.tenantId) transact((s) => { s.activeTenant = current.tenantId; });
+  }, [path, creator.id, current?.tenantId, state.activeCreator, state.activeTenant, transact]);
   function openCollaboration(c: Campaign) {
     setSelected(c.id);
     transact((s) => {
@@ -60,7 +68,6 @@ export function CreatorPortal() {
         <Link
           href="/creator"
           className="brand brand-md creator-brand"
-          onClick={() => setSelected("")}
           aria-label="dubme for creators"
         >
           <span className="brand-mark" aria-hidden="true" />
@@ -72,11 +79,7 @@ export function CreatorPortal() {
           <Select
             value={creator.id}
             aria-label="Preview as creator"
-            onChange={(e) =>
-              transact((s) => {
-                s.activeCreator = e.target.value;
-              })
-            }
+            onChange={(e) => updateQuery({ as: e.target.value, campaign: null })}
           >
             {creators.map((c) => (
               <option value={c.id} key={c.id}>
@@ -480,6 +483,7 @@ export function CreatorPortal() {
                 All collaborations
               </button>
               <CreatorTask
+                key={`${current.id}:${creator.id}`}
                 campaign={current}
                 participation={current.participants.find(
                   (p) => p.creatorId === creator.id,

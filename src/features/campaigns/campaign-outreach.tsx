@@ -1,4 +1,6 @@
 "use client";
+import { useSessionState } from "@/hooks/use-session-state";
+
 import { Card,CardHeader,Checkbox,Textarea } from "@/components/ui";
 
 import {
@@ -24,9 +26,9 @@ import { useState } from "react";
 
 export function CampaignOutreach({ campaign: c }: { campaign: Campaign }) {
   const { tenant, has, updateCampaign, runAI, busy, log, toast } = useStore();
-  const [channel, setChannel] = useState("Email");
-  const [draft, setDraft] = useState("");
-  const [selected, setSelected] = useState(
+  const [channel, setChannel] = useSessionState(`outreach:${c.tenantId}:${c.id}:channel`, "Email");
+  const [draft, setDraft] = useSessionState(`outreach:${c.tenantId}:${c.id}:draft`, "");
+  const [selected, setSelected] = useSessionState(`outreach:${c.tenantId}:${c.id}:selected`,
     c.selected.filter((id) => !c.participants.some((p) => p.creatorId === id)),
   );
   const [preview, setPreview] = useState(false);

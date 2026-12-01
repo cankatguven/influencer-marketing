@@ -68,6 +68,7 @@ Sunumu açacak ekipten çalışan uygulamanın adresini alın. Yerel kurulum kul
 
 ### Sık kullanacağınız kontroller
 
+- **Tarayıcının Geri / İleri düğmeleri:** Akış adımları, sekmeler ve seçili görüşmeler arasında geri dönüp ilerleyebilirsiniz. Kampanya formu, mesaj ve senaryo taslakları aynı sekmede korunur; sayfayı yenilemek bunları silmez. Yeni bir kampanya başlatmak ayrı bir taslak açar. Sekmeyi kapatmak veya **Reset demo** taslakları temizler. Geri gitmek gönderilmiş bir onayı veya ödemeyi geri almaz.
 - **Sol üst marka seçimi:** Aurelia, North Studio ve Cosnova arasında geçiş.
 - **Sol menü:** Ana ekranlar. Telefonda menü simgesiyle açılır.
 - **Creator view:** Sağ üstten creator portalına geçiş.

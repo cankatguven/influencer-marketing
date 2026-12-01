@@ -32,31 +32,36 @@ type Opportunity,
 import { useStore } from "@/lib/store";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
+import { useFlowNavigation } from "@/hooks/use-flow-navigation";
+import { useSessionState } from "@/hooks/use-session-state";
+import { updateQuery } from "@/hooks/use-navigation-state";
 
 export function CampaignWizard() {
   const { tenant, has, transact, runAI, busy, log, toast, state } = useStore();
   const router = useRouter();
-  const [step, setStep] = useState(0);
-  const [title, setTitle] = useState("");
-  const [productId, setProductId] = useState(tenant.products[0]?.id || "");
-  const [type, setType] = useState<"Fixed" | "UGC">(tenant.types[0] || "Fixed");
-  const [market, setMarket] = useState(tenant.markets[0] || "United Kingdom");
-  const [budget, setBudget] = useState("12000");
-  const [start, setStart] = useState("2026-12-01");
-  const [end, setEnd] = useState("2026-12-20");
-  const [objective, setObjective] = useState("Awareness");
-  const [deliverable, setDeliverable] = useState(
+  const flow = useFlowNavigation(`campaign:${tenant.id}`, ["essentials", "brief", "creators", "review"]);
+  const { key: draftKey, setStep } = flow;
+  const [initialized, setInitialized] = useSessionState(`${draftKey}:initialized`, false);
+  const [title, setTitle] = useSessionState(`${draftKey}:title`, "");
+  const [productId, setProductId] = useSessionState(`${draftKey}:productId`, tenant.products[0]?.id || "");
+  const [type, setType] = useSessionState<"Fixed" | "UGC">(`${draftKey}:type`, tenant.types[0] || "Fixed");
+  const [market, setMarket] = useSessionState(`${draftKey}:market`, tenant.markets[0] || "United Kingdom");
+  const [budget, setBudget] = useSessionState(`${draftKey}:budget`, "12000");
+  const [start, setStart] = useSessionState(`${draftKey}:start`, "2026-12-01");
+  const [end, setEnd] = useSessionState(`${draftKey}:end`, "2026-12-20");
+  const [objective, setObjective] = useSessionState(`${draftKey}:objective`, "Awareness");
+  const [deliverable, setDeliverable] = useSessionState(`${draftKey}:deliverable`,
     tenant.types[0] === "UGC"
       ? "2 UGC videos · 30 seconds each"
       : "1 Instagram Reel + 2 Stories",
   );
-  const [brief, setBrief] = useState("");
+  const [brief, setBrief] = useSessionState(`${draftKey}:brief`, "");
   const [sourceOpportunity, setSourceOpportunity] =
-    useState<Opportunity | null>(null);
-  const [sourceNotice, setSourceNotice] = useState("");
-  const [selected, setSelected] = useState<string[]>([]);
-  const [accepted, setAccepted] = useState(false);
+    useSessionState<Opportunity | null>(`${draftKey}:sourceOpportunity`, null);
+  const [sourceNotice, setSourceNotice] = useSessionState(`${draftKey}:sourceNotice`, "");
+  const [selected, setSelected] = useSessionState<string[]>(`${draftKey}:selected`, []);
+  const [accepted, setAccepted] = useSessionState(`${draftKey}:accepted`, false);
   const [error, setError] = useState("");
   const product = tenant.products.find((p) => p.id === productId)!;
   const fees = creators
@@ -76,6 +81,8 @@ export function CampaignWizard() {
     return `CAMPAIGN: ${campaignTitle}\n\nTHE IDEA\nBring ${featured.name} into an honest story that reflects ${tenant.name}. Our objective is ${objective.toLowerCase()} in ${targetMarket}.\n\nPRODUCT FACTS\n${featured.description}\n\n${insight ? opportunityBrief(insight) : "CREATIVE DIRECTION\nOpen with an engaging moment in the first 3 seconds. Show the product in natural light, explain how it fits your routine, and share your personal experience. Keep your own voice."}\n\nDELIVERABLES\n${deliverable}. Submit a script and content draft for brand review before ${end}.\n\nMUST-HAVES\nMention ${featured.name} by name. Include a product close-up and a clear call to discover ${tenant.name}. Place #ad or an appropriate paid-partnership label at the start. Avoid unsupported clinical, environmental or absolute claims.\n\nBRAND CONTEXT\n${tenant.knowledge}\n\nSUCCESS LOOKS LIKE\nRelevant reach, saves and meaningful engagement. Review results after publication; do not promise sales outcomes.`;
   }
   useEffect(() => {
+    if (initialized || flow.completed) return;
+    setInitialized(true);
     const query = new URLSearchParams(window.location.search);
     const opportunityId = query.get("opportunity");
     const source = state.opportunities?.find(
@@ -103,7 +110,7 @@ export function CampaignWizard() {
     }
     // Initialize a handoff once; subsequent edits belong to the brand.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tenant.id]);
+  }, [draftKey]);
   function resetBriefContext() {
     if (brief) {
       setBrief("");
@@ -117,8 +124,12 @@ export function CampaignWizard() {
       setError("Give your campaign a name to continue.");
       return false;
     }
-    if (!productId) {
+    if (!product) {
       setError("Select a product for this campaign.");
+      return false;
+    }
+    if (!tenant.types.includes(type)) {
+      setError("Choose a campaign type enabled for this workspace.");
       return false;
     }
     if (!Number.isFinite(Number(budget)) || Number(budget) <= 0) {
@@ -132,6 +143,12 @@ export function CampaignWizard() {
     setError("");
     return true;
   }
+  const maxStep = !title.trim() || !product || !tenant.types.includes(type) || !Number.isFinite(Number(budget)) || Number(budget) <= 0 || !start || !end || end < start
+    ? 0 : brief.trim().length < 80 ? 1 : !selected.length || fees > Number(budget) ? 2 : 3;
+  const step = Math.min(flow.step, maxStep);
+  useEffect(() => {
+    if (flow.step > maxStep) updateQuery({ step: ["essentials", "brief", "creators", "review"][maxStep] }, "replace");
+  }, [flow.step, maxStep]);
   function next() {
     if (step === 0 && !detailsValid()) return;
     if (step === 1 && brief.trim().length < 80) {
@@ -152,7 +169,7 @@ export function CampaignWizard() {
     setStep(step + 1);
   }
   function save(draft = false) {
-    if (!detailsValid()) return;
+    if (flow.completed || !detailsValid()) return;
     if (
       !draft &&
       (!accepted ||
@@ -218,8 +235,9 @@ export function CampaignWizard() {
         ? "Draft saved. Pick up where you left off."
         : "Campaign created. Your outreach is ready for a personal touch.",
     );
-    router.push("/campaigns/" + id);
+    flow.finish("/campaigns/" + id);
   }
+  if (flow.completed) return null;
   if (!has("campaigns"))
     return (
       <Empty
@@ -292,7 +310,7 @@ export function CampaignWizard() {
         ].map((s, i) => (
           <button
             key={s}
-            disabled={i > step}
+            disabled={i > maxStep}
             className={i === step ? "current" : i < step ? "complete" : ""}
             onClick={() => {
               setStep(i);

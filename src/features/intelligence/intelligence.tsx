@@ -1,4 +1,7 @@
 "use client";
+import { useQueryState } from "@/hooks/use-navigation-state";
+import { useSessionState } from "@/hooks/use-session-state";
+
 import {
 ButtonLink,
 Card,
@@ -25,21 +28,21 @@ import { useImagery } from "@/lib/imagery";
 import { compact,money,uid,type Opportunity } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+
 
 export function Intelligence() {
   const { tenant, campaigns, runAI, busy, log, has, toast, transact } =
     useStore();
   const imagery = useImagery();
   const router = useRouter();
-  const [selected, setSelected] = useState(tenant.products[0]?.id || "");
-  const [analysis, setAnalysis] = useState<Opportunity | null>(null);
-  const [market, setMarket] = useState(tenant.markets[0] || "United Kingdom");
-  const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState("");
-  const [range, setRange] = useState("30");
-  const [metric, setMetric] = useState("Engagement");
-  const [feedback, setFeedback] = useState("");
+  const [selected, setSelected] = useQueryState("product", tenant.products[0]?.id || "", { values: tenant.products.map((p) => p.id) });
+  const [market, setMarket] = useQueryState("market", tenant.markets[0] || "United Kingdom", { values: tenant.markets });
+  const [analysis, setAnalysis] = useSessionState<Opportunity | null>(`insight:${tenant.id}:${selected}:${market}:analysis`, null);
+  const [question, setQuestion] = useSessionState(`insight:${tenant.id}:${selected}:${market}:question`, "");
+  const [answer, setAnswer] = useSessionState(`insight:${tenant.id}:${selected}:${market}:answer`, "");
+  const [range, setRange] = useSessionState(`insight:${tenant.id}:${selected}:${market}:range`, "30");
+  const [metric, setMetric] = useSessionState(`insight:${tenant.id}:${selected}:${market}:metric`, "Engagement");
+  const [feedback, setFeedback] = useSessionState(`insight:${tenant.id}:${selected}:${market}:feedback`, "");
   const product =
     tenant.products.find((p) => p.id === selected) || tenant.products[0];
   const published = campaigns
@@ -114,8 +117,6 @@ export function Intelligence() {
                 aria-pressed={selected === p.id}
                 onClick={() => {
                   setSelected(p.id);
-                  setAnalysis(null);
-                  setAnswer("");
                 }}
                 className={selected === p.id ? "selected" : ""}
               >
@@ -146,8 +147,6 @@ export function Intelligence() {
               disabled={!!busy}
               onChange={(e) => {
                 setMarket(e.target.value);
-                setAnalysis(null);
-                setAnswer("");
               }}
             >
               {(tenant.markets.length

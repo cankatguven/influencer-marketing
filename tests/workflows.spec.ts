@@ -150,7 +150,7 @@ test("fixed campaign progresses from AI brief to outreach, contract, revision, r
   await page
     .getByRole("button", { name: "Approve shortlist", exact: true })
     .click();
-  await page.getByRole("checkbox").check();
+  await page.getByRole("checkbox", { name: /I approve this brief/ }).check();
   await page
     .getByRole("button", { name: "Create campaign", exact: true })
     .click();
@@ -239,15 +239,8 @@ test("fixed campaign progresses from AI brief to outreach, contract, revision, r
     page.getByRole("heading", { name: "campaign-serum.jpg" }),
   ).toBeVisible();
   await page.reload();
-  await page
-    .getByRole("button")
-    .filter({
-      has: page.getByRole("heading", {
-        name: "The presentation edit",
-        exact: true,
-      }),
-    })
-    .click();
+  // Reload retains the open collaboration instead of returning to the list.
+  await expect(page).toHaveURL(new RegExp(`campaign=${id}`));
   await expect(page.locator(".uploaded-content img")).toHaveAttribute(
     "src",
     /^blob:/,

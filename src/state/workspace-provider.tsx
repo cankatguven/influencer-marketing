@@ -2,6 +2,7 @@
 import { hasPermission } from "@/domain/selectors";
 import { transitionError } from "@/domain/transition-policy";
 import { useNotice } from "@/hooks/use-notice";
+import { clearSessionDrafts } from "@/infrastructure/session-drafts";
 import { clearMedia } from "@/infrastructure/media-storage";
 import { useMemo } from "react";
 import type { Store } from "./types";
@@ -161,6 +162,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     toast: setNotice,
     notice,
     reset: () => {
+      clearSessionDrafts();
       setState(initialState());
       clearMedia();
       setNotice("Demo restored. Your presentation is ready to start again.");

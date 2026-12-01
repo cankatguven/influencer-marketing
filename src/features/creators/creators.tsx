@@ -1,4 +1,7 @@
 "use client";
+import { useQueryState } from "@/hooks/use-navigation-state";
+import { useSessionState } from "@/hooks/use-session-state";
+
 import {
 Card,
 Checkbox,
@@ -28,7 +31,7 @@ import { Select } from "@/components/ui/select";
 import { compact,creators,money,type Creator } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { useRouter } from "next/navigation";
-import { useEffect,useState } from "react";
+import { useState } from "react";
 export function Creators() {
   const {
     tenant,
@@ -42,27 +45,25 @@ export function Creators() {
     toast,
   } = useStore();
   const router = useRouter();
-  const [tab, setTab] = useState("Discover");
-  const [search, setSearch] = useState("");
-  const [platform, setPlatform] = useState("All platforms");
-  const [country, setCountry] = useState("All markets");
-  const [category, setCategory] = useState("All categories");
+  const [tab, setTab] = useQueryState("tab", "Discover", { values: ["Discover", "Your shortlist"] });
+  const [search, setSearch] = useQueryState("search", "", { mode: "replace" });
+  const [platform, setPlatform] = useQueryState("platform", "All platforms");
+  const [country, setCountry] = useQueryState("country", "All markets");
+  const [category, setCategory] = useQueryState("category", "All categories");
   const [filters, setFilters] = useState(false);
-  const [minEng, setMinEng] = useState(0);
-  const [minQuality, setMinQuality] = useState(0);
-  const [sort, setSort] = useState("fit");
-  const [view, setView] = useState("grid");
-  const [profile, setProfile] = useState<Creator | null>(null);
-  const [selected, setSelected] = useState<string[]>([]);
+  const [minEng, setMinEng] = useSessionState(`discovery:${tenant.id}:minEng`, 0);
+  const [minQuality, setMinQuality] = useSessionState(`discovery:${tenant.id}:minQuality`, 0);
+  const [sort, setSort] = useQueryState("sort", "fit");
+  const [view, setView] = useQueryState("view", "grid");
+  const [profileId, setProfileId] = useQueryState("profile", "");
+  const profile = creators.find((creator) => creator.id === profileId) || null;
+  const setProfile = (creator: Creator | null) => setProfileId(creator?.id || "");
+  const [selected, setSelected] = useSessionState<string[]>(`discovery:${tenant.id}:selected`, []);
   const [compare, setCompare] = useState(false);
   const [campaignModal, setCampaignModal] = useState(false);
   const [target, setTarget] = useState("");
-  const [aiPrompt, setAiPrompt] = useState("");
-  const [aiDone, setAiDone] = useState(false);
-  useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("profile");
-    if (id) setProfile(creators.find((c) => c.id === id) || null);
-  }, []);
+  const [aiPrompt, setAiPrompt] = useSessionState(`discovery:${tenant.id}:aiPrompt`, "");
+  const [aiDone, setAiDone] = useSessionState(`discovery:${tenant.id}:aiDone`, false);
   function shortlist(id: string) {
     updateTenant(
       {

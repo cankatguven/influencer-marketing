@@ -1,4 +1,6 @@
 "use client";
+import { useQueryState } from "@/hooks/use-navigation-state";
+
 import {
 Card,
 CardHeader,
@@ -25,7 +27,7 @@ type Member,
 type Product,
 } from "@/lib/model";
 import { useStore } from "@/lib/store";
-import { useEffect,useState } from "react";
+import { useState } from "react";
 
 import {
 permissionNames,
@@ -45,7 +47,10 @@ export function Settings() {
     busy,
   } = useStore();
   const imagery = useImagery();
-  const [tab, setTab] = useState("Brand & products");
+  const settingsTabs: Record<string, string> = { brand: "Brand & products", appearance: "Appearance", team: "Team & access", billing: "Plans & billing", campaigns: "Campaign preferences" };
+  const [tabKey, setTabKey] = useQueryState("tab", "brand", { values: Object.keys(settingsTabs) });
+  const tab = settingsTabs[tabKey];
+  const setTab = (value: string) => setTabKey(Object.keys(settingsTabs).find((key) => settingsTabs[key] === value) || "brand");
   const [name, setName] = useState(tenant.name);
   const [industry, setIndustry] = useState(tenant.industry);
   const [knowledge, setKnowledge] = useState(tenant.knowledge);
@@ -54,12 +59,6 @@ export function Settings() {
   const [error, setError] = useState("");
   const [plan, setPlan] = useState("");
   const [yearly, setYearly] = useState(false);
-  useEffect(() => {
-    const t = new URLSearchParams(window.location.search).get("tab");
-    if (t === "billing") setTab("Plans & billing");
-    if (t === "team") setTab("Team & access");
-    if (t === "appearance") setTab("Appearance");
-  }, []);
   function saveMember() {
     if (!member) return;
     if (

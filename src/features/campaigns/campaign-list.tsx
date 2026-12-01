@@ -1,4 +1,6 @@
 "use client";
+import { useQueryState } from "@/hooks/use-navigation-state";
+
 import { ButtonLink,Input,TabBar } from "@/components/ui";
 
 import { AvatarStack,Badge,Empty,Icon,PageHead } from "@/components/ui";
@@ -7,14 +9,14 @@ import { useImagery } from "@/lib/imagery";
 import { money } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import Link from "next/link";
-import { useState } from "react";
+
 
 export function Campaigns() {
   const { campaigns, has } = useStore();
   const imagery = useImagery();
-  const [filter, setFilter] = useState("All campaigns");
-  const [search, setSearch] = useState("");
-  const [type, setType] = useState("All types");
+  const [filter, setFilter] = useQueryState("filter", "All campaigns", { values: ["All campaigns", "Draft", "Active", "Paused", "Completed", "Archived"] });
+  const [search, setSearch] = useQueryState("q", "", { mode: "replace" });
+  const [type, setType] = useQueryState("type", "All types", { values: ["All types", "Fixed", "UGC"] });
   const results = campaigns.filter(
     (c) =>
       (filter === "All campaigns"

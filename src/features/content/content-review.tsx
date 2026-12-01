@@ -1,4 +1,7 @@
 "use client";
+import { useQueryState, useConversationSelection, updateQuery } from "@/hooks/use-navigation-state";
+import { useSessionState } from "@/hooks/use-session-state";
+
 import {
 ButtonLink,
 Card,
@@ -22,7 +25,7 @@ PageHead,
 import { Select } from "@/components/ui/select";
 import { creators,now,reviewScript,stageLabel,uid } from "@/lib/model";
 import { useStore } from "@/lib/store";
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
 
 export function Content() {
   const {
@@ -36,15 +39,13 @@ export function Content() {
     log,
     toast,
   } = useStore();
-  const [tab, setTab] = useState("Needs review");
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useConversationSelection();
   const [checks, setChecks] = useState<ReturnType<typeof reviewScript> | null>(
     null,
   );
-  const [feedback, setFeedback] = useState("");
   const [decision, setDecision] = useState<"approve" | "revise" | null>(null);
   const [error, setError] = useState("");
-  const [campaignFilter, setCampaignFilter] = useState("all");
+  const [campaignFilter, setCampaignFilter] = useQueryState("campaignFilter", "all");
   const all = campaigns
     .flatMap((c) =>
       c.participants.map((p) => ({
@@ -55,6 +56,10 @@ export function Content() {
       })),
     )
     .filter((v) => !["invited", "contract", "declined"].includes(v.p.stage));
+  const selectedStage = all.find((v) => v.key === selected)?.p.stage;
+  const defaultTab = selectedStage && ["publish", "published", "paid"].includes(selectedStage) ? "Approved"
+    : selectedStage && !selectedStage.endsWith("_review") ? "In progress" : "Needs review";
+  const [tab] = useQueryState("tab", defaultTab, { values: ["Needs review", "In progress", "Approved"] });
   const filtered = all.filter(
     (v) =>
       (campaignFilter === "all" || v.c.id === campaignFilter) &&
@@ -74,14 +79,10 @@ export function Content() {
     current &&
     ["script", "script_review", "script_revision"].includes(current.p.stage);
   const isReview = current?.p.stage.endsWith("_review");
-  useEffect(() => {
-    const p = new URLSearchParams(window.location.search);
-    if (p.get("campaign") && p.get("creator"))
-      setSelected(p.get("campaign") + ":" + p.get("creator"));
-  }, []);
+  const [feedback, setFeedback] = useSessionState(`review:${tenant.id}:${current?.key}:${current?.p.stage}:${current?.p.version}`, "");
   useEffect(() => {
     setChecks(null);
-    setFeedback("");
+    setDecision(null);
     setError("");
   }, [current?.key, current?.p.stage, current?.p.version]);
   function decide() {
@@ -166,8 +167,7 @@ export function Content() {
               key={t}
               className={tab === t ? "active" : ""}
               onClick={() => {
-                setTab(t);
-                setSelected("");
+                updateQuery({ tab: t, campaign: null, creator: null });
               }}
             >
               {t}

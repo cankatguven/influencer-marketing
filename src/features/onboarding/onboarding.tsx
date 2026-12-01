@@ -7,26 +7,33 @@ import { agents,permissions,uid,type Tenant,type Theme } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { BrandMark } from "@/components/brand/brand-mark";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useFlowNavigation } from "@/hooks/use-flow-navigation";
+import { useSessionState } from "@/hooks/use-session-state";
+import { updateQuery } from "@/hooks/use-navigation-state";
 
 import { recommendedTheme } from "@/design-system/themes";
 import { planList,themes } from "@/features/settings/config";
 export function Onboarding() {
   const { transact, toast } = useStore();
-  const router = useRouter();
-  const [step, setStep] = useState(0);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [person, setPerson] = useState("");
-  const [industry, setIndustry] = useState("Beauty & wellness");
-  const [pickedTheme, setTheme] = useState<Theme | null>(null);
+  const flow = useFlowNavigation("onboarding", ["brand", "workspace", "plan"]);
+  const { key: draftKey, setStep } = flow;
+  const [name, setName] = useSessionState(`${draftKey}:name`, "");
+  const [email, setEmail] = useSessionState(`${draftKey}:email`, "");
+  const [person, setPerson] = useSessionState(`${draftKey}:person`, "");
+  const [industry, setIndustry] = useSessionState(`${draftKey}:industry`, "Beauty & wellness");
+  const [pickedTheme, setTheme] = useSessionState<Theme | null>(`${draftKey}:pickedTheme`, null);
   const theme = pickedTheme ?? recommendedTheme(industry);
-  const [plan, setPlan] = useState("Growth");
-  const [types, setTypes] = useState<("Fixed" | "UGC")[]>(["Fixed"]);
-  const [agreed, setAgreed] = useState(false);
+  const [plan, setPlan] = useSessionState(`${draftKey}:plan`, "Growth");
+  const [types, setTypes] = useSessionState<("Fixed" | "UGC")[]>(`${draftKey}:types`, ["Fixed"]);
+  const [agreed, setAgreed] = useSessionState(`${draftKey}:agreed`, false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const validBrand = Boolean(name.trim() && person.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+  const step = validBrand ? flow.step : 0;
+  useEffect(() => {
+    if (!validBrand && flow.step > 0) updateQuery({ step: "brand" }, "replace");
+  }, [validBrand, flow.step]);
   function advance() {
     if (
       step === 0 &&
@@ -41,7 +48,7 @@ export function Onboarding() {
     setStep(step + 1);
   }
   function create() {
-    if (!agreed || done) return;
+    if (!validBrand || !agreed || done || flow.completed) return;
     const id = uid();
     const p = planList.find((p) => p.name === plan)!;
     const tenant: Tenant = {
@@ -79,8 +86,9 @@ export function Onboarding() {
     });
     setDone(true);
     toast("Your workspace is ready. Add your products to begin.");
-    router.push("/settings");
+    flow.finish("/settings");
   }
+  if (flow.completed) return null;
   return (
     <div className={`onboarding theme-${theme}`}>
       <aside className="onboarding-story">
