@@ -91,21 +91,54 @@ export function initialState(): AppState {
     "north",
     "North Studio",
     "circuit",
-    "Fashion & lifestyle",
+    "Technology & electronics",
   );
   north.products = [
     {
-      id: "linen",
-      name: "Everyday Linen Collection",
-      category: "Style",
-      price: 89,
+      id: "north-headphones",
+      name: "Studio Over-Ear Headphones",
+      category: "Technology",
+      price: 149,
       trend: 29,
       description:
-        "Considered essentials in breathable linen. Designed for everyday wear.",
+        "Minimal over-ear headphones for focused listening at a desk or on the move.",
+    },
+    {
+      id: "north-watch",
+      name: "Everyday Smartwatch",
+      category: "Technology",
+      price: 189,
+      trend: 24,
+      description: "A clean, compact smartwatch for everyday notifications and routines.",
+    },
+    {
+      id: "north-earbuds",
+      name: "Wireless Everyday Earbuds",
+      category: "Technology",
+      price: 99,
+      trend: 37,
+      description: "Pocketable wireless earbuds for calls, commutes and music.",
+    },
+    {
+      id: "north-keyboard",
+      name: "Compact Mechanical Keyboard",
+      category: "Technology",
+      price: 129,
+      trend: 18,
+      description: "A compact keyboard with a quiet, considered desk presence.",
+    },
+    {
+      id: "north-speaker",
+      name: "Portable Bluetooth Speaker",
+      category: "Technology",
+      price: 79,
+      trend: 21,
+      description: "A small wireless speaker designed for flexible everyday listening.",
     },
   ];
+  north.demoCatalogueRevision = 1;
   north.knowledge =
-    "North Studio makes understated, considered clothing. Tone: confident, minimal, inclusive. No unsupported sustainability claims. Paid posts must include #ad.";
+    "North Studio makes considered everyday technology. Tone: confident, minimal, practical and inclusive. Show devices in real setups and verify technical claims before publishing. Paid posts must include #ad.";
   north.types = ["Fixed"];
   north.shortlist = ["leo", "lena"];
   const cosnova = makeTenant("cosnova", "Cosnova", "ritual");
@@ -119,7 +152,42 @@ export function initialState(): AppState {
       description:
         "A glossy lip oil with a sheer wash of colour. Show shade and texture without clinical claims.",
     },
+    {
+      id: "blush",
+      name: "Soft Flush Cream Blush",
+      category: "Beauty",
+      price: 11,
+      trend: 32,
+      description: "A blendable coral cream blush for a fresh, everyday look.",
+    },
+    {
+      id: "mascara",
+      name: "Everyday Lift Mascara",
+      category: "Beauty",
+      price: 10,
+      trend: 27,
+      description: "A black mascara for a defined lash look; show the application honestly.",
+    },
+    {
+      id: "palette",
+      name: "Rose Neutrals Eye Palette",
+      category: "Beauty",
+      price: 16,
+      trend: 23,
+      description: "Six soft rose and neutral shades for wearable eye looks.",
+    },
+    {
+      id: "nail",
+      name: "Colour Play Nail Polish Duo",
+      category: "Beauty",
+      price: 12,
+      trend: 19,
+      description: "A cherry red and soft pink polish pairing for playful everyday colour.",
+    },
   ];
+  cosnova.demoCatalogueRevision = 1;
+  cosnova.knowledge =
+    "Cosnova celebrates expressive, approachable beauty. Tone: playful, inclusive and honest. Show real shades, textures and application in natural light. Avoid unsubstantiated performance or treatment claims. Paid posts must include #ad.";
   const base = {
     tenantId: "aurelia",
     type: "Fixed" as const,
@@ -142,8 +210,8 @@ export function initialState(): AppState {
     briefApproved: true,
     shortlistApproved: true,
   };
-  const linenScript =
-    "#ad · Paid partnership with North Studio\n\n[0–3s · Hook] One shirt, three versions of my day.\n\n[3–15s · Product close-up] This is the Everyday Linen Collection. Watch how the fabric moves on the commute, softens by the afternoon and still looks calm at dinner.\n\n[15–25s · My routine] I wear it untucked at home, layered for the city and rolled at the sleeves on the weekend. No styling tricks, just good fabric.\n\n[25–30s · Call to action] Discover the Everyday Linen Collection at North Studio. Link in bio. #ad";
+  const northScript =
+    "#ad · Paid partnership with North Studio\n\n[0–3s · Hook] A quieter moment in a busy day.\n\n[3–15s · Product close-up] These are the Studio Over-Ear Headphones. Here is how they look and feel at my desk and on my commute.\n\n[15–25s · My routine] I put them on when I want to settle into a playlist or focus on a task. This is my own experience, with no unverified performance claims.\n\n[25–30s · Call to action] Explore the Studio Over-Ear Headphones at North Studio. Link in bio. #ad";
   const maya = {
     ...blankParticipation("maya", 1800),
     stage: "script_review" as const,
@@ -241,34 +309,34 @@ export function initialState(): AppState {
         ...base,
         id: "north-everyday",
         tenantId: "north",
-        title: "Everyday, considered",
-        productId: "linen",
-        product: "Everyday Linen Collection",
+        title: "Everyday sound, considered",
+        productId: "north-headphones",
+        product: "Studio Over-Ear Headphones",
         cover: "campaign-summer",
         budget: 22000,
         objective: "Awareness",
         deliverable: "1 Instagram Reel + 2 Stories",
         brief:
-          "Show the Everyday Linen Collection in real daily outfits: a morning commute, a slow weekend, a work-from-home day. Let the fabric and fit speak for themselves. Include #ad at the beginning. No unsupported sustainability claims.",
+          "Show the Studio Over-Ear Headphones in a real desk setup and on a commute. Focus on visible design and personal listening experience. Include #ad at the beginning and avoid unverified technical claims.",
         selected: ["leo", "lena", "sofia", "emma"],
         participants: [
           {
             ...blankParticipation("leo", 1600),
             stage: "script_review",
-            script: linenScript,
+            script: northScript,
             signedName: "Leo Martins",
             messages: [
               {
                 id: "nm1",
                 sender: "brand",
-                text: "Hi Leo! Your quiet, considered style is just what Everyday, considered is about. Brief and fee are in your invitation.",
+                text: "Hi Leo! We like your considered approach to everyday routines. The North Studio headphone brief and fee are in your invitation.",
                 channel: "Email",
                 time: "2026-11-24T11:00:00Z",
               },
               {
                 id: "nm2",
                 sender: "creator",
-                text: "Love the fabric! I have sent a script built around three outfits in one day. Let me know what you would change.",
+                text: "I have sent a script showing the headphones at my desk and on a commute. Let me know what you would change.",
                 channel: "Email",
                 time: "2026-11-25T08:10:00Z",
               },
@@ -277,21 +345,21 @@ export function initialState(): AppState {
           {
             ...blankParticipation("lena", 1350),
             stage: "content_review",
-            script: linenScript,
-            fileName: "linen-weekend-look.jpg",
+            script: northScript,
+            fileName: "studio-headphones-desk.jpg",
             signedName: "Lena Fischer",
           },
           {
             ...blankParticipation("sofia", 1900),
             stage: "script_review",
-            script: linenScript,
+            script: northScript,
             signedName: "Sofia Laurent",
           },
           {
             ...blankParticipation("emma", 1200),
             stage: "published",
-            script: linenScript,
-            publishedUrl: "https://www.instagram.com/p/demo-everyday-linen/",
+            script: northScript,
+            publishedUrl: "https://www.instagram.com/p/demo-studio-headphones/",
             signedName: "Emma Wilson",
             paymentDetails: "Emma Wilson · Demo account •••• 2048",
             invoice: "INV-2026-047",

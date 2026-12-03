@@ -11,6 +11,13 @@ function creativeAngle(product: Product) {
         "Film an unfiltered shade swatch, a texture close-up and one everyday look. Keep lighting consistent so viewers can judge the colour and finish.",
       need: "Help viewers judge shade and finish before choosing a lip product.",
     };
+  if (/technology|headphone|earbud|keyboard|speaker|smartwatch/.test(attributes))
+    return {
+      title: "A setup that works in real life.",
+      direction:
+        "Show the device in a real desk, commute or listening setup. Demonstrate its visible design and everyday use; only mention technical performance you can verify.",
+      need: "Help viewers see how the device fits into a practical daily setup.",
+    };
   if (/linen|clothing|style|fashion/.test(attributes))
     return {
       title: "One piece. Three real days.",

@@ -18,7 +18,7 @@
 }
 .product-selector {
   @apply grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   @apply gap-[10px] pt-0 px-[25px] pb-[24px];
 }
 .product-selector > button {

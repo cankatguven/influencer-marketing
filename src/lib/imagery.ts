@@ -109,8 +109,16 @@ const productPhotos: Record<string, string> = {
   serum: "skincare-1",
   cream: "skincare-2",
   cleanser: "skincare-3",
-  lip: "beauty-1",
-  linen: "style-3",
+  lip: "cosnova-lip",
+  blush: "cosnova-blush",
+  mascara: "cosnova-mascara",
+  palette: "cosnova-palette",
+  nail: "cosnova-nail",
+  "north-headphones": "tech-1",
+  "north-watch": "tech-2",
+  "north-earbuds": "tech-3",
+  "north-keyboard": "north-keyboard",
+  "north-speaker": "north-speaker",
 };
 
 function poolFor(category: string) {

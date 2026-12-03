@@ -60,6 +60,7 @@ export type Tenant = {
   types: ("Fixed" | "UGC")[];
   members: Member[];
   products: Product[];
+  demoCatalogueRevision?: number;
   knowledge: string;
   markets: string[];
   shortlist: string[];
