@@ -1,6 +1,7 @@
 "use client";
 import { ButtonLink,Card,CardHeader } from "@/components/ui";
 import { useCampaignMetrics } from "@/features/campaigns/use-campaign-metrics";
+import { creatorDirectory } from "@/features/creators/creator-directory";
 
 import {
 Avatar,
@@ -12,13 +13,14 @@ Metric,
 PageHead,
 } from "@/components/ui";
 import { useImagery } from "@/lib/imagery";
-import { compact,creators,money } from "@/lib/model";
+import { compact,money } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
 export function Dashboard() {
   const { tenant, campaigns, state, has } = useStore();
+  const creators = creatorDirectory(tenant);
   const { reviews, active, totalReach, committed, creatorCount } =
     useCampaignMetrics(campaigns);
   const imagery = useImagery();

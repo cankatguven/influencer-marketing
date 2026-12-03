@@ -10,7 +10,7 @@ export function Avatar({
   size?: number;
   photo?: string;
 }) {
-  return id || photo ? (
+  return photo || (id && !id.includes(":")) ? (
     <img
       className="avatar"
       src={photo ?? `/images/creator-${id}.jpg`}

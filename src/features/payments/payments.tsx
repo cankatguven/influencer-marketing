@@ -14,6 +14,7 @@ TableRow,
 } from "@/components/ui";
 
 import { DownloadCSV } from "@/lib/download";
+import { creatorDirectory } from "@/features/creators/creator-directory";
 
 import {
 AIButton,
@@ -28,7 +29,6 @@ Modal,
 PageHead,
 } from "@/components/ui";
 import {
-creators,
 money,
 now,
 type Campaign,
@@ -39,7 +39,8 @@ import Link from "next/link";
 import { useState } from "react";
 
 export function Payments() {
-  const { campaigns, has, move, log, toast, runAI, busy } = useStore();
+  const { campaigns, tenant, has, move, log, toast, runAI, busy } = useStore();
+  const creators = creatorDirectory(tenant);
   const [filter, setFilter] = useQueryState("filter", "All payments");
   const [search, setSearch] = useQueryState("q", "", { mode: "replace" });
   const [confirm, setConfirm] = useState<{ c: Campaign; p: Participation }[]>(

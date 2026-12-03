@@ -1,5 +1,6 @@
 "use client";
 import { useSessionState } from "@/hooks/use-session-state";
+import { creatorDirectory } from "@/features/creators/creator-directory";
 
 import { Card,CardHeader,Checkbox,Textarea } from "@/components/ui";
 
@@ -14,7 +15,6 @@ Modal,
 } from "@/components/ui";
 import {
 blankParticipation,
-creators,
 money,
 now,
 stageLabel,
@@ -26,6 +26,7 @@ import { useState } from "react";
 
 export function CampaignOutreach({ campaign: c }: { campaign: Campaign }) {
   const { tenant, has, updateCampaign, runAI, busy, log, toast } = useStore();
+  const creators = creatorDirectory(tenant);
   const [channel, setChannel] = useSessionState(`outreach:${c.tenantId}:${c.id}:channel`, "Email");
   const [draft, setDraft] = useSessionState(`outreach:${c.tenantId}:${c.id}:draft`, "");
   const [selected, setSelected] = useSessionState(`outreach:${c.tenantId}:${c.id}:selected`,
@@ -57,10 +58,10 @@ export function CampaignOutreach({ campaign: c }: { campaign: Campaign }) {
     return draft
       .replaceAll("{{first_name}}", cr.name.split(" ")[0])
       .replaceAll("{{category}}", cr.category.toLowerCase())
-      .replaceAll("{{fee}}", money(cr.fee, c.currency));
+      .replaceAll("{{fee}}", cr.fee > 0 ? money(cr.fee, c.currency) : "fee to be agreed");
   }
   function send() {
-    if (!allowed || !targets.length || !draft.trim() || prospective > c.budget)
+    if (!allowed || !targets.length || !draft.trim() || prospective > c.budget || targets.some((cr) => cr.source === "lookup" && cr.fee <= 0))
       return;
     const additions = targets.map((cr) => ({
       ...blankParticipation(cr.id, cr.fee),
@@ -159,7 +160,8 @@ export function CampaignOutreach({ campaign: c }: { campaign: Campaign }) {
               !allowed ||
               !targets.length ||
               !draft.trim() ||
-              prospective > c.budget
+              prospective > c.budget ||
+              targets.some((cr) => cr.source === "lookup" && cr.fee <= 0)
             }
             icon="Eye"
             onClick={() => setPreview(true)}
@@ -191,11 +193,11 @@ export function CampaignOutreach({ campaign: c }: { campaign: Campaign }) {
                       )
                     }
                   />
-                  <Avatar id={cr.id} size={36} />
+                  <Avatar id={cr.source === "lookup" ? undefined : cr.id} name={cr.name} photo={cr.photoUrl ?? undefined} size={36} />
                   <span>
                     <strong>{cr.name}</strong>
                     <small>
-                      {p ? stageLabel[p.stage] : money(cr.fee) + " · Fixed fee"}
+                      {p ? stageLabel[p.stage] : cr.source === "lookup" && cr.fee <= 0 ? "Agree fee in campaign shortlist" : money(cr.fee) + " · Fixed fee"}
                     </small>
                   </span>
                 </label>
@@ -237,9 +239,9 @@ export function CampaignOutreach({ campaign: c }: { campaign: Campaign }) {
           {targets.map((cr) => (
             <div key={cr.id}>
               <div className="inline-group">
-                <Avatar id={cr.id} size={36} />
+                <Avatar id={cr.source === "lookup" ? undefined : cr.id} name={cr.name} photo={cr.photoUrl ?? undefined} size={36} />
                 <strong>{cr.name}</strong>
-                <Badge tone="neutral">{money(cr.fee)}</Badge>
+                <Badge tone="neutral">{cr.fee > 0 ? money(cr.fee) : "Fee TBD"}</Badge>
               </div>
               <pre>{personalize(cr)}</pre>
             </div>
@@ -249,7 +251,7 @@ export function CampaignOutreach({ campaign: c }: { campaign: Campaign }) {
           <Button variant="secondary" onClick={() => setPreview(false)}>
             Keep editing
           </Button>
-          <Button disabled={!allowed} icon="Send" onClick={send}>
+          <Button disabled={!allowed || targets.some((cr) => cr.source === "lookup" && cr.fee <= 0)} icon="Send" onClick={send}>
             Approve terms & send {targets.length} invitations
           </Button>
         </div>

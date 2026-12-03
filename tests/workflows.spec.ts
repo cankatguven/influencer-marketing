@@ -34,6 +34,13 @@ test.afterEach(() => {
 test("all pages render, all images load, responsive layouts remain within the viewport", async ({
   page,
 }) => {
+  await page.route("**/api/creator-lookup/search", async (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ creators: [], total: 0, nextOffset: null, usage: { freeCreatorsLeft: 75, creditsCharged: 0 } }),
+    }),
+  );
   for (const path of [
     "/",
     "/intelligence",
@@ -359,7 +366,7 @@ test("tenant isolation, theme persistence, employee permissions and agent pause"
     .click();
   await expect(page.locator(".app")).toHaveClass(/theme-circuit/);
   await expect(
-    page.getByRole("heading", { name: "Everyday, considered" }),
+    page.getByRole("heading", { name: "Everyday sound, considered" }),
   ).toBeVisible();
   await expect(
     page.getByText("The daily rituals edit", { exact: true }),
@@ -430,11 +437,10 @@ test("tenant isolation, theme persistence, employee permissions and agent pause"
 test("creator filters and search, team custom permissions, new tenant subscription and empty state", async ({
   page,
 }) => {
+  await page.route("**/api/creator-lookup/search", async (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ creators: [{ id: "instagram:maya", name: "Maya Chen", handle: "maya", platform: "instagram", followers: 186000, engagement: 5.8, bio: "Skincare", location: "London, United Kingdom", profileUrl: null, photoUrl: null }], total: 1, nextOffset: null, usage: { freeCreatorsLeft: 65, creditsCharged: 0 } }) }));
   await ready(page, "/creators");
-  await page
-    .locator("#creator-ai")
-    .fill("UK skincare creators on Instagram with 90% real followers");
-  await page.getByRole("button", { name: "Find my people" }).click();
+  await page.getByRole("textbox", { name: "Search creators" }).fill("skincare");
+  await page.getByRole("button", { name: "Search creators", exact: true }).click();
   await expect(page.locator(".creator-card")).toHaveCount(1);
   await expect(page.locator(".creator-name")).toHaveText("Maya Chen");
   await ready(page, "/settings?tab=team");

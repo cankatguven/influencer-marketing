@@ -23,7 +23,8 @@ Modal,
 PageHead,
 } from "@/components/ui";
 import { Select } from "@/components/ui/select";
-import { creators,now,reviewScript,stageLabel,uid } from "@/lib/model";
+import { creatorDirectory } from "@/features/creators/creator-directory";
+import { now,reviewScript,stageLabel,uid } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { useEffect, useState } from "react";
 
@@ -39,6 +40,7 @@ export function Content() {
     log,
     toast,
   } = useStore();
+  const creators = creatorDirectory(tenant);
   const [selected, setSelected] = useConversationSelection();
   const [checks, setChecks] = useState<ReturnType<typeof reviewScript> | null>(
     null,

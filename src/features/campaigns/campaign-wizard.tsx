@@ -21,10 +21,10 @@ PageHead,
 import { Select } from "@/components/ui/select";
 import { TenantLogo } from "@/components/brand/tenant-logo";
 import { OpportunityEvidence } from "@/features/intelligence/opportunity-evidence";
+import { creatorDirectory } from "@/features/creators/creator-directory";
 import { opportunityBrief } from "@/lib/intelligence";
 import {
 compact,
-creators,
 money,
 uid,
 type Campaign,
@@ -39,7 +39,8 @@ import { useSessionState } from "@/hooks/use-session-state";
 import { updateQuery } from "@/hooks/use-navigation-state";
 
 export function CampaignWizard() {
-  const { tenant, has, transact, runAI, busy, log, toast, state } = useStore();
+  const { tenant, has, updateTenant, transact, runAI, busy, log, toast, state } = useStore();
+  const creators = creatorDirectory(tenant);
   const router = useRouter();
   const flow = useFlowNavigation(`campaign:${tenant.id}`, ["essentials", "brief", "creators", "review"]);
   const { key: draftKey, setStep } = flow;
@@ -68,6 +69,7 @@ export function CampaignWizard() {
   const fees = creators
     .filter((c) => selected.includes(c.id))
     .reduce((s, c) => s + c.fee, 0);
+  const needsFee = creators.some((c) => selected.includes(c.id) && c.source === "lookup" && c.fee <= 0);
   const opportunity =
     sourceOpportunity?.productId === productId &&
     sourceOpportunity.market === market
@@ -85,6 +87,8 @@ export function CampaignWizard() {
     if (initialized || flow.completed) return;
     setInitialized(true);
     const query = new URLSearchParams(window.location.search);
+    const handedOff = (query.get("creators") || "").split(",").filter((id) => creators.some((creator) => creator.id === id));
+    if (handedOff.length) setSelected(handedOff);
     const opportunityId = query.get("opportunity");
     const source = state.opportunities?.find(
       (item) => item.id === opportunityId && item.tenantId === tenant.id,
@@ -145,7 +149,7 @@ export function CampaignWizard() {
     return true;
   }
   const maxStep = !title.trim() || !product || !tenant.types.includes(type) || !Number.isFinite(Number(budget)) || Number(budget) <= 0 || !start || !end || end < start
-    ? 0 : brief.trim().length < 80 ? 1 : !selected.length || fees > Number(budget) ? 2 : 3;
+    ? 0 : brief.trim().length < 80 ? 1 : !selected.length || needsFee || fees > Number(budget) ? 2 : 3;
   const step = Math.min(flow.step, maxStep);
   useEffect(() => {
     if (flow.step > maxStep) updateQuery({ step: ["essentials", "brief", "creators", "review"][maxStep] }, "replace");
@@ -158,11 +162,11 @@ export function CampaignWizard() {
       );
       return;
     }
-    if (step === 2 && (!selected.length || fees > Number(budget))) {
+    if (step === 2 && (!selected.length || needsFee || fees > Number(budget))) {
       setError(
         !selected.length
           ? "Choose at least one creator."
-          : "The estimated creator fees exceed your budget. Remove a creator or increase the budget.",
+          : needsFee ? "Enter an agreed fee for each live creator." : "The estimated creator fees exceed your budget. Remove a creator or increase the budget.",
       );
       return;
     }
@@ -175,6 +179,7 @@ export function CampaignWizard() {
       !draft &&
       (!accepted ||
         !selected.length ||
+        needsFee ||
         fees > Number(budget) ||
         brief.length < 80)
     )
@@ -542,22 +547,21 @@ export function CampaignWizard() {
                           )
                         }
                       />
-                      <Avatar id={c.id} size={46} />
+                      <Avatar id={c.source === "lookup" ? undefined : c.id} name={c.name} photo={c.photoUrl ?? undefined} size={46} />
                       <div>
                         <strong>
                           {c.name}
-                          <Badge tone="green">{c.match}% fit</Badge>
+                          {c.source === "lookup" ? <Badge tone="green">Live</Badge> : <Badge tone="green">{c.match}% fit</Badge>}
                         </strong>
                         <span>
                           {c.country} · {compact(c.followers)} followers ·{" "}
-                          {c.engagement}% engagement
+                          {c.source === "lookup" ? c.lookupEngagement === null ? "Engagement unavailable" : `${c.lookupEngagement}% engagement` : `${c.engagement}% engagement`}
                         </span>
                         <small>
-                          {c.quality}% real audience. {c.category} storytelling
-                          with a personal point of view.
+                          {c.source === "lookup" ? "Audience quality and fee are not provided by search." : `${c.quality}% real audience. ${c.category} storytelling with a personal point of view.`}
                         </small>
                       </div>
-                      <b>{money(c.fee)}</b>
+                      {c.source === "lookup" ? <span className="lookup-fee">Agreed fee (EUR)<Input aria-label={`Agreed fee for ${c.name}`} type="number" min="1" step="1" value={c.fee || ""} onClick={(event) => event.stopPropagation()} onChange={(event) => { const fee = Number(event.target.value); updateTenant({ lookupCreators: (tenant.lookupCreators ?? []).map((item) => item.id === c.id ? { ...item, fee: Number.isFinite(fee) && fee > 0 ? fee : 0 } : item) }, "campaigns"); }} /></span> : <b>{money(c.fee)}</b>}
                     </label>
                   ))}
               </div>
@@ -600,9 +604,9 @@ export function CampaignWizard() {
                   .filter((c) => selected.includes(c.id))
                   .map((c) => (
                     <div key={c.id}>
-                      <Avatar id={c.id} size={38} />
+                      <Avatar id={c.source === "lookup" ? undefined : c.id} name={c.name} photo={c.photoUrl ?? undefined} size={38} />
                       <span>{c.name}</span>
-                      <Badge tone="green">{c.match}% fit</Badge>
+                      {c.source === "lookup" ? <Badge tone="green">Live</Badge> : <Badge tone="green">{c.match}% fit</Badge>}
                     </div>
                   ))}
               </div>

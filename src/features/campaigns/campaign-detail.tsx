@@ -26,9 +26,9 @@ Modal,
 } from "@/components/ui";
 import { Select } from "@/components/ui/select";
 import { OpportunityEvidence } from "@/features/intelligence/opportunity-evidence";
+import { creatorDirectory } from "@/features/creators/creator-directory";
 import {
 compact,
-creators,
 money,
 stageLabel,
 type Campaign,
@@ -40,7 +40,8 @@ import { useEffect, useState } from "react";
 import { CampaignOutreach } from "./campaign-outreach";
 
 export function CampaignDetail({ id }: { id: string }) {
-  const { campaigns, tenant, has, updateCampaign, log, toast } = useStore();
+  const { campaigns, tenant, has, updateTenant, updateCampaign, log, toast } = useStore();
+  const creators = creatorDirectory(tenant);
   const imagery = useImagery();
   const c = campaigns.find((c) => c.id === id);
   const [tab, setTab] = useQueryState("tab", "Overview", { values: ["Overview", "Brief", "Creators", "Outreach", "Content", "Results"] });
@@ -432,8 +433,7 @@ export function CampaignDetail({ id }: { id: string }) {
               <h3>A shortlist with purpose</h3>
               <p>
                 {selectedCreators.length} creators ·{" "}
-                {money(selectedCreators.reduce((s, cr) => s + cr.fee, 0))}{" "}
-                estimated fees
+                {selectedCreators.some((cr) => cr.source === "lookup" && cr.fee <= 0) ? "Some fees to be agreed" : `${money(selectedCreators.reduce((s, cr) => s + cr.fee, 0))} estimated fees`}
               </p>
             </div>
             <div className="inline-group">
@@ -445,6 +445,7 @@ export function CampaignDetail({ id }: { id: string }) {
                 disabled={
                   !has("campaigns") ||
                   !selectedCreators.length ||
+                  selectedCreators.some((cr) => cr.source === "lookup" && cr.fee <= 0) ||
                   selectedCreators.reduce((s, cr) => s + cr.fee, 0) > c.budget
                 }
                 icon={c.shortlistApproved ? "Check" : "ShieldCheck"}
@@ -468,22 +469,20 @@ export function CampaignDetail({ id }: { id: string }) {
           </CardHeader>
           {selectedCreators.map((cr) => (
             <div className="shortlist-row" key={cr.id}>
-              <Avatar id={cr.id} size={50} />
+              <Avatar id={cr.source === "lookup" ? undefined : cr.id} name={cr.name} photo={cr.photoUrl ?? undefined} size={50} />
               <div>
                 <strong>
                   {cr.name}
-                  <Badge tone="green">{cr.match}% fit</Badge>
+                  {cr.source !== "lookup" && <Badge tone="green">{cr.match}% fit</Badge>}
                 </strong>
                 <p>
-                  {cr.audience}% local audience · {cr.engagement}% engagement ·{" "}
-                  {cr.quality}% authentic followers
+                  {cr.source === "lookup" ? `${cr.platform} · ${cr.country || "Location unavailable"} · ${cr.lookupEngagement === null ? "Engagement unavailable" : `${cr.lookupEngagement}% engagement`}` : `${cr.audience}% local audience · ${cr.engagement}% engagement · ${cr.quality}% authentic followers`}
                 </p>
                 <span>
-                  {cr.category} storytelling that aligns with a real-life
-                  product routine.
+                  {cr.source === "lookup" ? "Live Creator Lookup profile · audience quality not supplied" : `${cr.category} storytelling that aligns with a real-life product routine.`}
                 </span>
               </div>
-              <strong>{money(cr.fee)}</strong>
+              {cr.source === "lookup" ? <label className="lookup-fee">Agreed fee ({c.currency})<Input aria-label={`Agreed fee for ${cr.name}`} type="number" min="1" step="1" value={cr.fee || ""} onChange={(event) => { const fee = Number(event.target.value); updateTenant({ lookupCreators: (tenant.lookupCreators ?? []).map((item) => item.id === cr.id ? { ...item, fee: Number.isFinite(fee) && fee > 0 ? fee : 0 } : item) }, "campaigns"); }} /></label> : <strong>{money(cr.fee)}</strong>}
               {!c.participants.some((p) => p.creatorId === cr.id) &&
                 has("campaigns") && (
                   <button

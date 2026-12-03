@@ -64,6 +64,8 @@ export type Tenant = {
   knowledge: string;
   markets: string[];
   shortlist: string[];
+  /** Creator Lookup profiles explicitly selected for this local demo. */
+  lookupCreators?: Creator[];
   agents: Record<string, boolean>;
   ruleVersion: number;
   ruleDismissed: boolean;
@@ -85,6 +87,11 @@ export type Creator = {
   bio: string;
   audience: number;
   language: string;
+  source?: "lookup";
+  photoUrl?: string | null;
+  profileUrl?: string | null;
+  lookupEngagement?: number | null;
+  lookupVerified?: boolean | null;
 };
 export type Message = {
   id: string;

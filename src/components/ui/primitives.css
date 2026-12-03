@@ -429,11 +429,14 @@ img {
 }
 .search-box input {
   border: 0;
+  outline: none;
   box-shadow: none !important;
   @apply py-[11px] px-0 w-full text-[11px] bg-transparent;
 }
 .search-box:focus-within {
   @apply border-accent;
+  outline: 3px solid color-mix(in srgb, var(--focus-ring), transparent 65%);
+  outline-offset: 2px;
 }
 .search-box.large {
   @apply py-[4px] px-[14px];

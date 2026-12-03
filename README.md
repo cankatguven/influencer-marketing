@@ -1,6 +1,6 @@
 # dubme — Creator marketing workspace
 
-Bağımsız, yalnızca **Next.js + React + TypeScript** ile geliştirilmiş influencer marketing sunum projesi. Marka–creator ilişkisinin tüm adımları ortak bir demo veri modeli üzerinden çalışır. Ayrı backend, veritabanı, API anahtarı veya harici hesap bağlantısı gerektirmez.
+Bağımsız, **Next.js + React + TypeScript** ile geliştirilmiş influencer marketing sunum projesi. Marka–creator ilişkisinin kampanya akışları demo veri modeli üzerinden çalışır. Creator Lookup bağlantısı, gerçek creator aramasını isteğe bağlı olarak ekler.
 
 ## Kullanım ve sunum rehberleri
 
@@ -27,7 +27,22 @@ npm run build
 npm start
 ```
 
-Fontlar ve fotoğraflar projeye dahildir. Bağımlılıklar kurulduktan sonra demo, internet bağlantısı olmadan çalışır. Geliştirme başlangıcı [Next.js App Router](https://nextjs.org/docs/app/getting-started/installation) yapısını kullanır.
+Fontlar ve fotoğraflar projeye dahildir. Mock kampanya akışları internet bağlantısı olmadan çalışır; canlı creator araması bağlantı ve API anahtarı gerektirir. Geliştirme başlangıcı [Next.js App Router](https://nextjs.org/docs/app/getting-started/installation) yapısını kullanır.
+
+### Creator Lookup canlı arama
+
+`.env.example` dosyasını `.env` olarak kopyalayıp `CREATORLOOKUP_API_KEY` değerini ekleyin. `.env*` dosyaları Git tarafından dışlanır. Anahtarı `NEXT_PUBLIC_` önekiyle tanımlamayın; yalnızca Next.js sunucusundaki `/api/creator-lookup/search` Route Handler sağlayıcıya gönderir.
+
+**Creators → Discover** arama kutusu boş açılır. İlk açılışta yerel demo profilleri gösterilir ve API isteği yapılmaz. Canlı keşif yalnızca kullanıcı Search creators ile arama gönderdiğinde başlar. Kullanıcı arama yaptığında toplam eşleşme sayısı API yanıtındaki `total` değerinden gelir. Infinite scroll 12 profillik gruplarla ilerler (12, 24, 36…). Sağlayıcının sabit 10 profillik sayfaları gerektiği kadar alınır; artan kayıtlar sonraki gruba saklanır. Sonuçların sonu veya kota hatası nedeniyle son grup daha küçük olabilir. Yükleme sırasında kart/liste iskeletleri gösterilir.
+
+Başarılı aramalar ve yüklenen sonraki sayfalar `localStorage` içinde 72 saat, en fazla 12 arama olarak saklanır. Eski oturum önbelleği otomatik taşınır. Aynı arama tekrarlandığında önbellek kullanılır; sayfa yenilendiğinde demo açılışına dönülür ve API çağrılmaz; **Refresh live results** açıkça yeni veri ister. Hata mevcut sonuçları silmez. Limit dolunca yeni istekler belirtilen yenilenme saatine kadar durur; canlı kayıt yoksa 16 yerel demo profilinden devam edilir. Canlı ve demo profilleri tek grid içinde gösterilir; kaydırma hatası listenin sonunda görünür. Yeni bir arama başarısız olursa sorguya uyan demo profilleri, eşleşme yoksa açıkça öneri olarak belirtilen demo profilleri gösterilir. Başarılı arama boş sonuç döndürürse ilgisiz demo sonuçları eklenmez. Demo ve sağlayıcı profilleri etiketleriyle ayırt edilir.
+
+Seçilen profiller kısa listeye veya kampanyaya eklenebilir. Bu seçimler sıfırlanabilir yerel demo workspace verisinde tutulur; Creator Lookup'a yazılmaz. **Reset presentation data**, kısa liste/kampanya düzenlemelerini sıfırlar, sunum için kaydedilmiş geçici keşif sonuçlarını korur. Canlı arama sonucu platform onayını sağlar; ücret ve kitle kalitesi sağlamaz. Kampanya daveti için ücret demo içinde girilir. İletişim bilgisi açma ve export yapılmaz.
+
+Sunum için aynı tarayıcı profilini ve aynı adresi (ör. `http://localhost:3000`) kullanın. Eski canlı kayıtları taşıması için mevcut Creators sekmesini bir kez açın; tarayıcı site verilerini temizlemeyin. Fotoğraf URL'lerinin sağlayıcıda süresi dolabilir; yüklenemeyen fotoğraf için isim avatarı gösterilir. Demo fotoğrafları yereldir.
+
+Sağlayıcının günlük ücretsiz kotası 75 dönen profildir; 24 saatlik kayan pencere yerine **00:00 UTC / Türkiye saatiyle 03:00** yenilenir. Ücretli kullanım açıksa ücretsiz kota sonrası kredi harcanabilir. 200 test kredisi bulunması tek başına ücretli API kullanımının açık olduğu anlamına gelmez. Güncel kurallar için [Creator Lookup API dokümanı](https://creatorlookup.com/docs/api).
+
 
 ## Sunuma hızlı başlangıç
 
@@ -36,7 +51,7 @@ Arayüz İngilizcedir. Başlangıç tarihi, karşılaştırılabilir bir sunum s
 Başlangıçta üç bağımsız marka bulunur:
 
 - **Aurelia:** Beauty & wellness; senaryo, içerik ve ödeme aşamalarında hazır örnekler.
-- **North Studio:** Fashion & lifestyle; farklı ürün kataloğu ve yalnızca Fixed kampanya tercihi.
+- **North Studio:** Technology & electronics; farklı ürün kataloğu ve yalnızca Fixed kampanya tercihi.
 - **Cosnova:** Alternatif müşteri teması ve ayrı kampanya örneği.
 
 Sol alttaki **Presentation guide** ana akışı açıklar. Aynı paneldeki **Reset presentation data**, tarayıcıdaki düzenlemeleri kaldırıp başlangıç senaryosunu geri getirir.

@@ -11,6 +11,7 @@ Textarea,
 
 import { TenantLogo } from "@/components/brand/tenant-logo";
 import { MediaPreview } from "@/components/media/media-preview";
+import { creatorDirectory } from "@/features/creators/creator-directory";
 import {
 AIButton,
 AIResult,
@@ -23,7 +24,6 @@ Modal,
 PageHead,
 } from "@/components/ui";
 import {
-creators,
 money,
 now,
 reviewScript,
@@ -47,8 +47,9 @@ export function CreatorTask({
 }) {
   const { state, move, patchParticipation, runAI, busy, log, toast } =
     useStore();
-  const creator = creators.find((cr) => cr.id === p.creatorId)!;
   const brand = state.tenants.find((t) => t.id === c.tenantId)!;
+  const creators = creatorDirectory(brand);
+  const creator = creators.find((cr) => cr.id === p.creatorId)!;
   const draftKey = `creator:${c.tenantId}:${c.id}:${p.creatorId}:${p.stage}:${p.version}`;
   const [script, setScript] = useSessionState(`${draftKey}:script`, p.script);
   const [checks, setChecks] = useState<ReturnType<typeof reviewScript> | null>(

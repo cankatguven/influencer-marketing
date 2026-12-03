@@ -14,8 +14,9 @@ Icon,
 PageHead,
 } from "@/components/ui";
 import { Select } from "@/components/ui/select";
+import { creatorDirectory } from "@/features/creators/creator-directory";
 import { useImagery } from "@/lib/imagery";
-import { creators,money,now,stageLabel,uid } from "@/lib/model";
+import { money,now,stageLabel,uid } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { useRouter } from "next/navigation";
 
@@ -32,6 +33,7 @@ export function Inbox() {
     toast,
     transact,
   } = useStore();
+  const creators = creatorDirectory(tenant);
   const imagery = useImagery();
   const router = useRouter();
   const [search, setSearch] = useQueryState("q", "", { mode: "replace" });

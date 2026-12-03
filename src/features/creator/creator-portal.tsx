@@ -5,7 +5,8 @@ import { Card,Input,TabBar } from "@/components/ui";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { Avatar,Badge,Button,Empty,Field,Icon } from "@/components/ui";
 import { Select } from "@/components/ui/select";
-import { creators,money,stageLabel,type Campaign } from "@/lib/model";
+import { creatorDirectory } from "@/features/creators/creator-directory";
+import { money,stageLabel,type Campaign } from "@/lib/model";
 import { coverImage } from "@/lib/imagery";
 import { useStore } from "@/lib/store";
 import Link from "next/link";
@@ -15,6 +16,7 @@ import { CreatorTask } from "./creator-task";
 
 export function CreatorPortal() {
   const { state, transact, toast } = useStore();
+  const creators = state.tenants.flatMap((tenant) => creatorDirectory(tenant)).filter((creator, index, all) => all.findIndex((item) => item.id === creator.id) === index);
   const router = useRouter();
   const path = usePathname();
   const [previewCreator] = useQueryState("as", state.activeCreator, { values: creators.map((c) => c.id) });
@@ -94,7 +96,7 @@ export function CreatorPortal() {
             Brand workspace
             <Icon name="ArrowUpRight" size={15} />
           </button>
-          <Avatar id={creator.id} size={35} />
+          <Avatar id={creator.id} name={creator.name} photo={creator.photoUrl ?? undefined} size={35} />
         </div>
       </header>
       {path === "/creator/join" ? (

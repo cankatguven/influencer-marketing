@@ -6,7 +6,7 @@ import { BrandMark } from "@/components/brand/brand-mark";
 import { TenantLogo } from "@/components/brand/tenant-logo";
 import { memberPhoto } from "@/lib/avatars";
 import { useResolvedScheme } from "@/design-system/use-color-scheme";
-import { creators } from "@/lib/model";
+import { creatorDirectory } from "@/features/creators/creator-directory";
 import { useStore } from "@/lib/store";
 import Link from "next/link";
 import { usePathname,useRouter } from "next/navigation";
@@ -25,6 +25,7 @@ const navigation = [
 export function AppShell({ children }: { children: ReactNode }) {
   const { state, tenant, campaigns, ready, transact, notice, reset, busy } =
     useStore();
+  const creators = creatorDirectory(tenant);
   const path = usePathname();
   const router = useRouter();
   const [workspaceMenu, setWorkspaceMenu] = useState(false);
@@ -393,7 +394,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={c.id}
                   onClick={() => navigate("/creators?profile=" + c.id)}
                 >
-                  <Avatar id={c.id} size={30} />
+                  <Avatar id={c.id} name={c.name} photo={c.photoUrl ?? undefined} size={30} />
                   <span>
                     {c.name}
                     <small>@{c.handle}</small>
@@ -505,7 +506,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="demo-note">
           <Icon name="Info" size={17} />
           <p>
-            All people, performance metrics and AI outputs are illustrative.
+            Demo profiles and AI outputs are illustrative. Creator Lookup profiles use saved or live provider data.
             Messages, signatures, subscriptions and payouts stay inside this
             demo. Use the workspace and team menus to preview tenant isolation
             and permissions.
@@ -529,7 +530,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         open={resetConfirm}
         onClose={() => setResetConfirm(false)}
         title="Start with a clean workspace?"
-        description="This removes demo edits, new campaigns and workspaces in this browser. The original sample scenario will be restored."
+        description="This removes demo edits, new campaigns and workspaces in this browser. The original sample scenario will be restored. Saved discovery results remain available for your presentation."
       >
         <div className="dialog-actions">
           <Button variant="secondary" onClick={() => setResetConfirm(false)}>

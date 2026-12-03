@@ -2,44 +2,35 @@
 @reference "../../design-system/tailwind.css";
 /* Feature-specific composition. Shared tokens and controls live in design-system/ and components/ui/. */
 /* Discovery */
-.discovery-prompt {
-  @apply flex items-center gap-[18px] p-[24px] bg-ai-soft border border-solid border-ai-border rounded-md mb-[25px];
+.lookup-card-avatar { @apply grid w-full h-full bg-accent-soft text-accent-text text-[64px]; place-items: center; }
+.lookup-profile-photo { @apply flex items-center justify-center bg-surface-soft rounded-md border border-solid border-line; height: min(360px, 42vh); place-items: center; overflow: hidden; }
+.lookup-profile-photo img { @apply block h-full w-full min-h-0 min-w-0 object-contain; }
+.lookup-profile-photo ~ .source-note { @apply leading-[1.7] mb-[16px]; }
+.lookup-profile-photo ~ .text-link { @apply mb-[20px]; }
+.discovery-source { @apply flex flex-wrap items-center justify-between gap-[10px] text-[10px] text-muted; }
+.discovery-source .text-link { @apply text-[10px]; }
+.discovery-notice { @apply flex items-start gap-[12px] border border-solid border-line rounded-md bg-surface-soft p-[18px] my-[22px]; }
+.discovery-notice > svg { @apply text-muted shrink-0 mt-[2px]; }
+.discovery-notice > div { @apply flex-1; }
+.discovery-notice strong { @apply text-[12px] text-ink; }
+.discovery-notice p { @apply text-[11px] text-muted leading-[1.7] mt-[5px]; }
+.discovery-notice .btn { @apply text-[10px] shrink-0; }
+.discovery-loading-more { @apply mt-[19px]; }
+.discovery-end { @apply text-center text-[11px] text-muted py-[24px]; }
+.discovery-sentinel { height: 1px; }
+.creator-list-skeletons { @apply border border-solid border-line rounded-md overflow-hidden bg-surface; }
+.creator-list-skeleton { @apply grid items-center gap-[20px] p-[20px] border-b border-solid border-line; grid-template-columns: 38px 2fr 1fr 1fr 1fr; }
+.creator-list-skeleton > .skeleton-block { @apply w-[38px] h-[38px] rounded-full; }
+.creator-table-avatar { @apply block w-[38px] h-[38px] shrink-0 rounded-full overflow-hidden; }
+.creator-table-avatar img { @apply w-full h-full object-cover; }
+.creator-table-avatar .lookup-card-avatar { @apply text-[12px]; }
+@media (max-width: 600px) {
+  .discovery-notice { flex-wrap: wrap; }
+  .discovery-notice .btn { margin-left: 30px; }
 }
-.discovery-ai-mark {
-  @apply h-[49px] w-[49px] rounded-lg grid;
-  place-items: center;
-  @apply bg-ai-soft text-ai shrink-0;
-}
-.discovery-input {
-  flex: 1;
-  @apply min-w-0;
-}
-.discovery-input label {
-  @apply text-[13px] font-[500] text-ai;
-}
-.discovery-input input {
-  @apply block w-full pt-[8px] px-0 pb-0;
-  outline: 0;
-  box-shadow: none;
-  border: 0;
-  background: none;
-  @apply text-[11px] text-ai-text;
-}
-.discovery-input input::placeholder {
-  @apply text-ai-text;
-}
-.discovery-prompt .btn-ai {
-  @apply bg-ai text-on-ai border-ai-border text-[10px] py-[11px] px-[14px];
-}
-.extracted-filters {
-  @apply flex items-center gap-[8px] py-[12px] px-[16px] border border-solid border-ai-border rounded-control bg-ai-light text-[10px] text-ai-text mb-[20px] flex-wrap;
-}
-.extracted-filters small {
-  @apply ml-auto text-[10px] text-muted;
-}
-.extracted-filters .badge {
-  @apply text-[10px];
-}
+.lookup-fee { @apply grid gap-[6px] text-[10px] text-muted; }
+.lookup-fee input { @apply w-[110px] text-[12px]; }
+
 .creator-toolbar .search-box {
   flex: 1;
   @apply max-w-[350px];
@@ -60,16 +51,6 @@
 }
 .view-switch button.active {
   @apply bg-accent-soft text-accent-text;
-}
-.expanded-filters {
-  @apply flex gap-[25px] items-center bg-surface-muted border border-solid border-line rounded-sm py-[6px] px-[20px] my-[15px] mx-0;
-}
-.expanded-filters .field {
-  flex: 1;
-  @apply my-[10px] mx-0;
-}
-.expanded-filters .field input {
-  @apply h-[25px];
 }
 .results-heading {
   @apply flex items-center justify-between mt-[23px] mx-0 mb-[17px] text-[10px] text-text;
@@ -102,6 +83,24 @@
 .creator-card.is-selected {
   @apply border-accent;
   box-shadow: 0 0 0 1px var(--accent-border);
+}
+.creator-card-skeleton:hover { transform: none; box-shadow: none; }
+.skeleton-block,
+.skeleton-line {
+  background: linear-gradient(100deg, var(--surface-soft) 20%, var(--accent-soft) 50%, var(--surface-soft) 80%);
+  background-size: 200% 100%;
+  animation: creator-skeleton-shimmer 1.5s ease-in-out infinite;
+}
+.skeleton-line { @apply h-[10px] rounded-xs; }
+.skeleton-name { @apply w-[62%] h-[14px]; }
+.skeleton-handle { @apply w-[38%] mt-[8px]; }
+.skeleton-location { @apply w-[55%] mt-[14px]; }
+.skeleton-stat { @apply w-[70%] h-[13px]; }
+.skeleton-label { @apply w-[58%] mt-[8px]; }
+.skeleton-footer { @apply w-[34%]; }
+@keyframes creator-skeleton-shimmer { to { background-position-x: -200%; } }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block, .skeleton-line { animation: none; }
 }
 .creator-photo {
   @apply relative h-[190px] overflow-hidden bg-accent-soft;
@@ -215,11 +214,6 @@
 .selection-bar .btn {
   @apply text-[10px];
 }
-.profile-banner {
-  @apply w-full h-[260px] rounded-md;
-  object-position: 50% 30%;
-  filter: saturate(0.7);
-}
 .profile-heading {
   @apply flex justify-between items-center my-[20px] mx-0;
 }
@@ -249,41 +243,6 @@
 }
 .profile-stats span {
   @apply block text-[10px] text-text mt-[6px];
-}
-.profile-stats + .ai-result {
-  @apply mt-[20px];
-}
-.profile-stats + .ai-result .ai-result-title {
-  @apply text-[10px];
-}
-.profile-stats + .ai-result p {
-  @apply text-[11px];
-}
-.audience-bar {
-  @apply my-[20px] mx-0;
-}
-.audience-bar > div:first-child {
-  @apply flex justify-between text-[10px] text-text mb-[8px];
-}
-.audience-bar .progress {
-  @apply h-[5px];
-}
-.audience-bar .progress > span {
-  @apply bg-accent-mid;
-}
-.profile-rate {
-  @apply flex items-center justify-between;
-  border-block: 1px solid var(--line);
-  @apply my-[25px] mx-0 py-[20px] px-0;
-}
-.profile-rate h3 {
-  @apply text-[12px];
-}
-.profile-rate p {
-  @apply text-[10px] text-text mt-[5px];
-}
-.profile-rate > strong {
-  @apply text-[22px] text-ink font-[500];
 }
 .compare-grid {
   @apply grid gap-[20px];
@@ -338,3 +297,6 @@
 .data-table .badge {
   @apply text-[10px];
 }
+
+.creator-source-lookup { @apply bg-accent-soft text-accent-text border-accent-border; }
+.creator-source-demo { @apply bg-surface text-muted border-line; }
