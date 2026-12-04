@@ -37,7 +37,7 @@
   @apply gap-[16px] my-[25px] mx-0;
 }
 .persona-card {
-  @apply relative flex flex-col text-left overflow-hidden border border-solid border-line rounded-md bg-surface text-ink p-0;
+  @apply relative flex flex-col text-left overflow-hidden border border-solid border-line rounded-[12px] bg-surface text-ink p-0;
   font-family: var(--font-body);
   transition:
     border-color 0.18s,

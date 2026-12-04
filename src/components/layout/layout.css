@@ -4,10 +4,11 @@
 /* Workspace shell */
 .sidebar {
   @apply w-[226px] fixed;
+  --sidebar-inset: 18px;
   inset: 0 auto 0 0;
   @apply bg-surface;
   border-right: 1px solid var(--line);
-  @apply flex flex-col pt-[22px] px-[16px] pb-0 z-[40];
+  @apply flex flex-col pt-[15px] px-[16px] pb-0 z-[40];
   height: 100dvh;
 }
 .sidebar::before {
@@ -15,20 +16,30 @@
   @apply pointer-events-none absolute;
   inset: 0 0 auto 0;
   height: 112px;
-  z-index: -1;
-  background: radial-gradient(circle at 1px 1px, var(--line-strong) 1px, transparent 0) 0 0 / 12px 12px;
-  -webkit-mask-image: radial-gradient(ellipse 130px 100px at 100% 0%, #000 0%, transparent 100%);
-  mask-image: radial-gradient(ellipse 130px 100px at 100% 0%, #000 0%, transparent 100%);
+  z-index: 0;
+  background: radial-gradient(circle at 1px 1px, var(--line-strong) 1px, transparent 0) 0 7px / 12px 12px;
+  -webkit-mask-image: radial-gradient(ellipse 145px 95px at 100% 0%, #000 0%, transparent 100%);
+  mask-image: radial-gradient(ellipse 145px 95px at 100% 0%, #000 0%, transparent 100%);
 }
 .brand {
   @apply inline-flex items-center text-accent-deep leading-[1] shrink-0;
 }
 .sidebar > .brand {
-  @apply mt-0 mx-[12px] mb-[18px] self-start;
+  @apply relative z-[1] mt-0 mb-[15px] self-stretch rounded-[10px];
+  height: 56px;
+  padding-inline: var(--sidebar-inset);
+  transition: background-color 160ms ease;
+}
+.sidebar > .brand:hover {
+  @apply bg-surface-soft;
+}
+.sidebar > .brand:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 .sidebar > .brand .brand-mark {
-  width: 58px;
-  height: 52px;
+  width: 43px;
+  height: 39px;
 }
 .brand-mark {
   display: block;
@@ -149,12 +160,16 @@
   }
 }
 @media (max-height: 640px) {
+  .sidebar {
+    padding-top: 12px;
+  }
   .sidebar > .brand {
     @apply mb-[10px];
+    height: 48px;
   }
   .sidebar > .brand .brand-mark {
-    width: 44px;
-    height: 40px;
+    width: 38px;
+    height: 35px;
   }
 }
 .plan-card {

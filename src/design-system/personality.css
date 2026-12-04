@@ -101,7 +101,8 @@ kbd {
   border-color: var(--line);
 }
 .theme-essential .overview-hero:before {
-  background: radial-gradient(circle at 1px 1px, var(--line-strong) 1px, transparent 0) 0 0 / 18px 18px;
+  /* Anchor the last dot to the right: 6px to its centre, 5px to its edge. */
+  background: radial-gradient(circle at 12px 9px, var(--line-strong) 1px, transparent 0) right top / 18px 18px;
   mask-image: linear-gradient(90deg, transparent 30%, #000 80%);
 }
 .theme-essential .orb-one {
