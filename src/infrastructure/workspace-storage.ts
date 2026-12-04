@@ -29,6 +29,14 @@ export function loadWorkspace(): AppState | null {
   for (const tenant of parsed.tenants) tenant.theme = normalizeTheme(tenant.theme);
   // Refresh the original demo catalogues without discarding products added by the user.
   const demo = initialState();
+  // Add the new Cosnova demo campaign once to existing local workspaces.
+  const cosnova = parsed.tenants.find((item: { id: string }) => item.id === "cosnova");
+  if (cosnova && cosnova.demoCampaignRevision !== 1) {
+    const campaign = demo.campaigns.find((item) => item.id === "cosnova-blush");
+    if (campaign && !parsed.campaigns.some((item: { id: string }) => item.id === campaign.id))
+      parsed.campaigns.push(campaign);
+    cosnova.demoCampaignRevision = 1;
+  }
   const migratedDemo = new Set<string>();
   for (const id of ["north", "cosnova"]) {
     const tenant = parsed.tenants.find((item: { id: string }) => item.id === id);

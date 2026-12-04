@@ -1,6 +1,6 @@
-import { agents,permissions } from "@/domain/config";
-import type { AppState,Tenant,Theme } from "@/domain/types";
-import { blankParticipation,sampleScript } from "@/domain/workflow";
+import { agents, permissions } from "@/domain/config";
+import type { AppState, Tenant, Theme } from "@/domain/types";
+import { blankParticipation, sampleScript } from "@/domain/workflow";
 function makeTenant(
   id: string,
   name: string,
@@ -109,7 +109,8 @@ export function initialState(): AppState {
       category: "Technology",
       price: 189,
       trend: 24,
-      description: "A clean, compact smartwatch for everyday notifications and routines.",
+      description:
+        "A clean, compact smartwatch for everyday notifications and routines.",
     },
     {
       id: "north-earbuds",
@@ -133,7 +134,8 @@ export function initialState(): AppState {
       category: "Technology",
       price: 79,
       trend: 21,
-      description: "A small wireless speaker designed for flexible everyday listening.",
+      description:
+        "A small wireless speaker designed for flexible everyday listening.",
     },
   ];
   north.demoCatalogueRevision = 1;
@@ -166,7 +168,8 @@ export function initialState(): AppState {
       category: "Beauty",
       price: 10,
       trend: 27,
-      description: "A black mascara for a defined lash look; show the application honestly.",
+      description:
+        "A black mascara for a defined lash look; show the application honestly.",
     },
     {
       id: "palette",
@@ -182,10 +185,12 @@ export function initialState(): AppState {
       category: "Beauty",
       price: 12,
       trend: 19,
-      description: "A cherry red and soft pink polish pairing for playful everyday colour.",
+      description:
+        "A cherry red and soft pink polish pairing for playful everyday colour.",
     },
   ];
   cosnova.demoCatalogueRevision = 1;
+  cosnova.demoCampaignRevision = 1;
   cosnova.knowledge =
     "Cosnova celebrates expressive, approachable beauty. Tone: playful, inclusive and honest. Show real shades, textures and application in natural light. Avoid unsubstantiated performance or treatment claims. Paid posts must include #ad.";
   const base = {
@@ -429,6 +434,30 @@ export function initialState(): AppState {
         ],
         reach: 86400,
         engagement: 6.2,
+      },
+      {
+        ...base,
+        id: "cosnova-blush",
+        tenantId: "cosnova",
+        title: "Colour in the everyday",
+        status: "Draft",
+        productId: "blush",
+        product: "Soft Flush Cream Blush",
+        market: "Germany",
+        cover: "campaign-cosnova-blush",
+        budget: 12000,
+        start: "2026-12-08",
+        end: "2027-01-08",
+        objective: "Awareness",
+        deliverable: "1 TikTok video + 2 Instagram Stories",
+        brief:
+          "Show the soft coral shade and cream texture of Soft Flush Cream Blush in natural light. Share an honest everyday application and a playful look that feels like you. Include #ad at the beginning and avoid unverified wear or skin claims.",
+        selected: [],
+        participants: [],
+        briefApproved: false,
+        shortlistApproved: false,
+        reach: 0,
+        engagement: 0,
       },
     ],
     decisions: [

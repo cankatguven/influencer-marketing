@@ -61,6 +61,7 @@ export type Tenant = {
   members: Member[];
   products: Product[];
   demoCatalogueRevision?: number;
+  demoCampaignRevision?: number;
   knowledge: string;
   markets: string[];
   shortlist: string[];

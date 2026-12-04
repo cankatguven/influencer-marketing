@@ -76,6 +76,7 @@ const coverSlots: Record<string, number> = {
 const root = (theme: Theme) => `/images/personas/${theme}`;
 
 export function coverImage(theme: Theme, cover: string) {
+  if (cover === "campaign-cosnova-blush") return "/images/products/cosnova-blush.jpg";
   return `${root(theme)}/cover-${coverSlots[cover] ?? 1}.jpg`;
 }
 

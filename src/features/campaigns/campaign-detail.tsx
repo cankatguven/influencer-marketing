@@ -38,6 +38,7 @@ import { useStore } from "@/lib/store";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CampaignOutreach } from "./campaign-outreach";
+import { CampaignCreatorSuggestions } from "./campaign-creator-suggestions";
 
 export function CampaignDetail({ id }: { id: string }) {
   const { campaigns, tenant, has, updateTenant, updateCampaign, log, toast } = useStore();
@@ -467,6 +468,10 @@ export function CampaignDetail({ id }: { id: string }) {
               </Button>
             </div>
           </CardHeader>
+          <CampaignCreatorSuggestions
+            campaign={c}
+            product={tenant.products.find((product) => product.id === c.productId)}
+          />
           {selectedCreators.map((cr) => (
             <div className="shortlist-row" key={cr.id}>
               <Avatar id={cr.source === "lookup" ? undefined : cr.id} name={cr.name} photo={cr.photoUrl ?? undefined} size={50} />

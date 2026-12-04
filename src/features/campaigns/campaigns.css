@@ -299,6 +299,60 @@
   @apply flex items-center gap-[16px] py-[22px] px-[24px];
   border-top: 1px solid var(--line);
 }
+.campaign-suggestions {
+  @apply mx-[24px] my-[20px] overflow-hidden rounded-md border border-solid border-ai-soft bg-surface-soft;
+}
+.campaign-suggestions-heading {
+  @apply flex items-center justify-between gap-[18px] p-[18px];
+}
+.campaign-suggestions-heading h3 {
+  @apply mt-[6px] text-[16px] text-ink;
+}
+.campaign-suggestions-heading p,
+.campaign-suggestions-empty,
+.campaign-suggestions-note {
+  @apply mt-[6px] text-[11px] leading-[1.6] text-muted;
+}
+.campaign-suggestions-list {
+  @apply border-t border-solid border-line;
+}
+.campaign-suggestion {
+  @apply flex items-center gap-[14px] px-[18px] py-[14px];
+}
+.campaign-suggestion + .campaign-suggestion {
+  @apply border-t border-solid border-line;
+}
+.campaign-suggestion > div {
+  flex: 1;
+  min-width: 0;
+}
+.campaign-suggestion strong {
+  @apply text-[12px] text-ink;
+}
+.campaign-suggestion p,
+.campaign-suggestion small {
+  @apply block mt-[4px] text-[10px] leading-[1.5] text-muted;
+}
+.campaign-suggestions-loading,
+.campaign-suggestions-empty,
+.campaign-suggestions-note {
+  @apply flex items-center gap-[8px] px-[18px] pb-[16px];
+}
+.campaign-suggestions-loading {
+  @apply text-[11px] text-ai-text;
+}
+.campaign-suggestions-note {
+  @apply border-t border-solid border-line pt-[12px];
+}
+@media (max-width: 700px) {
+  .campaign-suggestions-heading,
+  .campaign-suggestion {
+    @apply flex-wrap;
+  }
+  .campaign-suggestion > div {
+    flex-basis: calc(100% - 60px);
+  }
+}
 .shortlist-row > div {
   flex: 1;
 }
