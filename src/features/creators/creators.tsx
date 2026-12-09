@@ -311,6 +311,7 @@ function CreatorDiscovery() {
         </div>
         <Select
           aria-label="Platform filter"
+          className="toolbar-platform"
           value={platform}
           onChange={(e) => setPlatform(e.target.value)}
         >
@@ -320,12 +321,14 @@ function CreatorDiscovery() {
         </Select>
         <Select
           aria-label="Followers filter"
+          className="toolbar-followers"
           value={main.followers}
           onChange={(e) => setMain({ ...main, followers: e.target.value })}
           options={followerRanges}
         />
         <Select
           aria-label="Average views filter"
+          className="toolbar-views"
           value={main.views}
           onChange={(e) => setMain({ ...main, views: e.target.value })}
           options={viewMinimums}
@@ -337,7 +340,12 @@ function CreatorDiscovery() {
           onMarketChange={setCountry}
           onChange={setAdvanced}
         />
-        <Button type="submit" icon="Search" disabled={!!discovery.loading}>
+        <Button
+          type="submit"
+          icon="Search"
+          className="toolbar-submit"
+          disabled={!!discovery.loading}
+        >
           {discovery.loading === "initial" ? "Searching…" : "Search creators"}
         </Button>
         <div className="view-switch">
