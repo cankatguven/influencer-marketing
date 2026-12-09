@@ -41,13 +41,18 @@ async function seedLegacy(page: Page) {
         platform: "instagram",
         market: "United Kingdom",
         keyword: "skincare",
-        minFollowers: 10000,
-        maxFollowers: 500000,
+        individualsOnly: true,
       },
       result: { ...result(0, 1, 922), nextOffset: null },
       savedAt: Date.now() - 24 * 60 * 60 * 1000,
     },
   );
+}
+
+async function searchInMarket(page: Page, market: string) {
+  await page.getByRole("button", { name: "Filters" }).click();
+  await selectOption(page.getByRole("combobox", { name: "Location" }), market);
+  await page.getByRole("button", { name: "Show creators", exact: true }).click();
 }
 
 test("saved live profiles survive migration, reload and presentation reset; shortlist and campaign still work", async ({
@@ -81,10 +86,7 @@ test("saved live profiles survive migration, reload and presentation reset; shor
     "solid",
   );
   await input.fill("skincare");
-  await selectOption(page.getByLabel("Market filter"), "United Kingdom");
-  await page
-    .getByRole("button", { name: "Search creators", exact: true })
-    .click();
+  await searchInMarket(page, "United Kingdom");
   await expect(
     page.getByRole("button", { name: /Discover creators\s*922/ }),
   ).toBeVisible();
@@ -142,10 +144,7 @@ test("saved live profiles survive migration, reload and presentation reset; shor
   await page.goto("/creators");
   await expect(card).toHaveCount(0);
   await input.fill("skincare");
-  await selectOption(page.getByLabel("Market filter"), "United Kingdom");
-  await page
-    .getByRole("button", { name: "Search creators", exact: true })
-    .click();
+  await searchInMarket(page, "United Kingdom");
   await expect(card).toBeVisible();
   expect(requests).toBe(0);
   await page.getByRole("button", { name: /Your shortlist/ }).click();
@@ -308,4 +307,61 @@ test("quota on explicit search falls back to local demo creators and prevents re
       () => document.documentElement.scrollWidth <= innerWidth + 1,
     ),
   ).toBe(true);
+});
+
+test("toolbar and filter panel send every selected filter in one request", async ({
+  page,
+}) => {
+  const bodies: Record<string, unknown>[] = [];
+  await page.route("**/api/creator-lookup/search", async (route) => {
+    bodies.push(route.request().postDataJSON());
+    await route.fulfill({ status: 200, json: result(0, 10, 10) });
+  });
+  await page.goto("/creators");
+  await page
+    .getByRole("textbox", { name: "Search creators" })
+    .fill("morning routine, skincare");
+  await page.getByRole("button", { name: "Captions", exact: true }).click();
+  await selectOption(page.getByLabel("Followers filter"), "10000-50000");
+  await selectOption(page.getByLabel("Average views filter"), "10000");
+  await page.getByRole("button", { name: "Filters" }).click();
+  const panel = page.getByRole("dialog", { name: "More filters" });
+  await selectOption(panel.getByRole("combobox", { name: "Location", exact: true }), "Germany");
+  await selectOption(panel.getByRole("combobox", { name: "Language", exact: true }), "de");
+  await selectOption(panel.getByRole("combobox", { name: "Gender", exact: true }), "FEMALE");
+  await selectOption(panel.getByRole("combobox", { name: "Age", exact: true }), "25-34");
+  await selectOption(panel.getByRole("combobox", { name: "Engagement rate", exact: true }), "3");
+  await selectOption(panel.getByRole("combobox", { name: "Account type", exact: true }), "CREATOR");
+  await panel.getByPlaceholder("@handle").fill("@sample.0");
+  await panel.getByRole("switch", { name: "Verified only" }).click();
+  await panel.getByRole("switch", { name: "Public email" }).click();
+  await page.screenshot({ path: "/private/tmp/dubme-discovery-filters.png" });
+  await panel.getByRole("button", { name: "Show creators", exact: true }).click();
+  await expect(panel).toBeHidden();
+  await expect(page.locator(".creator-source-lookup")).toHaveCount(10);
+  expect(bodies).toHaveLength(1);
+  expect(bodies[0]).toEqual({
+    platform: "instagram",
+    market: "Germany",
+    keyword: "morning routine, skincare",
+    keywordScope: "captions",
+    minFollowers: 10000,
+    maxFollowers: 50000,
+    minViews: 10000,
+    individualsOnly: true,
+    language: "de",
+    gender: "FEMALE",
+    minAge: 25,
+    maxAge: 34,
+    minEngagement: 3,
+    accountType: "CREATOR",
+    similarTo: "sample.0",
+    verifiedOnly: true,
+    emailRequired: true,
+    offset: 0,
+  });
+  await expect(page.getByRole("button", { name: /Filters\s*9/ })).toBeVisible();
+  await expect(page.locator(".discovery-source")).toContainText(
+    "10K–50K followers",
+  );
 });

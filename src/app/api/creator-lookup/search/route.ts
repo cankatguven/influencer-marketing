@@ -50,6 +50,152 @@ function creatorFromProvider(value: unknown): LookupCreator | null {
   };
 }
 
+const languageCode = /^[a-z]{2}$/;
+const handlePattern = /^[A-Za-z0-9._-]{1,60}$/;
+
+function optionalInt(value: unknown, min: number, max: number) {
+  if (value === undefined) return undefined;
+  return Number.isInteger(value) &&
+    (value as number) >= min &&
+    (value as number) <= max
+    ? (value as number)
+    : null;
+}
+
+function optionalBool(value: unknown) {
+  if (value === undefined) return undefined;
+  return typeof value === "boolean" ? value : null;
+}
+
+function optionalEnum<T extends string>(value: unknown, allowed: readonly T[]) {
+  if (value === undefined || value === "") return undefined;
+  return allowed.includes(value as T) ? (value as T) : null;
+}
+
+function keywords(value: string) {
+  return [
+    ...new Set(
+      value
+        .split(",")
+        .map((term) => term.trim())
+        .filter(Boolean),
+    ),
+  ].slice(0, 10);
+}
+
+/** Validates the app's filter shape and maps it to the provider's search_creators body. */
+function providerFilters(input: unknown) {
+  if (!input || typeof input !== "object") return null;
+  const raw = input as Record<string, unknown>;
+  const platform = raw.platform as LookupPlatform;
+  const { market, keyword, offset } = raw;
+  const scope = optionalEnum(raw.keywordScope, ["bio", "captions"] as const);
+  const minFollowers = optionalInt(raw.minFollowers, 0, 1_000_000_000);
+  const maxFollowers = optionalInt(raw.maxFollowers, 0, 1_000_000_000);
+  const minViews = optionalInt(raw.minViews, 0, 1_000_000_000);
+  const minAge = optionalInt(raw.minAge, 13, 100);
+  const maxAge = optionalInt(raw.maxAge, 13, 100);
+  const minEngagement = optionalInt(raw.minEngagement, 0, 100);
+  const gender = optionalEnum(raw.gender, ["MALE", "FEMALE"] as const);
+  const accountType = optionalEnum(raw.accountType, [
+    "CREATOR",
+    "BUSINESS",
+    "PERSONAL",
+  ] as const);
+  const individualsOnly = optionalBool(raw.individualsOnly);
+  const verifiedOnly = optionalBool(raw.verifiedOnly);
+  const emailRequired = optionalBool(raw.emailRequired);
+  const language = raw.language;
+  const similarTo =
+    typeof raw.similarTo === "string"
+      ? raw.similarTo.trim().replace(/^@/, "")
+      : raw.similarTo;
+  if (
+    !platforms.has(platform) ||
+    typeof market !== "string" ||
+    market.length > 80 ||
+    typeof keyword !== "string" ||
+    keyword.length > 200 ||
+    typeof offset !== "number" ||
+    !Number.isInteger(offset) ||
+    offset < 0 ||
+    offset > 490 ||
+    offset % 10 !== 0 ||
+    [
+      scope,
+      minFollowers,
+      maxFollowers,
+      minViews,
+      minAge,
+      maxAge,
+      minEngagement,
+      gender,
+      accountType,
+      individualsOnly,
+      verifiedOnly,
+      emailRequired,
+    ].includes(null) ||
+    (minFollowers !== undefined &&
+      maxFollowers !== undefined &&
+      minFollowers! > maxFollowers!) ||
+    (minAge !== undefined && maxAge !== undefined && minAge! > maxAge!) ||
+    (language !== undefined &&
+      language !== "" &&
+      (typeof language !== "string" || !languageCode.test(language))) ||
+    (similarTo !== undefined &&
+      similarTo !== "" &&
+      (typeof similarTo !== "string" || !handlePattern.test(similarTo)))
+  )
+    return null;
+
+  const terms = keywords(keyword);
+  const creator = {
+    ...(market.trim() ? { location: { name: market.trim() } } : {}),
+    ...(minFollowers !== undefined || maxFollowers !== undefined
+      ? {
+          audienceRange: {
+            ...(minFollowers !== undefined ? { minValue: minFollowers } : {}),
+            ...(maxFollowers !== undefined ? { maxValue: maxFollowers } : {}),
+          },
+        }
+      : {}),
+    ...(language ? { language: { code: language } } : {}),
+    ...(gender ? { gender: { code: gender } } : {}),
+    ...(minAge !== undefined || maxAge !== undefined
+      ? {
+          age: {
+            ...(minAge !== undefined ? { minValue: minAge } : {}),
+            ...(maxAge !== undefined ? { maxValue: maxAge } : {}),
+          },
+        }
+      : {}),
+    ...(verifiedOnly ? { verified: { value: true } } : {}),
+    ...(accountType && platform === "instagram"
+      ? { accountType: { types: [accountType] } }
+      : {}),
+    ...(similarTo ? { lookalikeCreators: similarTo } : {}),
+  };
+  const performance = {
+    ...(minViews !== undefined ? { averageViews: { minValue: minViews } } : {}),
+    ...(minEngagement !== undefined
+      ? { engagementRate: { minValue: minEngagement } }
+      : {}),
+  };
+  const content = terms.length
+    ? scope === "captions"
+      ? { captionKeywords: { keywords: terms } }
+      : { bioKeywords: { any: terms } }
+    : null;
+  return {
+    basic: { platform, contactDetails: emailRequired ? ["EMAIL"] : [] },
+    ...(Object.keys(creator).length ? { creator } : {}),
+    ...(Object.keys(performance).length ? { performance } : {}),
+    ...(content ? { content } : {}),
+    ...(individualsOnly ? { exclude_organizations: true } : {}),
+    offset,
+  };
+}
+
 export async function POST(request: Request) {
   const key = process.env.CREATORLOOKUP_API_KEY;
   if (!key)
@@ -68,72 +214,8 @@ export async function POST(request: Request) {
   } catch {
     return json({ error: "Invalid search request." }, 400);
   }
-  if (!input || typeof input !== "object")
-    return json({ error: "Invalid search request." }, 400);
-  const {
-    platform,
-    market,
-    keyword,
-    offset,
-    minFollowers,
-    maxFollowers,
-    individualsOnly,
-  } = input as Record<string, unknown>;
-  if (
-    !platforms.has(platform as LookupPlatform) ||
-    typeof market !== "string" ||
-    market.length > 80 ||
-    typeof keyword !== "string" ||
-    keyword.length > 80 ||
-    typeof offset !== "number" ||
-    !Number.isInteger(offset) ||
-    offset < 0 ||
-    offset > 490 ||
-    offset % 10 !== 0 ||
-    (minFollowers !== undefined &&
-      (!Number.isInteger(minFollowers) ||
-        (minFollowers as number) < 0 ||
-        (minFollowers as number) > 1_000_000_000)) ||
-    (maxFollowers !== undefined &&
-      (!Number.isInteger(maxFollowers) ||
-        (maxFollowers as number) < 0 ||
-        (maxFollowers as number) > 1_000_000_000)) ||
-    (typeof minFollowers === "number" &&
-      typeof maxFollowers === "number" &&
-      minFollowers > maxFollowers) ||
-    (individualsOnly !== undefined && typeof individualsOnly !== "boolean")
-  )
-    return json({ error: "Invalid search filters." }, 400);
-
-  const filters = {
-    basic: { platform, contactDetails: [] },
-    ...(market.trim() ||
-    minFollowers !== undefined ||
-    maxFollowers !== undefined
-      ? {
-          creator: {
-            ...(market.trim() ? { location: { name: market.trim() } } : {}),
-            ...(minFollowers !== undefined || maxFollowers !== undefined
-              ? {
-                  audienceRange: {
-                    ...(minFollowers !== undefined
-                      ? { minValue: minFollowers }
-                      : {}),
-                    ...(maxFollowers !== undefined
-                      ? { maxValue: maxFollowers }
-                      : {}),
-                  },
-                }
-              : {}),
-          },
-        }
-      : {}),
-    ...(individualsOnly ? { exclude_organizations: true } : {}),
-    ...(keyword.trim()
-      ? { content: { bioKeywords: { any: [keyword.trim()] } } }
-      : {}),
-    offset,
-  };
+  const filters = providerFilters(input);
+  if (!filters) return json({ error: "Invalid search filters." }, 400);
 
   try {
     const response = await fetch(

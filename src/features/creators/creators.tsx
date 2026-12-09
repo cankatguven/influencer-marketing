@@ -19,6 +19,18 @@ import { compact, type Creator } from "@/lib/model";
 import { creatorDirectory } from "./creator-directory";
 import type { LookupPlatform } from "./creator-lookup-types";
 import {
+  DiscoveryFilterPanel,
+  defaultAdvanced,
+  type AdvancedFilters,
+} from "./discovery-filter-panel";
+import {
+  describeFilters,
+  followerRanges,
+  markets,
+  parseRange,
+  viewMinimums,
+} from "./discovery-filters";
+import {
   CreatorPortrait,
   CreatorResults,
   CreatorSkeletons,
@@ -55,16 +67,7 @@ function CreatorDiscovery() {
   const [queryPlatform] = useQueryState("platform", "instagram", {
     values: ["instagram", "tiktok", "youtube"],
   });
-  const [queryCountry] = useQueryState("country", "", {
-    values: [
-      "",
-      "United Kingdom",
-      "Germany",
-      "Austria",
-      "Switzerland",
-      "France",
-    ],
-  });
+  const [queryCountry] = useQueryState("country", "", { values: markets });
   const [search, setSearch] = useState(querySearch);
   const [platform, setPlatform] = useState(queryPlatform);
   const [country, setCountry] = useState(queryCountry);
@@ -73,6 +76,19 @@ function CreatorDiscovery() {
     setPlatform(queryPlatform);
     setCountry(queryCountry);
   }, [querySearch, queryPlatform, queryCountry]);
+  const [main, setMain] = useSessionState<{
+    scope: "bio" | "captions";
+    followers: string;
+    views: string;
+  }>(`discovery:${tenant.id}:main-filters`, {
+    scope: "bio",
+    followers: "",
+    views: "",
+  });
+  const [advanced, setAdvanced] = useSessionState<AdvancedFilters>(
+    `discovery:${tenant.id}:advanced-filters`,
+    defaultAdvanced,
+  );
   const [sort, setSort] = useQueryState("sort", "followers", {
     values: ["followers", "engagement"],
   });
@@ -171,10 +187,16 @@ function CreatorDiscovery() {
       country: country || null,
     });
     setSelected([]);
+    const followers = parseRange(main.followers);
     discovery.search({
+      ...advanced,
       platform: platform as LookupPlatform,
       market: country,
       keyword: search.trim(),
+      keywordScope: main.scope,
+      minFollowers: followers.min,
+      maxFollowers: followers.max,
+      minViews: main.views ? Number(main.views) : undefined,
     });
   }
   const resultProps = {
@@ -265,10 +287,27 @@ function CreatorDiscovery() {
           <Icon name="Search" size={16} />
           <Input
             aria-label="Search creators"
-            placeholder="Bio keyword or niche, e.g. skincare"
+            placeholder={
+              main.scope === "captions"
+                ? "Words in recent captions, e.g. morning routine"
+                : "Bio keyword or niche, e.g. skincare"
+            }
+            title="Separate several keywords with commas."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
+          <div className="keyword-scope" role="group" aria-label="Search in">
+            {(["bio", "captions"] as const).map((scope) => (
+              <button
+                key={scope}
+                type="button"
+                aria-pressed={main.scope === scope}
+                onClick={() => setMain({ ...main, scope })}
+              >
+                {scope === "bio" ? "Bio" : "Captions"}
+              </button>
+            ))}
+          </div>
         </div>
         <Select
           aria-label="Platform filter"
@@ -280,23 +319,24 @@ function CreatorDiscovery() {
           <option value="youtube">YouTube</option>
         </Select>
         <Select
-          aria-label="Market filter"
-          value={country}
-          onChange={(e) => setCountry(e.target.value)}
-        >
-          {[
-            "",
-            "United Kingdom",
-            "Germany",
-            "Austria",
-            "Switzerland",
-            "France",
-          ].map((v) => (
-            <option key={v} value={v}>
-              {v || "Any market"}
-            </option>
-          ))}
-        </Select>
+          aria-label="Followers filter"
+          value={main.followers}
+          onChange={(e) => setMain({ ...main, followers: e.target.value })}
+          options={followerRanges}
+        />
+        <Select
+          aria-label="Average views filter"
+          value={main.views}
+          onChange={(e) => setMain({ ...main, views: e.target.value })}
+          options={viewMinimums}
+        />
+        <DiscoveryFilterPanel
+          platform={platform as LookupPlatform}
+          market={country}
+          value={advanced}
+          onMarketChange={setCountry}
+          onChange={setAdvanced}
+        />
         <Button type="submit" icon="Search" disabled={!!discovery.loading}>
           {discovery.loading === "initial" ? "Searching…" : "Search creators"}
         </Button>
@@ -333,15 +373,8 @@ function CreatorDiscovery() {
                     minute: "2-digit",
                   })
                 : "Finding people for your next collaboration."}
-            {discovery.filters?.keyword && " · " + discovery.filters.keyword}
-            {discovery.filters?.market && " · " + discovery.filters.market}
-            {discovery.filters?.minFollowers !== undefined &&
-              discovery.filters?.maxFollowers !== undefined &&
-              " · " +
-                compact(discovery.filters.minFollowers) +
-                "–" +
-                compact(discovery.filters.maxFollowers) +
-                " followers"}
+            {discovery.filters &&
+              describeFilters(discovery.filters).map((part) => " · " + part)}
           </span>
           {discovery.source !== "demo" && (
             <button
@@ -417,7 +450,7 @@ function CreatorDiscovery() {
           description={
             tab === "Your shortlist"
               ? "Save creators from Discover to compare and add them to campaigns."
-              : "Try a broader keyword or market."
+              : "Try a broader keyword or fewer filters."
           }
         />
       ) : (

@@ -3,6 +3,7 @@ import type {
   LookupSearchResult,
   LookupSearchError,
 } from "@/features/creators/creator-lookup-types";
+import { filtersKey } from "@/features/creators/discovery-filters";
 import { readDraft } from "./session-drafts";
 
 export type DiscoverySnapshot = {
@@ -55,13 +56,7 @@ function write(cache: Cache) {
   }
 }
 
-function queryKey(filters: LookupSearchFilters) {
-  return [
-    filters.platform,
-    filters.market.trim().toLowerCase(),
-    filters.keyword.trim().toLowerCase(),
-  ].join("|");
-}
+const queryKey = filtersKey;
 
 export function saveDiscovery(snapshot: DiscoverySnapshot) {
   const cache = read();

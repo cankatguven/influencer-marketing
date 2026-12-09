@@ -33,7 +33,44 @@
 
 .creator-toolbar .search-box {
   flex: 1;
-  @apply max-w-[350px];
+  @apply max-w-[380px] min-w-[220px] pr-[4px];
+}
+/* Bio / Captions scope, tucked inside the search field. */
+.keyword-scope { @apply flex shrink-0 gap-[2px] p-[2px] rounded-xs bg-surface-soft; }
+.keyword-scope button { @apply py-[4px] px-[8px] rounded-xs text-[10px] text-muted; }
+.keyword-scope button[aria-pressed="true"] { @apply bg-surface text-ink font-[550]; box-shadow: 0 1px 2px var(--shadow-color); }
+.discovery-filter-trigger {
+  @apply inline-flex items-center gap-[7px] min-h-[36px] px-[12px] rounded-control border border-solid border-line bg-surface text-[10px] text-text whitespace-nowrap;
+}
+.discovery-filter-trigger:hover,
+.discovery-filter-trigger[aria-expanded="true"] { @apply border-accent; }
+.discovery-filter-count {
+  @apply grid min-w-[17px] h-[17px] px-[4px] rounded-[9px] bg-accent-soft text-accent-text text-[10px] font-[600];
+  place-items: center;
+}
+.discovery-filter-panel {
+  @apply fixed m-0 p-[20px] border border-solid border-line rounded-md bg-surface text-ink overflow-y-auto;
+  inset: auto;
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--ink) 16%, transparent);
+  overscroll-behavior: contain;
+}
+.discovery-filter-panel::backdrop { @apply bg-transparent; }
+.discovery-filter-head { @apply flex items-center justify-between mb-[4px]; }
+.discovery-filter-head strong { @apply text-[12px] font-[550]; }
+.discovery-filter-head .text-link:disabled { @apply text-muted opacity-60; text-decoration: none; }
+.discovery-filter-grid { @apply grid gap-x-[14px]; grid-template-columns: 1fr 1fr; }
+.discovery-filter-grid .field { @apply my-[8px] gap-[6px]; }
+.discovery-filter-grid .select-trigger,
+.discovery-filter-grid .input { @apply text-[11px] min-h-[36px]; }
+.discovery-filter-wide { grid-column: 1 / -1; }
+.discovery-filter-toggles { @apply mt-[10px]; border-top: 1px solid var(--line); }
+.discovery-filter-toggle { @apply flex items-center justify-between gap-[16px] py-[11px]; border-bottom: 1px solid var(--line); }
+.discovery-filter-toggle strong { @apply block text-[11px] font-[550] text-ink; }
+.discovery-filter-toggle small { @apply block text-[10px] text-muted mt-[3px]; }
+.discovery-filter-foot { @apply flex justify-end mt-[16px]; }
+.discovery-filter-foot .btn { @apply text-[11px]; }
+@media (max-width: 600px) {
+  .discovery-filter-grid { grid-template-columns: 1fr; }
 }
 .creator-toolbar .select-trigger {
   @apply text-[10px] min-h-[36px];

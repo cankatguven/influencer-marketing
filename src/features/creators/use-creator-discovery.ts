@@ -11,6 +11,7 @@ import {
   type DiscoverySnapshot,
 } from "@/infrastructure/creator-discovery-cache";
 import { fromLookup } from "./creator-directory";
+import { filtersKey, normalizeFilters, splitKeywords } from "./discovery-filters";
 import type {
   LookupSearchError,
   LookupSearchFilters,
@@ -40,15 +41,21 @@ function demoSelection(tenantId: string, filters?: LookupSearchFilters) {
     );
   });
   if (!filters) return { items: ranked, matched: false };
-  const keyword = filters.keyword.trim().toLowerCase();
+  const terms = splitKeywords(filters.keyword.toLowerCase());
   const matches = ranked.filter(
     (c) =>
       c.platform.toLowerCase() === filters.platform &&
       (!filters.market || c.country === filters.market) &&
-      (!keyword ||
-        `${c.name} ${c.handle} ${c.category} ${c.bio}`
-          .toLowerCase()
-          .includes(keyword)),
+      (filters.minFollowers === undefined ||
+        c.followers >= filters.minFollowers) &&
+      (filters.maxFollowers === undefined ||
+        c.followers <= filters.maxFollowers) &&
+      (!terms.length ||
+        terms.some((term) =>
+          `${c.name} ${c.handle} ${c.category} ${c.bio}`
+            .toLowerCase()
+            .includes(term),
+        )),
   );
   return {
     items: matches.length ? matches : ranked,
@@ -185,13 +192,14 @@ export function useCreatorDiscovery(tenantId: string, enabled: boolean) {
                 "Live discovery is temporarily unavailable. Your saved profiles are still here.",
             };
       if (issue.retryAt) saveDiscoveryCooldown(issue);
+      const sameQuery =
+        !!beforeRequest &&
+        filtersKey(beforeRequest.filters) === filtersKey(filters);
       if (
         !append &&
         received &&
         beforeRequest &&
-        beforeRequest.filters.platform === filters.platform &&
-        beforeRequest.filters.market === filters.market &&
-        beforeRequest.filters.keyword === filters.keyword &&
+        sameQuery &&
         beforeRequest.result.creators.length >
           (working?.result.creators.length ?? 0)
       ) {
@@ -200,10 +208,6 @@ export function useCreatorDiscovery(tenantId: string, enabled: boolean) {
         saveDiscovery(beforeRequest);
         received = false;
       }
-      const sameQuery =
-        beforeRequest?.filters.platform === filters.platform &&
-        beforeRequest.filters.market === filters.market &&
-        beforeRequest.filters.keyword === filters.keyword;
       const previous =
         append || received || sameQuery ? snapshotRef.current : null;
       if (previous?.result.creators.length) {
@@ -244,7 +248,8 @@ export function useCreatorDiscovery(tenantId: string, enabled: boolean) {
     }
   }
 
-  function search(filters: LookupSearchFilters) {
+  function search(input: LookupSearchFilters) {
+    const filters = normalizeFilters(input);
     started.current = true;
     ++generation.current;
     busy.current = false;
