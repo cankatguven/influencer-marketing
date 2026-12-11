@@ -17,7 +17,10 @@ import {
 import { Select } from "@/components/ui/select";
 import { compact, type Creator } from "@/lib/model";
 import { creatorDirectory } from "./creator-directory";
-import type { LookupPlatform } from "./creator-lookup-types";
+import type {
+  LookupPlatform,
+  LookupSearchFilters,
+} from "./creator-lookup-types";
 import {
   DiscoveryFilterPanel,
   defaultAdvanced,
@@ -25,6 +28,7 @@ import {
 } from "./discovery-filter-panel";
 import {
   describeFilters,
+  filtersKey,
   followerRanges,
   markets,
   parseRange,
@@ -178,6 +182,31 @@ function CreatorDiscovery() {
           (a.source === "lookup" ? (a.lookupEngagement ?? -1) : a.engagement)
         : b.followers - a.followers,
     );
+  const followerRange = parseRange(main.followers);
+  const draft: LookupSearchFilters = {
+    ...advanced,
+    platform: platform as LookupPlatform,
+    market: country,
+    keyword: search.trim(),
+    keywordScope: main.scope,
+    minFollowers: followerRange.min,
+    maxFollowers: followerRange.max,
+    minViews: main.views ? Number(main.views) : undefined,
+  };
+  // Searches are explicit: each live request spends daily quota, so filters
+  // apply on "Search creators" and the toolbar shows when they have changed.
+  const [submittedKey, setSubmittedKey] = useState<string | null>(null);
+  const appliedKey =
+    submittedKey ??
+    filtersKey(
+      discovery.filters ?? {
+        ...defaultAdvanced,
+        platform: "instagram",
+        market: "",
+        keyword: "",
+      },
+    );
+  const pending = tab === "Discover" && filtersKey(draft) !== appliedKey;
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     updateQuery({
@@ -187,17 +216,8 @@ function CreatorDiscovery() {
       country: country || null,
     });
     setSelected([]);
-    const followers = parseRange(main.followers);
-    discovery.search({
-      ...advanced,
-      platform: platform as LookupPlatform,
-      market: country,
-      keyword: search.trim(),
-      keywordScope: main.scope,
-      minFollowers: followers.min,
-      maxFollowers: followers.max,
-      minViews: main.views ? Number(main.views) : undefined,
-    });
+    setSubmittedKey(filtersKey(draft));
+    discovery.search(draft);
   }
   const resultProps = {
     view,
@@ -325,6 +345,7 @@ function CreatorDiscovery() {
           value={main.followers}
           onChange={(e) => setMain({ ...main, followers: e.target.value })}
           options={followerRanges}
+          clearable
         />
         <Select
           aria-label="Average views filter"
@@ -332,6 +353,7 @@ function CreatorDiscovery() {
           value={main.views}
           onChange={(e) => setMain({ ...main, views: e.target.value })}
           options={viewMinimums}
+          clearable
         />
         <DiscoveryFilterPanel
           platform={platform as LookupPlatform}
@@ -343,8 +365,9 @@ function CreatorDiscovery() {
         <Button
           type="submit"
           icon="Search"
-          className="toolbar-submit"
+          className={pending ? "toolbar-submit is-pending" : "toolbar-submit"}
           disabled={!!discovery.loading}
+          aria-describedby={pending ? "discovery-pending" : undefined}
         >
           {discovery.loading === "initial" ? "Searching…" : "Search creators"}
         </Button>
@@ -370,6 +393,13 @@ function CreatorDiscovery() {
       {tab === "Discover" && (
         <div className="discovery-source">
           <span>
+            {pending && !discovery.loading && (
+              <>
+                <span id="discovery-pending" className="discovery-pending">
+                  Filters changed. Search to update results.
+                </span>{" "}
+              </>
+            )}
             {discovery.source === "demo"
               ? "Illustrative profiles for exploring the demo."
               : discovery.savedAt

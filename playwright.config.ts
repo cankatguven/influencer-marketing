@@ -1,6 +1,9 @@
 import { defineConfig } from "@playwright/test";
+import { ACCESS_STATE } from "./tests/global-setup";
+
 export default defineConfig({
   testDir: "./tests",
+  globalSetup: "./tests/global-setup.ts",
   fullyParallel: false,
   workers: 1,
   timeout: 120000,
@@ -8,6 +11,7 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: "http://localhost:3000",
+    storageState: ACCESS_STATE,
     channel: "chrome",
     headless: true,
     viewport: { width: 1440, height: 1000 },

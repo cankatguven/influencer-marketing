@@ -441,3 +441,37 @@
 .loading > svg {
   animation: spin 1.5s linear infinite;
 }
+/* App skeleton: first paint while the workspace loads (see app-skeleton.tsx). */
+.app-skeleton {
+  /* Appears only if loading takes a moment, so fast loads don't flash. */
+  animation: app-skeleton-in 0.25s ease 0.15s both;
+}
+@keyframes app-skeleton-in { from { opacity: 0; } to { opacity: 1; } }
+.app-skeleton .sk {
+  @apply block rounded-xs;
+  background: linear-gradient(100deg, var(--surface-soft) 20%, var(--surface-muted) 50%, var(--surface-soft) 80%);
+  background-size: 200% 100%;
+  animation: app-skeleton-shimmer 1.6s ease-in-out infinite;
+}
+@keyframes app-skeleton-shimmer { to { background-position-x: -200%; } }
+.app-skeleton .sidebar { @apply gap-[14px]; }
+.app-skeleton .sk-brand { @apply h-[44px] w-[52px] mt-[8px] mb-[10px] mx-[6px] rounded-md; }
+.app-skeleton .sk-switch { @apply h-[54px] w-full mb-[16px] rounded-md; }
+.app-skeleton .sk-nav { @apply h-[12px] mx-[12px] my-[6px]; }
+.app-skeleton .sk-crumb { @apply h-[12px] w-[150px]; }
+.app-skeleton-actions { @apply flex items-center gap-[14px]; }
+.app-skeleton .sk-dot { @apply h-[26px] w-[26px] rounded-full; }
+.app-skeleton .sk-pill { @apply h-[26px] w-[110px] rounded-control; }
+.app-skeleton-page { animation: none; }
+.app-skeleton .sk-eyebrow { @apply h-[10px] w-[180px]; }
+.app-skeleton .sk-title { @apply h-[30px] w-[min(420px,80%)] mt-[16px] rounded-sm; }
+.app-skeleton .sk-text { @apply h-[12px] w-[min(520px,90%)] mt-[14px]; }
+.app-skeleton-row {
+  @apply grid gap-[19px] mt-[34px];
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.app-skeleton .sk-card { @apply h-[118px] rounded-md; }
+.app-skeleton .sk-panel { @apply h-[320px] mt-[19px] rounded-md; }
+@media (prefers-reduced-motion: reduce) {
+  .app-skeleton, .app-skeleton .sk { animation: none; }
+}

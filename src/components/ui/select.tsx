@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/cn";
-import { Check,ChevronDown } from "lucide-react";
+import { Check, ChevronDown, X } from "lucide-react";
 import {
 Children,
 isValidElement,
@@ -23,6 +23,9 @@ export type SelectProps = Omit<
   children?: ReactNode;
   options?: readonly SelectOption[];
   required?: boolean;
+  /** Shows a clear (×) button in place of the chevron while the value differs from `clearValue`. */
+  clearable?: boolean;
+  clearValue?: string;
   onValueChange?: (value: string) => void;
   onChange?: (event: { target: { value: string } }) => void;
 };
@@ -61,6 +64,8 @@ export function Select({
   className = "",
   name,
   required,
+  clearable = false,
+  clearValue = "",
   "aria-label": label,
   "aria-labelledby": labelledBy,
   "aria-describedby": describedBy,
@@ -143,7 +148,9 @@ export function Select({
   useEffect(() => {
     if (disabled) setOpen(false);
   }, [disabled]);
-  return (
+  const canClear = clearable && !disabled && value !== clearValue;
+  const clearLabel = `Clear ${label || options[selected]?.label || "selection"}`;
+  const control = (
     <>
       <button
         {...triggerProps}
@@ -151,7 +158,7 @@ export function Select({
         id={id}
         type="button"
         role="combobox"
-        className={cn("select-trigger", className)}
+        className={cn("select-trigger", !clearable && className)}
         disabled={disabled}
         aria-label={label}
         aria-labelledby={labelledBy}
@@ -260,5 +267,28 @@ export function Select({
         ))}
       </div>
     </>
+  );
+  if (!clearable) return control;
+  // The clear button is a sibling of the trigger: buttons cannot be nested.
+  return (
+    <span className={cn("select-clearable", canClear && "has-clear", className)}>
+      {control}
+      {canClear && (
+        <button
+          type="button"
+          className="select-clear"
+          aria-label={clearLabel}
+          title="Clear"
+          onClick={() => {
+            close();
+            onChange?.({ target: { value: clearValue } });
+            onValueChange?.(clearValue);
+            trigger.current?.focus();
+          }}
+        >
+          <X size={14} aria-hidden="true" />
+        </button>
+      )}
+    </span>
   );
 }

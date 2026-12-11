@@ -36,17 +36,23 @@
   @apply max-w-[380px] min-w-[220px] pr-[4px];
 }
 /* Fixed widths: choosing a longer option or a loading label must not shift the row. */
-.creator-toolbar .select-trigger.toolbar-platform { flex: none; width: 118px; max-width: none; }
-.creator-toolbar .select-trigger.toolbar-followers { flex: none; width: 172px; max-width: none; }
-.creator-toolbar .select-trigger.toolbar-views { flex: none; width: 152px; max-width: none; }
-.creator-toolbar > .btn.toolbar-submit { flex: none; width: 142px; justify-content: center; }
+.creator-toolbar .toolbar-platform { flex: none; width: 118px; max-width: none; }
+.creator-toolbar .toolbar-followers { flex: none; width: 172px; max-width: none; }
+.creator-toolbar .toolbar-views { flex: none; width: 152px; max-width: none; }
+.creator-toolbar > .btn.toolbar-submit { flex: none; width: 142px; justify-content: center; position: relative; }
+/* Unapplied filter changes: a quiet accent dot on the search button. */
+.creator-toolbar > .btn.toolbar-submit.is-pending::after {
+  content: ""; @apply absolute top-[-3px] right-[-3px] h-[9px] w-[9px] rounded-full bg-accent;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.discovery-pending { @apply text-accent-text font-[550]; }
 .creator-toolbar .discovery-filter-trigger { flex: none; width: 96px; justify-content: center; }
 /* Wrap instead of overflowing when the fixed-width controls don't fit beside the search. */
 .creator-toolbar { flex-wrap: wrap; }
 @media (max-width: 600px) {
-  .creator-toolbar .select-trigger.toolbar-platform,
-  .creator-toolbar .select-trigger.toolbar-followers,
-  .creator-toolbar .select-trigger.toolbar-views { flex: 1 1 calc(50% - 4px); width: auto; max-width: none; min-width: 0; }
+  .creator-toolbar .toolbar-platform,
+  .creator-toolbar .toolbar-followers,
+  .creator-toolbar .toolbar-views { flex: 1 1 calc(50% - 4px); width: auto; max-width: none; min-width: 0; }
 }
 /* Bio / Captions scope, tucked inside the search field. */
 .keyword-scope { @apply flex shrink-0 gap-[2px] p-[2px] rounded-xs bg-surface-soft; }

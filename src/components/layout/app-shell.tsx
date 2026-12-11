@@ -1,4 +1,5 @@
 "use client";
+import { AppSkeleton } from "./app-skeleton";
 import { Input } from "@/components/ui";
 
 import { Avatar,Badge,Button,Icon,Modal } from "@/components/ui";
@@ -86,12 +87,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     tenant.members.find((m) => m.id === state.memberId) || tenant.members[0];
   if (!ready)
     return (
-      <div className="boot">
-        <BrandMark href={null} size="lg" />
-        <span>
-          Making room for great things<span className="dots">…</span>
-        </span>
-      </div>
+      <AppSkeleton
+        bare={
+          path === "/creator" ||
+          path.startsWith("/creator/") ||
+          path === "/onboarding"
+        }
+      />
     );
   return (
     <div

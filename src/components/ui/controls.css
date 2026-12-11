@@ -22,6 +22,24 @@
 .select-trigger[aria-expanded="true"] .select-chevron {
   transform: translateY(-50%) rotate(180deg);
 }
+/* Clearable select: wrapper carries layout classes; × sits where the chevron was. */
+.select-clearable {
+  @apply relative inline-flex max-w-full;
+}
+.select-clearable > .select-trigger.select-trigger {
+  @apply w-full max-w-none;
+}
+.select-clearable.has-clear .select-chevron {
+  display: none;
+}
+.select-clear {
+  @apply absolute right-[9px] top-[50%] grid h-[24px] w-[24px] rounded-xs text-muted;
+  place-items: center;
+  transform: translateY(-50%);
+}
+.select-clear:hover {
+  @apply bg-surface-muted text-ink;
+}
 .select-popover {
   @apply fixed;
   inset: auto;

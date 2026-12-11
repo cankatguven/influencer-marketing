@@ -128,37 +128,45 @@ export function DiscoveryFilterPanel({
               aria-label="Market filter"
               value={market}
               onChange={(e) => onMarketChange(e.target.value)}
+              clearable
               options={markets.map((v) => ({ value: v, label: v || "Any market" }))}
             />
           </Field>
           <Field label="Language">
             <Select
+              aria-label="Language"
               value={value.language ?? ""}
               onChange={(e) => set({ language: e.target.value || undefined })}
+              clearable
               options={languages}
             />
           </Field>
           <Field label="Gender">
             <Select
+              aria-label="Gender"
               value={value.gender ?? ""}
               onChange={(e) =>
                 set({ gender: (e.target.value || undefined) as LookupGender })
               }
+              clearable
               options={genders}
             />
           </Field>
           <Field label="Age">
             <Select
+              aria-label="Age"
               value={formatRange(value.minAge, value.maxAge)}
               onChange={(e) => {
                 const { min, max } = parseRange(e.target.value);
                 set({ minAge: min, maxAge: max });
               }}
+              clearable
               options={ageRanges}
             />
           </Field>
           <Field label="Engagement rate">
             <Select
+              aria-label="Engagement rate"
               value={value.minEngagement?.toString() ?? ""}
               onChange={(e) =>
                 set({
@@ -167,6 +175,7 @@ export function DiscoveryFilterPanel({
                     : undefined,
                 })
               }
+              clearable
               options={engagementMinimums}
             />
           </Field>
@@ -175,6 +184,7 @@ export function DiscoveryFilterPanel({
             hint={instagram ? undefined : "Instagram only"}
           >
             <Select
+              aria-label="Account type"
               value={instagram ? (value.accountType ?? "") : ""}
               disabled={!instagram}
               onChange={(e) =>
@@ -183,6 +193,7 @@ export function DiscoveryFilterPanel({
                     undefined) as LookupAccountType,
                 })
               }
+              clearable
               options={accountTypes}
             />
           </Field>

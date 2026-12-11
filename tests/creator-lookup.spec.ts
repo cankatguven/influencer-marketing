@@ -365,3 +365,54 @@ test("toolbar and filter panel send every selected filter in one request", async
     "10K–50K followers",
   );
 });
+
+test("filter changes wait for search, show a pending hint, and each select can be cleared", async ({
+  page,
+}) => {
+  const bodies: Record<string, unknown>[] = [];
+  await page.route("**/api/creator-lookup/search", async (route) => {
+    bodies.push(route.request().postDataJSON());
+    await route.fulfill({ status: 200, json: result(0, 10, 10) });
+  });
+  await page.goto("/creators");
+  const searchButton = page.locator(".toolbar-submit");
+  const hint = page.locator(".discovery-pending");
+  await expect(hint).toHaveCount(0);
+  await selectOption(page.getByLabel("Followers filter"), "10000-50000");
+  await expect(hint).toBeVisible();
+  await expect(searchButton).toHaveClass(/is-pending/);
+  expect(bodies).toHaveLength(0);
+
+  // Clearing back to the default removes the pending state again.
+  await page.getByRole("button", { name: "Clear Followers filter" }).click();
+  await expect(
+    page.getByRole("combobox", { name: "Followers filter" }),
+  ).toContainText("Any followers");
+  await expect(hint).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Clear Followers filter" }),
+  ).toHaveCount(0);
+
+  await selectOption(page.getByLabel("Average views filter"), "10000");
+  await page.getByRole("button", { name: "Filters" }).click();
+  const panel = page.getByRole("dialog", { name: "More filters" });
+  await selectOption(panel.getByRole("combobox", { name: "Gender", exact: true }), "FEMALE");
+  await panel.getByRole("button", { name: "Clear Gender" }).click();
+  await expect(
+    panel.getByRole("combobox", { name: "Gender", exact: true }),
+  ).toContainText("Any gender");
+  await selectOption(panel.getByRole("combobox", { name: "Age", exact: true }), "25-34");
+  await page.screenshot({ path: "/private/tmp/dubme-discovery-clear.png" });
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(hint).toBeVisible();
+  expect(bodies).toHaveLength(0);
+
+  await searchButton.click();
+  await expect(page.locator(".creator-source-lookup")).toHaveCount(10);
+  expect(bodies).toHaveLength(1);
+  expect(bodies[0]).toMatchObject({ minViews: 10000, minAge: 25, maxAge: 34 });
+  expect(bodies[0]).not.toHaveProperty("gender");
+  await expect(hint).toHaveCount(0);
+  await expect(searchButton).not.toHaveClass(/is-pending/);
+});

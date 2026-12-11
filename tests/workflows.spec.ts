@@ -3,7 +3,7 @@ import { test, expect, type Page } from "@playwright/test";
 const errors: string[] = [];
 async function ready(page: Page, path = "/") {
   await page.goto(path);
-  await expect(page.locator(".boot")).toHaveCount(0);
+  await expect(page.locator(".app-skeleton")).toHaveCount(0);
 }
 async function snapshot(page: Page) {
   return page.evaluate(() =>
