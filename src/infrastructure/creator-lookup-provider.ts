@@ -115,9 +115,18 @@ export function errorResponse(error: ProviderError) {
   );
 }
 
+export function record(value: unknown) {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
 /** Parses `{ platform, handle }` from a request body. */
 export async function creatorRef(request: Request) {
-  const body: unknown = await request.json().catch(() => null);
+  return parseCreatorRef(await request.json().catch(() => null));
+}
+
+export function parseCreatorRef(body: unknown) {
   if (!body || typeof body !== "object") return null;
   const { platform, handle } = body as Record<string, unknown>;
   if (
@@ -129,4 +138,9 @@ export async function creatorRef(request: Request) {
   return handlePattern.test(clean)
     ? { platform: platform as (typeof lookupPlatforms)[number], handle: clean }
     : null;
+}
+
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function uuid(value: unknown) {
+  return typeof value === "string" && uuidPattern.test(value) ? value : null;
 }

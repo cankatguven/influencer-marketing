@@ -4,12 +4,14 @@ import { Button, Field, Icon, Input } from "@/components/ui";
 import { Select } from "@/components/ui/select";
 import { Toggle } from "@/components/ui/toggle";
 import { cn } from "@/lib/cn";
+import { writeDraft } from "@/infrastructure/session-drafts";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type {
   LookupAccountType,
   LookupContact,
   LookupContentType,
   LookupGender,
+  LookupPlatform,
   LookupSearchFilters,
   LookupSortBy,
 } from "./creator-lookup-types";
@@ -42,6 +44,18 @@ export type AdvancedFilters = Omit<
   "platform" | "keyword" | "keywordScope" | "minFollowers" | "maxFollowers" | "minViews" | "market"
 > & { market?: string };
 export const defaultAdvanced: AdvancedFilters = { individualsOnly: true };
+
+export const similarSearchKey = (tenantId: string) => `discovery:${tenantId}:run-search`;
+
+/** Points discovery at creators like `handle`; the page runs that one search on arrival. */
+export function prepareSimilarSearch(tenantId: string, platform: LookupPlatform, handle: string) {
+  writeDraft(`discovery:${tenantId}:main-filters`, { scope: "bio", followers: "", views: "" });
+  writeDraft(`discovery:${tenantId}:advanced-filters`, {
+    ...defaultAdvanced,
+    similarTo: handle,
+  } satisfies AdvancedFilters);
+  writeDraft(similarSearchKey(tenantId), { platform, handle });
+}
 
 const tabs = [
   ["creator", "Creator", "UserRound"],

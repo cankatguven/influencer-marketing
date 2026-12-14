@@ -120,7 +120,44 @@ export type LookupContactResult = {
   country: string | null;
   charged: boolean;
   alreadyOwned: boolean;
+  /** Provider job for this unlock; reads the enriched profile for free. */
+  historyId?: string | null;
+  /** Enrichment keeps filling the profile for about a minute after unlocking. */
+  enrichmentRunning?: boolean;
 };
+export type LookupContentAnalysis = {
+  profile: {
+    fullName: string | null;
+    bio: string | null;
+    followers: number | null;
+    location: string | null;
+  } | null;
+  hashtags: { tag: string; count: number }[];
+  terms: { term: string; count: number }[];
+  followerBand: { min: number; max: number } | null;
+  /** Set when the provider found no posts or bio for this creator. */
+  unavailable: string | null;
+};
+export type LookupProfileDetails =
+  | { status: "processing" }
+  | {
+      status: "complete";
+      fullName: string | null;
+      emails: string[];
+      phone: string | null;
+      gender: string | null;
+      language: string | null;
+      city: string | null;
+      state: string | null;
+      country: string | null;
+      niche: string | null;
+      totalAudience: number | null;
+      totalReach: number | null;
+      accounts: { platform: string; handle: string; url: string | null }[];
+      links: string[];
+      /** The provider's stored profile, flattened for display. */
+      fields: { label: string; value: string }[];
+    };
 
 export type LookupCreator = {
   id: string;

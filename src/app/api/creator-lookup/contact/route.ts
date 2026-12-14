@@ -6,6 +6,7 @@ import {
   json,
   number,
   text,
+  uuid,
 } from "@/infrastructure/creator-lookup-provider";
 
 /** Unlocks contact details: 1 provider credit unless the creator is already owned. */
@@ -29,6 +30,8 @@ export async function POST(request: Request) {
     country: text(creator.country),
     charged: result.data.charged === true,
     alreadyOwned: result.data.already_owned === true,
+    historyId: uuid(result.data.history_id),
+    enrichmentRunning: result.data.enrichment_running === true,
   };
   return json(output);
 }

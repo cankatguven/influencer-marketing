@@ -28,24 +28,84 @@ const posts = {
   })),
 };
 
-test("full profile shows posts and averages; contact unlock asks first and stays saved", async ({
+const analysis = {
+  profile: { fullName: "Sample Creator", bio: "Skincare in everyday life", followers: 42000, location: "London" },
+  hashtags: [
+    { tag: "skincareroutine", count: 5 },
+    { tag: "spf", count: 3 },
+  ],
+  terms: [
+    { term: "barrier repair", count: 4 },
+    { term: "retinol", count: 2 },
+  ],
+  followerBand: { min: 20000, max: 100000 },
+  unavailable: null,
+};
+const historyId = "0f1e2d3c-4b5a-4978-8a9b-0c1d2e3f4a5b";
+const details = {
+  status: "complete",
+  fullName: "Samantha Creator",
+  emails: ["sam@example.com", "collabs@example.com"],
+  phone: "+44 20 7946 0000",
+  gender: "FEMALE",
+  language: "en",
+  city: "London",
+  state: "England",
+  country: "United Kingdom",
+  niche: "Beauty",
+  totalAudience: 63000,
+  totalReach: 58000,
+  accounts: [
+    { platform: "instagram", handle: "sample.0", url: "https://www.instagram.com/sample.0" },
+    { platform: "tiktok", handle: "sample.tt", url: "https://www.tiktok.com/@sample.tt" },
+  ],
+  links: ["https://sample.example/shop"],
+  fields: [
+    { label: "Stats · Tiktok · Followers", value: "21000" },
+    { label: "Bio link", value: "https://sample.example/shop" },
+  ],
+};
+
+test("full profile: posts, content signals, and a paid unlock that fills in the full profile", async ({
   page,
 }) => {
-  const calls = { posts: 0, contact: 0 };
-  await page.route("**/api/creator-lookup/search", (route) =>
-    route.fulfill({
+  const calls = { search: 0, posts: 0, analysis: 0, contact: 0, details: 0 };
+  let similarBody: Record<string, unknown> | null = null;
+  await page.route("**/api/creator-lookup/search", (route) => {
+    calls.search++;
+    const body = route.request().postDataJSON();
+    if (body?.similarTo) similarBody = body;
+    return route.fulfill({
       json: { creators: [creator], total: 1, nextOffset: null, usage: { freeCreatorsLeft: 70, creditsCharged: 0 } },
-    }),
-  );
+    });
+  });
   await page.route("**/api/creator-lookup/posts", (route) => {
     calls.posts++;
     return route.fulfill({ json: posts });
   });
+  await page.route("**/api/creator-lookup/analysis", (route) => {
+    calls.analysis++;
+    return route.fulfill({ json: analysis });
+  });
   await page.route("**/api/creator-lookup/contact", (route) => {
     calls.contact++;
     return route.fulfill({
-      json: { fullName: "Sam Creator", email: "sam@example.com", totalAudience: 51000, country: "United Kingdom", charged: true, alreadyOwned: false },
+      json: {
+        fullName: "Sam Creator",
+        email: "sam@example.com",
+        totalAudience: 51000,
+        country: "United Kingdom",
+        charged: true,
+        alreadyOwned: false,
+        historyId,
+        enrichmentRunning: false,
+      },
     });
+  });
+  await page.route("**/api/creator-lookup/details", (route) => {
+    calls.details++;
+    expect(route.request().postDataJSON()).toEqual({ platform: "instagram", handle: "sample.0", historyId });
+    return route.fulfill({ json: details });
   });
 
   await page.goto("/creators");
@@ -62,23 +122,61 @@ test("full profile shows posts and averages; contact unlock asks first and stays
   await expect(page.locator("a.profile-post")).toHaveCount(6);
   await expect(page.locator(".profile-post").first()).toContainText("Morning routine, part 1");
 
-  await page.getByRole("button", { name: "Unlock contact details" }).click();
+  // Free content signals and the follower band.
+  const signals = page.getByRole("region", { name: "Content signals" });
+  await expect(signals.getByText("#skincareroutine")).toBeVisible();
+  await expect(signals.getByText("barrier repair")).toBeVisible();
+  await expect(page.locator(".profile-facts")).toContainText("20K–100K");
+
+  // Locked view lists what an unlock adds, and asks before spending a credit.
+  await expect(page.locator(".profile-locked li")).toHaveCount(7);
+  await page.getByRole("button", { name: "Unlock full profile" }).click();
   expect(calls.contact).toBe(0);
   await expect(page.getByText("Use 1 credit?")).toBeVisible();
-  await page.screenshot({ path: "/private/tmp/dubme-profile-full.png", fullPage: true });
+  await page.screenshot({ path: "/private/tmp/dubme-profile-locked.png", fullPage: true });
   await page.getByRole("button", { name: "Unlock", exact: true }).click();
-  await expect(page.getByRole("link", { name: "sam@example.com" })).toBeVisible();
-  expect(calls.contact).toBe(1);
 
-  // Reload: posts come from the 72h cache and the paid contact stays unlocked.
-  await page.reload();
+  // The unlock is followed by the free enriched profile.
+  await expect(page.getByRole("link", { name: "collabs@example.com" })).toBeVisible();
   await expect(page.getByRole("link", { name: "sam@example.com" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "+44 20 7946 0000" })).toHaveAttribute("href", "tel:+442079460000");
+  const facts = page.locator(".profile-side");
+  await expect(facts).toContainText("Samantha Creator");
+  await expect(facts).toContainText("London, England, United Kingdom");
+  await expect(facts).toContainText("Female");
+  await expect(facts).toContainText("English");
+  await expect(facts).toContainText("63K");
+  await expect(facts).toContainText("58K");
+  await expect(page.locator(".profile-hero-badges")).toContainText("Beauty");
+  await expect(page.getByRole("link", { name: "@sample.tt" })).toHaveAttribute("href", "https://www.tiktok.com/@sample.tt");
+  await expect(page.getByRole("link", { name: "sample.example/shop" })).toBeVisible();
+  // The creator's own account is not repeated under linked accounts.
+  await expect(page.locator(".profile-links")).not.toContainText("@sample.0");
+  await page.getByText("Full stored profile").click();
+  await expect(page.locator(".profile-raw-grid")).toContainText("Stats · Tiktok · Followers");
+  await page.screenshot({ path: "/private/tmp/dubme-profile-full.png", fullPage: true });
+  expect(calls).toMatchObject({ contact: 1, details: 1 });
+
+  // Reload: everything comes from the browser cache; nothing is fetched or charged again.
+  await page.reload();
+  await expect(page.getByRole("link", { name: "collabs@example.com" })).toBeVisible();
   await expect(page.locator("a.profile-post")).toHaveCount(6);
-  expect(calls).toEqual({ posts: 1, contact: 1 });
+  await expect(signals.getByText("#spf")).toBeVisible();
+  expect(calls).toEqual({ search: 1, posts: 1, analysis: 1, contact: 1, details: 1 });
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: "/private/tmp/dubme-profile-mobile.png", fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  // "Find similar creators" runs exactly one lookalike search on the discovery page.
+  await page.getByRole("button", { name: "Find similar creators" }).click();
+  await expect(page).toHaveURL(/\/creators\?platform=instagram/);
+  await expect.poll(() => calls.search).toBe(2);
+  expect(similarBody).toMatchObject({ platform: "instagram", similarTo: "sample.0", keyword: "" });
+  await expect(page.locator(".discovery-pending")).toHaveCount(0);
+  await page.waitForTimeout(500);
+  expect(calls.search).toBe(2);
 });
 
 test("demo creators open a full profile without provider calls", async ({ page }) => {

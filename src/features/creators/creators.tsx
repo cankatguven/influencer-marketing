@@ -1,6 +1,7 @@
 "use client";
 import { updateQuery, useQueryState } from "@/hooks/use-navigation-state";
 import { useSessionState } from "@/hooks/use-session-state";
+import { readDraft, writeDraft } from "@/infrastructure/session-drafts";
 
 import {
   Input,
@@ -25,6 +26,7 @@ import {
   DiscoveryFilterPanel,
   defaultAdvanced,
   type AdvancedFilters,
+  similarSearchKey,
 } from "./discovery-filter-panel";
 import {
   describeFilters,
@@ -215,6 +217,19 @@ function CreatorDiscovery() {
     setSubmittedKey(filtersKey(draft));
     discovery.search(draft);
   }
+  // "Find similar creators" on a full profile asks for exactly one search on arrival.
+  useEffect(() => {
+    if (!ready) return;
+    const key = similarSearchKey(tenant.id);
+    const run = readDraft<{ platform: string; handle: string } | null>(key, null);
+    if (!run || run.platform !== platform || run.handle !== advanced.similarTo) return;
+    writeDraft(key, null);
+    setTab("Discover");
+    setSelected([]);
+    setSubmittedKey(filtersKey(draft));
+    discovery.search(draft);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, tenant.id, platform, advanced.similarTo]);
   const resultProps = {
     view,
     selected,
