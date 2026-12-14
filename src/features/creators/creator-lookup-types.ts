@@ -24,7 +24,102 @@ export type LookupSearchFilters = {
   minEngagement?: number;
   /** Seed handle without @; results are ranked by similarity. */
   similarTo?: string;
+  /** @deprecated kept for saved searches; normalized into `contacts`. */
   emailRequired?: boolean;
+
+  /** Provider location id from search_locations; `market` holds its display name. */
+  marketId?: string;
+  /** Display name for `language`. */
+  languageName?: string;
+  /** Instagram interest names from search_interests. */
+  interests?: string[];
+  /** Topic values from search_topics, with their display names. */
+  topics?: { value: string; label: string }[];
+  /** Comma-separated; Instagram and TikTok only. */
+  hashtags?: string;
+  /** Comma-separated bio terms that must all appear / must not appear. */
+  bioAll?: string;
+  bioNone?: string;
+  /** Only creators who posted within this many days. */
+  postedWithinDays?: number;
+  minPosts?: number;
+  minLikes?: number;
+  maxEngagement?: number;
+  /** Minimum follower growth (%) over `growthMonths` (1–6). */
+  minGrowth?: number;
+  growthMonths?: number;
+  /** YouTube only. */
+  contentType?: LookupContentType;
+  sortBy?: LookupSortBy;
+  /** Hide creators already unlocked in the Creator Lookup account. */
+  excludeOwned?: boolean;
+  /** Contact channels a creator must list publicly. */
+  contacts?: LookupContact[];
+
+  audienceLocation?: string;
+  audienceLocationId?: string;
+  audienceLocationPct?: number;
+  audienceGender?: LookupGender;
+  audienceGenderPct?: number;
+  audienceMinAge?: number;
+  audienceMaxAge?: number;
+  audienceAgePct?: number;
+  audienceLanguage?: string;
+  audienceLanguageName?: string;
+  audienceLanguagePct?: number;
+  /** 0–1 share of real followers; Instagram and TikTok only. */
+  minCredibility?: number;
+  /** Handle whose audience the results should resemble. */
+  audienceLike?: string;
+};
+
+export type LookupContentType = "VIDEOS" | "SHORTS" | "STREAMS";
+export type LookupSortBy =
+  | "FOLLOWER_COUNT"
+  | "ENGAGEMENT_RATE"
+  | "AVERAGE_VIEWS"
+  | "AVERAGE_LIKES"
+  | "FOLLOWER_GROWTH";
+export type LookupContact =
+  | "EMAIL"
+  | "PHONE"
+  | "WHATSAPP"
+  | "TELEGRAM"
+  | "LINKTREE";
+
+/** Values for searchable filter pickers (locations, languages, interests, topics). */
+export type LookupOptionKind = "locations" | "languages" | "interests" | "topics";
+export type LookupOption = { value: string; label: string; detail?: string };
+
+export type LookupPost = {
+  url: string | null;
+  caption: string | null;
+  postedAt: string | null;
+  likes: number | null;
+  views: number | null;
+  comments: number | null;
+  type: string | null;
+  thumbnail: string | null;
+};
+export type LookupPostsResult = {
+  metrics: {
+    avgLikes: number | null;
+    avgViews: number | null;
+    avgComments: number | null;
+    medianLikes: number | null;
+    medianViews: number | null;
+    sampled: number;
+  } | null;
+  posts: LookupPost[];
+  source: "db" | "live" | null;
+};
+export type LookupContactResult = {
+  fullName: string | null;
+  email: string | null;
+  totalAudience: number | null;
+  country: string | null;
+  charged: boolean;
+  alreadyOwned: boolean;
 };
 
 export type LookupCreator = {

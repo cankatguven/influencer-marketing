@@ -50,9 +50,15 @@ async function seedLegacy(page: Page) {
 }
 
 async function searchInMarket(page: Page, market: string) {
+  // No provider suggestions: the typed place is matched by name, like saved searches.
+  await page.route("**/api/creator-lookup/options", (route) =>
+    route.fulfill({ json: { items: [] } }),
+  );
   await page.getByRole("button", { name: "Filters" }).click();
-  await selectOption(page.getByRole("combobox", { name: "Location" }), market);
-  await page.getByRole("button", { name: "Show creators", exact: true }).click();
+  const panel = page.getByRole("dialog", { name: "More filters" });
+  await panel.getByRole("combobox", { name: "Location", exact: true }).fill(market);
+  await page.getByRole("option", { name: new RegExp(market) }).click();
+  await panel.getByRole("button", { name: "Show creators", exact: true }).click();
 }
 
 test("saved live profiles survive migration, reload and presentation reset; shortlist and campaign still work", async ({
@@ -309,7 +315,7 @@ test("quota on explicit search falls back to local demo creators and prevents re
   ).toBe(true);
 });
 
-test("toolbar and filter panel send every selected filter in one request", async ({
+test("toolbar and every filter tab send the selected filters in one request", async ({
   page,
 }) => {
   const bodies: Record<string, unknown>[] = [];
@@ -317,6 +323,20 @@ test("toolbar and filter panel send every selected filter in one request", async
     bodies.push(route.request().postDataJSON());
     await route.fulfill({ status: 200, json: result(0, 10, 10) });
   });
+  const options: Record<string, { value: string; label: string; detail?: string }[]> = {
+    locations: [{ value: "loc-de", label: "Germany", detail: "Country" }],
+    languages: [{ value: "de", label: "German" }],
+    interests: [{ value: "Beauty & Cosmetics", label: "Beauty & Cosmetics" }],
+    topics: [{ value: "skin-care", label: "Skin care" }],
+  };
+  await page.route("**/api/creator-lookup/options", async (route) => {
+    const { kind } = route.request().postDataJSON();
+    await route.fulfill({ json: { items: options[kind] ?? [] } });
+  });
+  const pick = async (name: string, text: string, option: string) => {
+    await panel.getByRole("combobox", { name, exact: true }).fill(text);
+    await page.getByRole("option", { name: new RegExp(option) }).first().click();
+  };
   await page.goto("/creators");
   await page
     .getByRole("textbox", { name: "Search creators" })
@@ -326,16 +346,49 @@ test("toolbar and filter panel send every selected filter in one request", async
   await selectOption(page.getByLabel("Average views filter"), "10000");
   await page.getByRole("button", { name: "Filters" }).click();
   const panel = page.getByRole("dialog", { name: "More filters" });
-  await selectOption(panel.getByRole("combobox", { name: "Location", exact: true }), "Germany");
-  await selectOption(panel.getByRole("combobox", { name: "Language", exact: true }), "de");
+
+  // Creator
+  await pick("Location", "Germ", "Germany");
+  await pick("Language", "Ger", "German");
   await selectOption(panel.getByRole("combobox", { name: "Gender", exact: true }), "FEMALE");
   await selectOption(panel.getByRole("combobox", { name: "Age", exact: true }), "25-34");
-  await selectOption(panel.getByRole("combobox", { name: "Engagement rate", exact: true }), "3");
   await selectOption(panel.getByRole("combobox", { name: "Account type", exact: true }), "CREATOR");
+  await pick("Interests", "Beau", "Beauty");
   await panel.getByPlaceholder("@handle").fill("@sample.0");
   await panel.getByRole("switch", { name: "Verified only" }).click();
-  await panel.getByRole("switch", { name: "Public email" }).click();
-  await page.screenshot({ path: "/private/tmp/dubme-discovery-filters.png" });
+  await page.screenshot({ path: "/private/tmp/dubme-filters-creator.png" });
+
+  // Audience
+  await panel.getByRole("tab", { name: "Audience" }).click();
+  await pick("Audience location", "Germ", "Germany");
+  await selectOption(panel.getByRole("combobox", { name: "Audience location share" }), "50");
+  await selectOption(panel.getByRole("combobox", { name: "Audience gender", exact: true }), "FEMALE");
+  await selectOption(panel.getByRole("combobox", { name: "Audience age", exact: true }), "18-24");
+  await selectOption(panel.getByRole("combobox", { name: "Real followers", exact: true }), "0.75");
+  await page.screenshot({ path: "/private/tmp/dubme-filters-audience.png" });
+
+  // Content
+  await panel.getByRole("tab", { name: "Content" }).click();
+  await panel.getByLabel("Bio must include all").fill("vegan, recipes");
+  await panel.getByLabel("Bio must not include").fill("giveaway");
+  await panel.getByLabel("Hashtags").fill("#skincare, cleanbeauty");
+  await pick("Topics", "skin", "Skin care");
+  await selectOption(panel.getByRole("combobox", { name: "Last posted", exact: true }), "90");
+  await selectOption(panel.getByRole("combobox", { name: "Posts", exact: true }), "50");
+
+  // Performance
+  await panel.getByRole("tab", { name: "Performance" }).click();
+  await selectOption(panel.getByRole("combobox", { name: "Engagement rate", exact: true }), "3");
+  await selectOption(panel.getByRole("combobox", { name: "Maximum engagement", exact: true }), "20");
+  await selectOption(panel.getByRole("combobox", { name: "Average likes", exact: true }), "1000");
+  await selectOption(panel.getByRole("combobox", { name: "Follower growth", exact: true }), "3:10");
+  await selectOption(panel.getByRole("combobox", { name: "Rank results by", exact: true }), "ENGAGEMENT_RATE");
+  await panel.getByRole("button", { name: "Email", exact: true }).click();
+  await panel.getByRole("button", { name: "WhatsApp", exact: true }).click();
+  await panel.getByRole("switch", { name: "New creators only" }).click();
+  await page.screenshot({ path: "/private/tmp/dubme-filters-performance.png" });
+  await expect(panel.getByRole("tab", { name: /Creator\s*8/ })).toBeVisible();
+
   await panel.getByRole("button", { name: "Show creators", exact: true }).click();
   await expect(panel).toBeHidden();
   await expect(page.locator(".creator-source-lookup")).toHaveCount(10);
@@ -343,6 +396,7 @@ test("toolbar and filter panel send every selected filter in one request", async
   expect(bodies[0]).toEqual({
     platform: "instagram",
     market: "Germany",
+    marketId: "loc-de",
     keyword: "morning routine, skincare",
     keywordScope: "captions",
     minFollowers: 10000,
@@ -350,19 +404,40 @@ test("toolbar and filter panel send every selected filter in one request", async
     minViews: 10000,
     individualsOnly: true,
     language: "de",
+    languageName: "German",
     gender: "FEMALE",
     minAge: 25,
     maxAge: 34,
-    minEngagement: 3,
     accountType: "CREATOR",
+    interests: ["Beauty & Cosmetics"],
     similarTo: "sample.0",
     verifiedOnly: true,
-    emailRequired: true,
+    audienceLocation: "Germany",
+    audienceLocationId: "loc-de",
+    audienceLocationPct: 50,
+    audienceGender: "FEMALE",
+    audienceMinAge: 18,
+    audienceMaxAge: 24,
+    minCredibility: 0.75,
+    bioAll: "vegan, recipes",
+    bioNone: "giveaway",
+    hashtags: "skincare, cleanbeauty",
+    topics: [{ value: "skin-care", label: "Skin care" }],
+    postedWithinDays: 90,
+    minPosts: 50,
+    minEngagement: 3,
+    maxEngagement: 20,
+    minLikes: 1000,
+    growthMonths: 3,
+    minGrowth: 10,
+    sortBy: "ENGAGEMENT_RATE",
+    contacts: ["EMAIL", "WHATSAPP"],
+    excludeOwned: true,
     offset: 0,
   });
-  await expect(page.getByRole("button", { name: /Filters\s*9/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Filters\s*25/ })).toBeVisible();
   await expect(page.locator(".discovery-source")).toContainText(
-    "10K–50K followers",
+    "audience 50%+ in Germany",
   );
 });
 

@@ -30,7 +30,6 @@ import {
   describeFilters,
   filtersKey,
   followerRanges,
-  markets,
   parseRange,
   viewMinimums,
 } from "./discovery-filters";
@@ -71,15 +70,12 @@ function CreatorDiscovery() {
   const [queryPlatform] = useQueryState("platform", "instagram", {
     values: ["instagram", "tiktok", "youtube"],
   });
-  const [queryCountry] = useQueryState("country", "", { values: markets });
   const [search, setSearch] = useState(querySearch);
   const [platform, setPlatform] = useState(queryPlatform);
-  const [country, setCountry] = useState(queryCountry);
   useEffect(() => {
     setSearch(querySearch);
     setPlatform(queryPlatform);
-    setCountry(queryCountry);
-  }, [querySearch, queryPlatform, queryCountry]);
+  }, [querySearch, queryPlatform]);
   const [main, setMain] = useSessionState<{
     scope: "bio" | "captions";
     followers: string;
@@ -186,7 +182,7 @@ function CreatorDiscovery() {
   const draft: LookupSearchFilters = {
     ...advanced,
     platform: platform as LookupPlatform,
-    market: country,
+    market: advanced.market ?? "",
     keyword: search.trim(),
     keywordScope: main.scope,
     minFollowers: followerRange.min,
@@ -213,7 +209,7 @@ function CreatorDiscovery() {
       tab: "Discover",
       search: search.trim() || null,
       platform,
-      country: country || null,
+      country: null,
     });
     setSelected([]);
     setSubmittedKey(filtersKey(draft));
@@ -357,9 +353,7 @@ function CreatorDiscovery() {
         />
         <DiscoveryFilterPanel
           platform={platform as LookupPlatform}
-          market={country}
           value={advanced}
-          onMarketChange={setCountry}
           onChange={setAdvanced}
         />
         <Button
@@ -631,6 +625,17 @@ function CreatorDiscovery() {
                 ? "Public profile information from Creator Lookup. Collaboration fees are agreed with the creator."
                 : "An illustrative creator profile for this demo."}
             </p>
+            <Button
+              variant="secondary"
+              className="full-width profile-full-link"
+              icon="ExternalLink"
+              onClick={() => {
+                setProfile(null);
+                router.push("/creators/" + encodeURIComponent(profile.id));
+              }}
+            >
+              View full profile
+            </Button>
             {profile.profileUrl && (
               <a
                 className="text-link"

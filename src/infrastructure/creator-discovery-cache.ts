@@ -110,3 +110,12 @@ export function discoveryCooldown() {
 export function saveDiscoveryCooldown(cooldown?: LookupSearchError) {
   write({ ...read(), cooldown });
 }
+
+/** Finds a creator in any saved discovery result (used by the full profile page). */
+export function findDiscoveredCreator(id: string) {
+  for (const snapshot of read().snapshots) {
+    const match = snapshot.result.creators.find((creator) => creator.id === id);
+    if (match) return match;
+  }
+  return null;
+}

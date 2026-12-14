@@ -356,3 +356,143 @@
 
 .creator-source-lookup { @apply bg-accent-soft text-accent-text border-accent-border; }
 .creator-source-demo { @apply bg-surface text-muted border-line; }
+
+/* Filters panel: tabs, shared audience fields and searchable pickers. */
+/* Section tabs: same underline pattern as the page's own tabs, pinned at the top. */
+.discovery-filter-top {
+  @apply sticky z-[2] bg-surface;
+  top: -20px;
+  margin: -20px -20px 0;
+  padding: 20px 20px 0;
+}
+.discovery-filter-tabs {
+  @apply flex gap-[22px] mt-[14px];
+  margin-inline: -20px;
+  padding-inline: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.discovery-filter-tabs button {
+  @apply relative inline-flex items-center gap-[7px] pt-[4px] pb-[12px] text-[12px] font-[500] text-text whitespace-nowrap;
+}
+.discovery-filter-tabs button:hover { @apply text-ink; }
+.discovery-filter-tabs button svg { @apply text-muted; }
+.discovery-filter-tabs button.active { @apply text-accent-text font-[600]; }
+.discovery-filter-tabs button.active svg { @apply text-accent-text; }
+.discovery-filter-tabs button.active::after {
+  content: "";
+  @apply absolute left-0 right-0 h-[2px] bg-accent;
+  bottom: -1px;
+}
+.discovery-filter-tabs button span {
+  @apply grid min-w-[17px] h-[17px] px-[4px] rounded-[9px] bg-surface-muted text-text text-[10px] font-[600];
+  place-items: center;
+}
+.discovery-filter-tabs button.active span { @apply bg-accent-soft text-accent-text; }
+.discovery-filter-body { min-height: 260px; padding-top: 6px; }
+.discovery-filter-note { @apply text-[11px] text-muted leading-[1.6] mt-[8px] mb-[2px]; }
+.discovery-share-row { @apply flex gap-[6px] items-start; }
+.discovery-share-row > :first-child { @apply flex-1 min-w-0; }
+.discovery-share-row .discovery-share.select-clearable,
+.discovery-share-row .select-trigger.discovery-share { @apply w-[92px] shrink-0; }
+.discovery-contacts { @apply my-[10px]; }
+.discovery-contacts .filter-chips button { border: 1px solid var(--line); }
+.lookup-picker { @apply relative w-full; }
+.lookup-picker.is-disabled { opacity: 0.55; }
+.lookup-picker-input { @apply relative flex items-center; }
+.lookup-picker-input > svg { @apply absolute left-[11px] text-muted pointer-events-none; }
+.lookup-picker-input .input { @apply w-full min-h-[36px] text-[11px]; padding-left: 31px; }
+.lookup-picker-value { @apply relative; }
+.lookup-picker-current {
+  @apply w-full min-h-[36px] text-left text-[11px] text-ink py-[8px] pl-[12px] pr-[40px] rounded-control bg-surface overflow-hidden text-ellipsis whitespace-nowrap;
+  border: 1px solid var(--line);
+}
+.lookup-picker-current:hover { @apply border-accent; }
+.lookup-picker-list .select-option small { @apply text-[10px] text-muted; }
+.lookup-picker-hint { @apply py-[10px] px-[12px] text-[11px] text-muted; }
+.lookup-picker-chips { @apply flex flex-wrap gap-[5px] mt-[6px]; }
+.lookup-chip { @apply inline-flex items-center gap-[4px] py-[3px] pl-[8px] pr-[3px] rounded-xs bg-accent-soft text-accent-text text-[10px] font-[550]; }
+.lookup-chip button { @apply grid h-[16px] w-[16px] rounded-xs; place-items: center; }
+.lookup-chip button:hover { @apply bg-surface; }
+.profile-full-link { @apply mb-[12px]; }
+
+/* Full creator profile page. */
+.creator-profile-page { @apply grid gap-[22px]; }
+.profile-back { @apply w-fit text-[11px]; }
+.profile-hero {
+  @apply grid gap-[28px] items-start p-[24px] rounded-md bg-surface;
+  grid-template-columns: 220px minmax(0, 1fr);
+  border: 1px solid var(--line);
+}
+.profile-hero-photo { @apply h-[220px] w-[220px] rounded-md overflow-hidden bg-accent-soft; }
+.profile-hero-photo img { @apply h-full w-full object-cover; }
+.profile-hero-photo .lookup-card-avatar { @apply text-[48px]; }
+.profile-hero-badges { @apply flex flex-wrap gap-[6px]; }
+.profile-hero-body h1 { @apply mt-[12px] text-[28px] font-[550] text-ink leading-[1.2]; }
+.profile-hero-meta { @apply flex flex-wrap items-center gap-[4px] mt-[8px] text-[11px] text-muted; }
+.profile-hero-bio { @apply mt-[14px] max-w-[640px] text-[12px] text-text leading-[1.8]; }
+.profile-hero-actions { @apply flex flex-wrap items-center gap-[10px] mt-[20px]; }
+.profile-hero-actions .btn { @apply text-[11px]; }
+.profile-stat-row {
+  @apply grid rounded-md bg-surface;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 1px solid var(--line);
+}
+.profile-stat-row > div { @apply py-[18px] px-[20px]; }
+.profile-stat-row > div + div { border-left: 1px solid var(--line); }
+.profile-stat-row strong { @apply block text-[20px] font-[550] text-ink; }
+.profile-stat-row span { @apply block mt-[5px] text-[10px] text-muted; }
+.profile-columns { @apply grid gap-[22px] items-start; grid-template-columns: minmax(0, 1fr) 320px; }
+.profile-side { @apply grid gap-[22px]; }
+.profile-panel { @apply p-[20px] rounded-md bg-surface; border: 1px solid var(--line); }
+.profile-panel > header { @apply flex items-baseline justify-between gap-[10px] mb-[14px]; }
+.profile-panel h2 { @apply text-[13px] font-[550] text-ink; }
+.profile-panel > header span { @apply text-[10px] text-muted; }
+.profile-muted { @apply text-[11px] text-muted leading-[1.7]; }
+.profile-source { @apply mt-[14px]; }
+.profile-error { @apply my-[10px] rounded-control px-[12px] py-[9px] text-[11px] leading-[1.6] text-danger; background: color-mix(in srgb, var(--danger) 9%, transparent); }
+.profile-side .profile-muted + .btn,
+.profile-side .profile-error + .btn { @apply mt-[14px] text-[11px]; }
+.profile-confirm { @apply flex items-center gap-[8px] mt-[14px] text-[11px] text-text; }
+.profile-confirm span { @apply mr-auto font-[550]; }
+.profile-facts { @apply grid gap-[11px]; }
+.profile-facts > div { @apply flex justify-between gap-[12px] text-[11px]; }
+.profile-facts dt { @apply text-muted; }
+.profile-facts dd { @apply text-ink font-[550] text-right; overflow-wrap: anywhere; }
+.profile-facts a { @apply text-accent-text; }
+.profile-posts { @apply grid gap-[14px]; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.profile-post { @apply block rounded-md overflow-hidden bg-surface-soft; border: 1px solid var(--line); min-height: 250px; }
+a.profile-post:hover { @apply border-accent-border; }
+.profile-post-media { @apply relative grid h-[160px] bg-surface-muted text-muted; place-items: center; }
+.profile-post-media img { @apply absolute inset-0 h-full w-full object-cover; }
+.profile-post-type { @apply absolute left-[8px] top-[8px] rounded-xs bg-glass px-[6px] py-[2px] text-[9px] uppercase text-ink; letter-spacing: 0.04em; }
+.profile-post-body { @apply p-[11px]; }
+.profile-post-body p { @apply text-[11px] text-text leading-[1.55]; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.profile-post-stats { @apply flex flex-wrap items-center gap-[10px] mt-[9px] text-[10px] text-muted; }
+.profile-post-stats span { @apply inline-flex items-center gap-[4px]; }
+.profile-post-stats time { @apply ml-auto; }
+@media (max-width: 1050px) {
+  .profile-columns { grid-template-columns: 1fr; }
+  .profile-stat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .profile-stat-row > div:nth-child(4) { border-left: 0; }
+  .profile-stat-row > div:nth-child(n + 4) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 600px) {
+  .profile-hero { grid-template-columns: 1fr; padding: 18px; }
+  .profile-hero-photo { @apply w-full h-[260px]; }
+  .profile-stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .profile-stat-row > div { border-left: 0 !important; border-top: 1px solid var(--line); }
+  .profile-stat-row > div:nth-child(-n + 2) { border-top: 0; }
+  .profile-stat-row > div:nth-child(even) { border-left: 1px solid var(--line) !important; }
+  .profile-posts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .discovery-share-row .select-trigger.discovery-share,
+  .discovery-share-row .discovery-share.select-clearable { @apply w-[80px]; }
+}
+.discovery-contacts .filter-chips button[aria-pressed="true"] {
+  @apply text-ink font-[600] bg-accent-soft;
+  border-color: var(--ink);
+}
+@media (max-width: 600px) {
+  .discovery-filter-tabs { @apply gap-[14px] overflow-x-auto; scrollbar-width: none; }
+  .discovery-filter-tabs button { @apply text-[11px]; }
+  .discovery-filter-tabs button svg { display: none; }
+}
