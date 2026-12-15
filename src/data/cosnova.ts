@@ -11,46 +11,52 @@ import { makeTenant } from "./make-tenant";
 
 /**
  * Seed data for the Cosnova presentation (see src/config/feature-flags.ts).
- * Product names follow the packaging on the brands' own sites; prices, interest
- * trends, campaigns and results are illustrative demo values.
+ * Product names, prices (Germany), sizes and shade counts come from the product
+ * pages on essence.eu, catrice.eu and inao.eu (December 2026). Descriptions are
+ * shortened from the same pages; INAO's are translated from German. Interest
+ * trends, campaigns, brand knowledge and results are illustrative demo values.
  */
 const products: Record<"essence" | "catrice" | "inao", Product[]> = {
   essence: [
     {
       id: "essence-juicy-bomb",
-      name: "Juicy Bomb Lip Gloss",
+      name: "Juicy Bomb Shiny Lipgloss",
       category: "Beauty",
-      price: 3,
+      price: 1.29,
       trend: 43,
+      details: "10 ml · 8 shades",
       description:
-        "A fruity, glossy lip gloss in playful shades. Show shade and shine in daylight without plumping or treatment claims.",
+        "An ultra-shiny gloss with a sheer coverage that fits all skin tones. The non-sticky texture glides on smoothly and leaves lips soft and juicy, with a fruity scent. The slanted tip makes it easy to apply.",
     },
     {
       id: "essence-lash-princess",
-      name: "Lash Princess Mascara",
+      name: "Lash Princess False Lash Effect Mascara",
       category: "Beauty",
-      price: 4,
+      price: 3.99,
       trend: 36,
+      details: "12 ml · Black",
       description:
-        "A black mascara for a dramatic false-lash look. Show the application honestly, with no lash inserts.",
+        "A volumising black mascara that combines volume and length for a bold false-lash effect. The conical fibre brush catches even the shortest lashes and fans them out precisely.",
     },
     {
       id: "essence-glossy-glaze",
-      name: "Glossy Glaze Lipstick",
+      name: "Glossy Glaze High Shine Lipstick",
       category: "Beauty",
-      price: 4,
+      price: 2.99,
       trend: 28,
+      details: "1.9 g · 5 shades",
       description:
-        "A high-shine lipstick with a sheer, glazed finish. Show swatches on different skin tones.",
+        "A glossy lipstick with a high colour pay-off and a high-shine, glazed finish. Its buttery-soft texture melts onto the lips and feels comfortable to wear without drying them out.",
     },
     {
       id: "essence-gel-nail",
       name: "Gel Nail Colour",
       category: "Beauty",
-      price: 2,
+      price: 1.79,
       trend: 21,
+      details: "8 ml · 64 shades",
       description:
-        "A wide palette of playful nail colours for quick changes at home. Show the real colour after two coats.",
+        "A vegan nail polish with a short list of ingredients, free of microplastic particles. It is easy to apply thanks to its broad double-touch brush, and the first coat is ready to shine in 40 seconds.",
     },
   ],
   catrice: [
@@ -58,75 +64,83 @@ const products: Record<"essence" | "catrice" | "inao", Product[]> = {
       id: "catrice-soft-glam-fluid",
       name: "Soft Glam Filter Fluid",
       category: "Beauty",
-      price: 9,
+      price: 7.99,
       trend: 39,
+      details: "30 ml · 9 shades",
       description:
-        "A glow booster to wear alone, under or over foundation. Show the finish in natural light, with no filters.",
+        "A softly tinted, illuminating fluid for a soft-focus, radiant complexion. Wear it on its own, under or over make-up, or as a targeted highlight. With vitamin E and squalane.",
     },
     {
       id: "catrice-endless-matte",
       name: "Endless Matte Liquid Lipstick",
       category: "Beauty",
-      price: 6,
+      price: 4.99,
       trend: 31,
+      details: "4.5 ml · 14 shades",
       description:
-        "A liquid lipstick with a velvety matte finish. Describe comfort as a personal experience.",
+        "A liquid lipstick with a comfortable, matte texture and a high colour payoff. Long-lasting and non-transfer, without making lips feel dry or sticky.",
     },
     {
       id: "catrice-baked-blush",
       name: "Soft Glam Baked Blush",
       category: "Beauty",
-      price: 6,
+      price: 4.49,
       trend: 26,
+      details: "5.6 g · 6 shades",
       description:
-        "A baked powder blush with a soft, luminous finish. Show how the colour builds layer by layer.",
+        "Blush and highlighter in one, with a soft, luminous finish. The velvety-smooth, feather-light texture blends effortlessly, and fine luminous pearls add a buildable glow.",
     },
     {
       id: "catrice-hyper-lash",
       name: "Hyper Lash Mascara",
       category: "Beauty",
-      price: 7,
+      price: 5.99,
       trend: 18,
+      details: "11 ml · 3 shades",
       description:
-        "A mascara for defined, lifted-looking lashes, available in several shades. Show one eye with and one without.",
+        "A lengthening and volumising mascara for defined, eye-catching lashes. The fibre brush coats each lash from root to tip for a buildable effect, natural or dramatic, without clumping.",
     },
   ],
   inao: [
     {
       id: "inao-bright-sense",
-      name: "Bright Sense Glow Serum",
+      name: "Bright Sense Hydra Plump & Glow Serum",
       category: "Skincare",
-      price: 13,
+      price: 11.99,
       trend: 47,
+      details: "30 ml · 2% vitamin C",
       description:
-        "A serum with 2% vitamin C for the morning routine, also available as a refill. No clinical or treatment claims.",
+        "A face serum for dry, dull or uneven skin that combines hyaluronic acid with AHA and vitamin C. The fast-absorbing formula is made for layering and leaves the complexion glowing.",
     },
     {
       id: "inao-dewy-drop",
-      name: "Dewy Drop Hydration Serum",
+      name: "Dewy Drop Deep Hydration Serum",
       category: "Skincare",
-      price: 13,
+      price: 9.99,
       trend: 34,
+      details: "30 ml · 2% hyaluron",
       description:
-        "A lightweight serum with 2% hyaluron. Show the texture and the dewy finish in daylight.",
+        "An intensely hydrating serum with hyaluronic acid, magnesium and sodium PCA. It replenishes the skin's moisture drop by drop for a smoother, healthy look, and combines with any product.",
     },
     {
       id: "inao-barrier-bae",
-      name: "Barrier Bae Rich Cream",
+      name: "Barrier Bae Protection Rich Cream",
       category: "Skincare",
-      price: 14,
+      price: 9.99,
       trend: 25,
+      details: "50 ml · 0.35% ceramide",
       description:
-        "A rich daily cream with ceramides for a comforting last step. Describe the feel, not a treatment result.",
+        "A rich, buttery face cream for normal to dry skin. Ceramides, bakuchiol and shea butter help to protect and maintain the skin barrier, so skin feels supple and even.",
     },
     {
       id: "inao-pimple-buddy",
-      name: "Pimple Buddy Patches",
+      name: "Pimple Buddy Hydrocolloid Patches",
       category: "Skincare",
-      price: 8,
+      price: 5.99,
       trend: 52,
+      details: "60 patches · Smiley Edition",
       description:
-        "Playful hydrocolloid patches in a pocket-sized case. Keep the tone light and avoid any healing claims.",
+        "Hydrocolloid patches with 2% salicylic acid and Centella Asiatica that sit over a blemish like a protective film. Light and barely noticeable, for day or night, and part of your look.",
     },
   ],
 };
@@ -153,16 +167,16 @@ const scripts = {
   juicyBomb: script(
     "essence",
     "Three shades, one pocket, zero serious faces.",
-    "This is Juicy Bomb Lip Gloss. I swatch all three on my arm first, then wear my favourite, so you can see the real colour and shine in daylight.",
+    "This is Juicy Bomb Shiny Lipgloss. I swatch all three on my arm first, then wear my favourite, so you can see the real colour and shine in daylight.",
     "I keep one in my bag and top it up between coffee and the train. It is the quickest way I know to feel a little more put together.",
-    "Discover your Juicy Bomb Lip Gloss shade at essence. Link in bio.",
+    "Discover your Juicy Bomb Shiny Lipgloss shade at essence. Link in bio.",
   ),
   lashPrincess: script(
     "essence",
     "One eye with, one eye without. Let's see.",
-    "This is Lash Princess Mascara. I wiggle the brush from root to tip, two coats, no lash inserts and no filter.",
+    "This is Lash Princess False Lash Effect Mascara. I wiggle the brush from root to tip, two coats, no lash inserts and no filter.",
     "I wear it on days when mascara is the only thing I have time for. You can see my own lashes next to it, so judge for yourself.",
-    "Try Lash Princess Mascara at essence and show me your look.",
+    "Try Lash Princess False Lash Effect Mascara at essence and show me your look.",
   ),
   softGlam: script(
     "Catrice",
@@ -181,16 +195,16 @@ const scripts = {
   brightSense: script(
     "INAO by essence",
     "The first five minutes of my day belong to me.",
-    "This is Bright Sense Glow Serum, with 2% vitamin C. I press two pumps into my skin and show you the texture up close in morning light.",
+    "This is Bright Sense Hydra Plump & Glow Serum, with 2% vitamin C. I press two pumps into my skin and show you the texture up close in morning light.",
     "Serum, cream, sunscreen, music on. It is a small routine, and my favourite part is how fresh it feels.",
-    "Discover Bright Sense Glow Serum and its refill at INAO by essence.",
+    "Discover Bright Sense Hydra Plump & Glow Serum and its refill at INAO by essence.",
   ),
   dewyDrop: script(
     "INAO by essence",
     "Desk day, dry air, one little blue bottle.",
-    "This is Dewy Drop Hydration Serum. I use the dropper, then tap it in, so you can see how the texture settles in daylight.",
+    "This is Dewy Drop Deep Hydration Serum. I use the dropper, then tap it in, so you can see how the texture settles in daylight.",
     "I use it before my cream in the evening. My skin feels comfortable and I get two quiet minutes for myself.",
-    "Explore Dewy Drop Hydration Serum at INAO by essence. Save this for your next reset.",
+    "Explore Dewy Drop Deep Hydration Serum at INAO by essence. Save this for your next reset.",
   ),
 };
 
@@ -212,9 +226,9 @@ const shortScripts = {
   pimpleBuddy: script(
     "INAO by essence",
     "Yes, there is a smiley on my face. On purpose.",
-    "These are Pimple Buddy Patches. The case clips onto my bag and I pick a patch to match my mood.",
+    "These are Pimple Buddy Hydrocolloid Patches. The case clips onto my bag and I pick a patch to match my mood.",
     "I wear one at my desk and honestly forget about it. It stops me from touching my face.",
-    "Explore Pimple Buddy Patches at INAO by essence. Save this for a bad skin day.",
+    "Explore Pimple Buddy Hydrocolloid Patches at INAO by essence. Save this for a bad skin day.",
   ),
 };
 
@@ -327,7 +341,7 @@ const campaigns = (): Campaign[] => [
     budget: 16000,
     deliverable: tiktokAndStories,
     brief:
-      "Pick your three favourite Juicy Bomb Lip Gloss shades and swatch them in daylight. Keep it quick, colourful and a little silly. Share your personal favourite and invite your audience to pick theirs. Include #ad at the beginning. No plumping claims.",
+      "Pick your three favourite Juicy Bomb Shiny Lipgloss shades and swatch them in daylight. Keep it quick, colourful and a little silly. Share your personal favourite and invite your audience to pick theirs. Include #ad at the beginning. No plumping claims.",
     participants: [
       creator("hana", 1450, "script_review", {
         script: scripts.juicyBomb,
@@ -364,7 +378,7 @@ const campaigns = (): Campaign[] => [
     budget: 9000,
     deliverable: "2 UGC videos · 20 seconds each",
     brief:
-      "Show Lash Princess Mascara on one eye first, then on both. Keep the camera close, use natural light and no lash inserts. Share what you honestly think. Include #ad at the beginning.",
+      "Show Lash Princess False Lash Effect Mascara on one eye first, then on both. Keep the camera close, use natural light and no lash inserts. Share what you honestly think. Include #ad at the beginning.",
     participants: [
       creator("olivia", 1100, "script_review", {
         script: scripts.lashPrincess,
@@ -383,7 +397,7 @@ const campaigns = (): Campaign[] => [
     end: "2027-01-08",
     deliverable: reelAndStories,
     brief:
-      "Invite a friend, pick a Glossy Glaze Lipstick for each other and reveal the look. Show every shade on both of you in the same light. Include #ad at the beginning.",
+      "Invite a friend, pick a Glossy Glaze High Shine Lipstick for each other and reveal the look. Show every shade on both of you in the same light. Include #ad at the beginning.",
   }),
   campaign({
     id: "essence-nail-palette",
@@ -486,7 +500,7 @@ const campaigns = (): Campaign[] => [
   campaign({
     id: "catrice-hyper-lash",
     tenantId: "catrice",
-    title: "Four shades of bold",
+    title: "Three shades of bold",
     status: "Completed",
     productId: "catrice-hyper-lash",
     budget: 10000,
@@ -526,7 +540,7 @@ const campaigns = (): Campaign[] => [
     budget: 15000,
     deliverable: reelAndStories,
     brief:
-      "Take us through the first five minutes of your morning with Bright Sense Glow Serum. Show the texture up close, name the 2% vitamin C and mention the refill. Share how it feels, not what it treats. Include #ad at the beginning.",
+      "Take us through the first five minutes of your morning with Bright Sense Hydra Plump & Glow Serum. Show the texture up close, name the 2% vitamin C and mention the refill. Share how it feels, not what it treats. Include #ad at the beginning.",
     participants: [
       creator("amira", 950, "script_review", {
         script: scripts.brightSense,
@@ -562,7 +576,7 @@ const campaigns = (): Campaign[] => [
     budget: 8000,
     deliverable: "2 UGC videos · 30 seconds each",
     brief:
-      "Pack a small self-care pouch around Dewy Drop Hydration Serum and show the moment you use it. Keep it cosy and real. Include #ad at the beginning. No treatment claims.",
+      "Pack a small self-care pouch around Dewy Drop Deep Hydration Serum and show the moment you use it. Keep it cosy and real. Include #ad at the beginning. No treatment claims.",
     participants: [
       creator("maya", 1500, "invited"),
       creator("ines", 1550, "script_review", { script: scripts.dewyDrop }),
@@ -579,7 +593,7 @@ const campaigns = (): Campaign[] => [
     end: "2027-01-18",
     deliverable: reelAndStories,
     brief:
-      "Make Barrier Bae Rich Cream the last step of a slow evening. Show the amount you use and the texture on your skin. Include #ad at the beginning.",
+      "Make Barrier Bae Protection Rich Cream the last step of a slow evening. Show the amount you use and the texture on your skin. Include #ad at the beginning.",
   }),
   campaign({
     id: "inao-pimple-buddy",
@@ -592,7 +606,7 @@ const campaigns = (): Campaign[] => [
     end: "2026-11-05",
     deliverable: tiktokAndStories,
     brief:
-      "Wear Pimple Buddy Patches like an accessory and keep the mood light. No before-and-after and no healing claims. Include #ad at the beginning.",
+      "Wear Pimple Buddy Hydrocolloid Patches like an accessory and keep the mood light. No before-and-after and no healing claims. Include #ad at the beginning.",
     participants: [
       delivered(
         "noa",

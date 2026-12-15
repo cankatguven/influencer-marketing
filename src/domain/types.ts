@@ -30,6 +30,8 @@ export type Product = {
   price: number;
   trend: number;
   description: string;
+  /** Size and range in one line, e.g. "30 ml · 9 shades". */
+  details?: string;
 };
 export type Opportunity = {
   id: string;

@@ -42,6 +42,8 @@ test("each brand has its own hero, products and campaigns in one shared theme", 
       ["/intelligence", "main img"],
     ]) {
       await page.locator(`.sidebar a[href="${path}"]:not(.brand)`).click();
+      // A finished navigation closes the brand menu, so wait for it before going on.
+      await expect(page).toHaveURL(path);
       await expect(page.locator(card).first()).toBeVisible();
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
       await expect
@@ -58,7 +60,7 @@ test("each brand has its own hero, products and campaigns in one shared theme", 
     }
     const counts = await page.evaluate((id) => {
       const state = JSON.parse(
-        localStorage.getItem("dubme-workspace-cosnova-v1")!,
+        localStorage.getItem("dubme-workspace-cosnova-v2")!,
       );
       return {
         products: state.tenants.find((t: { id: string }) => t.id === id)

@@ -42,6 +42,9 @@
 .product-title strong {
   @apply text-[13px] text-ink shrink-0;
 }
+.product-details {
+  @apply mt-[-7px] text-[10px] text-muted;
+}
 .product-body > p {
   @apply text-[11px] leading-[1.7] text-muted;
 }

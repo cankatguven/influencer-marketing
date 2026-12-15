@@ -52,7 +52,7 @@ Tüm flag'ler tek dosyada: [`src/config/feature-flags.ts`](src/config/feature-fl
 | --- | --- | --- |
 | `cosnovaPresentation` | Sol üstte Cosnova logosu; marka menüsünde essence, Catrice ve INAO by essence. Üç marka aynı güzellik temasını paylaşır; her birinin kendi hero tasarımı, 4 ürünü ve 4 kampanyası vardır. | dubme logosu ile Aurelia, North Studio ve Cosnova'dan oluşan önceki marka sistemi. |
 
-Her mod verisini ayrı saklar (`dubme-workspace-cosnova-v1` / `dubme-workspace-v3`); geçiş yapmak diğer moddaki düzenlemeleri silmez. Cosnova modunun verisi `src/data/cosnova.ts`, logo ve metinleri `src/lib/brand-kits.ts`, görselleri `public/images/cosnova/` ve `public/brand/cosnova/` içindedir. Logolar ve ürün fotoğrafları markaların kendi sitelerinden alınmıştır (cosnova.com, essence.eu, catrice.eu, inao.eu); fiyat, trend, kampanya ve sonuçlar örnektir. `npm test`, açık olan moda ait testleri çalıştırır.
+Her mod verisini ayrı saklar (`dubme-workspace-cosnova-v2` / `dubme-workspace-v3`); geçiş yapmak diğer moddaki düzenlemeleri silmez. Cosnova modunun verisi `src/data/cosnova.ts`, logo ve metinleri `src/lib/brand-kits.ts`, görselleri `public/images/cosnova/` ve `public/brand/cosnova/` içindedir. Logolar ve ürün fotoğrafları markaların kendi sitelerinden alınmıştır (cosnova.com, essence.eu, catrice.eu, inao.eu); ürün adı, fiyat, boyut ve açıklamalar da aynı sitelerdendir (Aralık 2026). Trend, kampanya ve sonuçlar örnektir. `npm test`, açık olan moda ait testleri çalıştırır.
 
 Aşağıdaki senaryolar `cosnovaPresentation: false` iken geçerlidir.
 

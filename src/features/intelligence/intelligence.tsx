@@ -25,7 +25,7 @@ import { Select } from "@/components/ui/select";
 import { OpportunityEvidence } from "@/features/intelligence/opportunity-evidence";
 import { analyzeOpportunity,matchingSampleCreators } from "@/lib/intelligence";
 import { useImagery } from "@/lib/imagery";
-import { compact,money,uid,type Opportunity } from "@/lib/model";
+import { compact,money,price,uid,type Opportunity } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { useRouter } from "next/navigation";
 
@@ -125,7 +125,7 @@ export function Intelligence() {
                 </div>
                 <strong>{p.name}</strong>
                 <small>
-                  {p.category} · {money(p.price)}
+                  {p.category} · {price(p.price)}
                 </small>
                 <span className={p.trend > 0 ? "positive" : "muted"}>
                   <Icon

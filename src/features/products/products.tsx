@@ -15,7 +15,7 @@ import {
 } from "@/components/ui";
 import { Select } from "@/components/ui/select";
 import { productCategories, productImage, useImagery } from "@/lib/imagery";
-import { money, uid, type Product } from "@/lib/model";
+import { price, uid, type Product } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { useState } from "react";
 
@@ -40,6 +40,11 @@ export function Products() {
   const average = measured.length
     ? Math.round(measured.reduce((n, p) => n + p.trend, 0) / measured.length)
     : 0;
+
+  const mean = products.reduce((n, p) => n + p.price, 0) / products.length;
+  const averagePrice = products.every((p) => Number.isInteger(p.price))
+    ? Math.round(mean)
+    : mean;
 
   function create() {
     setProduct({
@@ -112,11 +117,7 @@ export function Products() {
             />
             <Metric
               label="Average price"
-              value={money(
-                Math.round(
-                  products.reduce((n, p) => n + p.price, 0) / products.length,
-                ),
-              )}
+              value={price(averagePrice)}
               icon="Wallet"
               sub="Across all products"
             />
@@ -143,8 +144,11 @@ export function Products() {
                   <div className="product-body">
                     <div className="product-title">
                       <h3>{p.name}</h3>
-                      <strong>{money(p.price)}</strong>
+                      <strong>{price(p.price)}</strong>
                     </div>
+                    {p.details && (
+                      <small className="product-details">{p.details}</small>
+                    )}
                     <p>{p.description}</p>
                     <div className="product-meta">
                       <span className={p.trend > 0 ? "positive" : "muted"}>
@@ -235,6 +239,7 @@ export function Products() {
                 <Input
                   type="number"
                   min="0"
+                  step="0.01"
                   value={product.price}
                   onChange={(e) =>
                     setProduct({ ...product, price: Number(e.target.value) })

@@ -5,6 +5,14 @@ export function money(n: number, currency = "EUR") {
     maximumFractionDigits: 0,
   }).format(n);
 }
+/** Shelf price: whole euros stay short, anything else keeps its cents. */
+export function price(n: number) {
+  return new Intl.NumberFormat("en-GB", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+  }).format(n);
+}
 export function compact(n: number) {
   return new Intl.NumberFormat("en", {
     notation: "compact",
