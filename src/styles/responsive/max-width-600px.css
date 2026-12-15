@@ -29,6 +29,10 @@
   .topbar-divider {
     @apply hidden;
   }
+  /* Only the flag fits; the name stays available to screen readers. */
+  .brand-country span {
+    @apply sr-only;
+  }
   .topbar-actions .creator-switch {
     @apply text-[10px];
   }

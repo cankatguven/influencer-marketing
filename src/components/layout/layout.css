@@ -284,6 +284,13 @@
   font-family: inherit;
   @apply text-[10px] border border-solid border-line rounded-xs py-[3px] px-[4px] text-text ml-[10px];
 }
+.brand-country {
+  @apply flex items-center gap-[7px] text-[10px] text-text whitespace-nowrap;
+}
+.brand-country img {
+  @apply w-[16px] h-[16px] rounded-[50%] object-cover;
+  box-shadow: 0 0 0 1px var(--line);
+}
 .topbar-divider {
   @apply w-[1px] h-[20px] bg-line;
 }

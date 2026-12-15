@@ -6,6 +6,8 @@ export type BrandKit = {
   wordmark: { src: string; width: number; height: number };
   /** Short name and line for the sidebar; both must fit its narrowest width. */
   label: { name: string; line: string };
+  /** Where the brand is from, not the markets it sells in. */
+  country: { name: string; flag: string };
   hero: {
     alt: string;
     title: [string, string];
@@ -20,10 +22,13 @@ export type BrandKit = {
   ideaAlt: string;
 };
 
+const germany = { name: "Germany", flag: "/brand/flags/de.svg" };
+
 const kits: Record<string, BrandKit> = {
   essence: {
     wordmark: { src: "/brand/cosnova/essence.svg", width: 103, height: 19 },
     label: { name: "essence", line: "Make beauty fun" },
+    country: germany,
     hero: {
       alt: "Two friends blowing kisses in front of a pink wall",
       title: ["Make beauty fun.", "Make it together."],
@@ -39,6 +44,7 @@ const kits: Record<string, BrandKit> = {
   catrice: {
     wordmark: { src: "/brand/cosnova/catrice.png", width: 104, height: 16 },
     label: { name: "Catrice", line: "Own your magic" },
+    country: germany,
     hero: {
       alt: "Three models with statement makeup against a stone wall",
       title: ["Own your magic.", "Every facet of it."],
@@ -55,6 +61,7 @@ const kits: Record<string, BrandKit> = {
   inao: {
     wordmark: { src: "/brand/cosnova/inao.png", width: 52, height: 29 },
     label: { name: "INAO", line: "by essence" },
+    country: germany,
     hero: {
       alt: "Colourful INAO serums and a cream on lilac steps",
       title: ["Feel good first.", "Glow from within."],

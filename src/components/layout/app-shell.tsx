@@ -354,6 +354,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <Icon name="Bell" />
                   {reviewCount > 0 && <i />}
                 </button>
+                {kit && (
+                  <span
+                    className="brand-country"
+                    title={`${tenant.name} is based in ${kit.country.name}`}
+                  >
+                    <img src={kit.country.flag} alt="" width={16} height={16} />
+                    <span>{kit.country.name}</span>
+                  </span>
+                )}
                 <span className="topbar-divider" />
                 <Link href="/creator" className="creator-switch">
                   <Icon name="UserRound" size={16} />
