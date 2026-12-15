@@ -143,6 +143,19 @@ export type Campaign = {
   briefApproved: boolean;
   shortlistApproved: boolean;
   opportunity?: Opportunity;
+  /** Set on campaigns the brand has already run in public; they are shown as a read-only reference. */
+  publicInfo?: PublicInfo;
+};
+/** What is publicly known about a campaign. Anything that was never published stays out. */
+export type PublicInfo = {
+  /** Shown instead of exact start and end dates. */
+  period: string;
+  partners: string;
+  channels: string;
+  highlights: { title: string; text: string }[];
+  sources: { name: string; url: string }[];
+  /** Says so when the details do not come from the brand or its agencies. */
+  note?: string;
 };
 export type Decision = {
   id: string;

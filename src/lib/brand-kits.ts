@@ -82,7 +82,10 @@ export function brandProductImage(
   kind: "photo" | "cover" = "photo",
 ) {
   const [tenantId, ...rest] = productId.split("-");
-  if (!brandKit(tenantId) || !seededProducts.has(productId)) return undefined;
+  const known =
+    seededProducts.has(productId) ||
+    (kind === "cover" && rangeCovers.has(productId));
+  if (!brandKit(tenantId) || !known) return undefined;
   const file = rest.join("-");
   return brandImage(tenantId, kind === "cover" ? `cover-${file}` : file);
 }
@@ -92,12 +95,22 @@ const seededProducts = new Set([
   "essence-lash-princess",
   "essence-glossy-glaze",
   "essence-gel-nail",
+  "essence-barrier-hydra",
+  "essence-milky-glazed",
   "catrice-soft-glam-fluid",
   "catrice-endless-matte",
   "catrice-baked-blush",
   "catrice-hyper-lash",
+  "catrice-shine-bomb",
   "inao-bright-sense",
   "inao-dewy-drop",
   "inao-barrier-bae",
   "inao-pimple-buddy",
+]);
+
+/** Covers for campaigns about a whole range, which have no single product. */
+const rangeCovers = new Set([
+  "essence-jelly-bouncy",
+  "catrice-own-your-magic",
+  "inao-daily-happiness",
 ]);

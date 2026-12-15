@@ -279,6 +279,29 @@
 .campaign-journey > button > svg {
   @apply ml-auto text-text mr-[4px];
 }
+.public-campaign {
+  @apply items-start;
+}
+.public-campaign-text {
+  @apply px-[24px] pb-[24px] text-[12px] text-text leading-[1.9] whitespace-pre-line;
+}
+.public-campaign-facts > div {
+  @apply flex gap-[16px] py-[14px] px-[24px] text-[12px] leading-[1.6];
+  border-top: 1px solid var(--line);
+}
+.public-campaign-facts dt {
+  @apply w-[110px] shrink-0 text-text;
+}
+.public-campaign-facts dd {
+  @apply m-0 text-ink;
+}
+.public-campaign-sources {
+  @apply flex flex-col items-start gap-[10px] py-[20px] px-[24px];
+  border-top: 1px solid var(--line);
+}
+.public-campaign-sources strong {
+  @apply text-[12px] text-ink;
+}
 .participant-row {
   @apply flex items-center gap-[13px] py-[20px] px-[24px];
   border-top: 1px solid var(--line);

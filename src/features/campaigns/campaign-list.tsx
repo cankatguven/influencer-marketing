@@ -16,14 +16,15 @@ export function Campaigns() {
   const imagery = useImagery();
   const [filter, setFilter] = useQueryState("filter", "All campaigns", { values: ["All campaigns", "Draft", "Active", "Paused", "Completed", "Archived"] });
   const [search, setSearch] = useQueryState("q", "", { mode: "replace" });
-  const [type, setType] = useQueryState("type", "All types", { values: ["All types", "Fixed", "UGC"] });
+  const [type, setType] = useQueryState("type", "All types", { values: ["All types", "Fixed", "UGC", "Public"] });
   const results = campaigns.filter(
     (c) =>
       (filter === "All campaigns"
         ? c.status !== "Archived"
         : c.status === filter) &&
       c.title.toLowerCase().includes(search.toLowerCase()) &&
-      (type === "All types" || c.type === type),
+      (type === "All types" ||
+        (type === "Public" ? !!c.publicInfo : !c.publicInfo && c.type === type)),
   );
   return (
     <>
@@ -127,6 +128,7 @@ export function Campaigns() {
           <option>All types</option>
           <option>Fixed</option>
           <option>UGC</option>
+          {campaigns.some((c) => c.publicInfo) && <option>Public</option>}
         </Select>
         <span className="toolbar-end muted">{results.length} campaigns</span>
       </div>
@@ -152,7 +154,7 @@ export function Campaigns() {
                 >
                   {c.status}
                 </Badge>
-                <span className="cover-type">{c.type} campaign</span>
+                <span className="cover-type">{c.publicInfo ? "Public" : c.type} campaign</span>
               </div>
               <div className="campaign-card-body">
                 <span className="card-eyebrow">{c.product}</span>
@@ -164,25 +166,36 @@ export function Campaigns() {
                   </span>
                   <span>
                     <Icon name="CalendarDays" size={13} />
-                    {new Date(c.end).toLocaleDateString("en-GB", {
-                      month: "short",
-                      day: "numeric",
-                      timeZone: "UTC",
-                    })}
+                    {c.publicInfo?.period ??
+                      new Date(c.end).toLocaleDateString("en-GB", {
+                        month: "short",
+                        day: "numeric",
+                        timeZone: "UTC",
+                      })}
                   </span>
                 </div>
-                <div className="progress">
-                  <span
-                    style={{
-                      width: `${c.participants.length ? Math.max(10, (c.participants.filter((p) => ["published", "paid"].includes(p.stage)).length / c.participants.length) * 100) : 5}%`,
-                    }}
-                  />
-                </div>
-                <div className="campaign-card-footer">
-                  <AvatarStack ids={c.participants.map((p) => p.creatorId)} />
-                  <span>{c.participants.length} creators</span>
-                  <strong>{money(c.budget, c.currency)}</strong>
-                </div>
+                {c.publicInfo ? (
+                  <div className="campaign-card-footer">
+                    <span>With {c.publicInfo.partners}</span>
+                  </div>
+                ) : (
+                  <>
+                    <div className="progress">
+                      <span
+                        style={{
+                          width: `${c.participants.length ? Math.max(10, (c.participants.filter((p) => ["published", "paid"].includes(p.stage)).length / c.participants.length) * 100) : 5}%`,
+                        }}
+                      />
+                    </div>
+                    <div className="campaign-card-footer">
+                      <AvatarStack
+                        ids={c.participants.map((p) => p.creatorId)}
+                      />
+                      <span>{c.participants.length} creators</span>
+                      <strong>{money(c.budget, c.currency)}</strong>
+                    </div>
+                  </>
+                )}
               </div>
             </Link>
           ))}

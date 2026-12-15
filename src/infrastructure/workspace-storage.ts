@@ -6,7 +6,7 @@ import type { AppState } from "@/domain/types";
 // Preserve this key and version unless an explicit data migration is provided.
 // The Cosnova presentation has its own key, so neither mode overwrites the other.
 export const WORKSPACE_STORAGE_KEY = featureFlags.cosnovaPresentation
-  ? "dubme-workspace-cosnova-v2"
+  ? "dubme-workspace-cosnova-v4"
   : "dubme-workspace-v3";
 // Workspaces saved before the dubme rename live under this key and are moved on first load.
 const LEGACY_STORAGE_KEY = "forma-workspace-v3";

@@ -123,7 +123,7 @@ export function Inbox() {
               aria-label="Filter conversations by campaign"
             >
               <option value="all">All campaigns</option>
-              {campaigns.map((c) => (
+              {campaigns.filter((c) => !c.publicInfo).map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}
                 </option>

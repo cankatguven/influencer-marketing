@@ -437,9 +437,10 @@ export function Intelligence() {
                     c.title,
                     c.product,
                     c.market,
-                    c.reach,
-                    c.engagement,
-                    c.budget,
+                    // Public campaigns have no measured results or published budget.
+                    c.publicInfo ? "" : c.reach,
+                    c.publicInfo ? "" : c.engagement,
+                    c.publicInfo ? "" : c.budget,
                   ]),
                 )
               }

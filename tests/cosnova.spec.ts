@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test";
 
 // Runs while featureFlags.cosnovaPresentation is true (see playwright.config.ts).
 const brands = [
-  { id: "essence", option: "essence Make beauty fun", title: "Make beauty fun." },
-  { id: "catrice", option: "Catrice Own your magic", title: "Own your magic." },
-  { id: "inao", option: "INAO by essence", title: "Feel good first." },
+  { id: "essence", option: "essence Make beauty fun", title: "Make beauty fun.", counts: { products: 6, campaigns: 7 } },
+  { id: "catrice", option: "Catrice Own your magic", title: "Own your magic.", counts: { products: 5, campaigns: 6 } },
+  { id: "inao", option: "INAO by essence", title: "Feel good first.", counts: { products: 4, campaigns: 5 } },
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -60,7 +60,7 @@ test("each brand has its own hero, products and campaigns in one shared theme", 
     }
     const counts = await page.evaluate((id) => {
       const state = JSON.parse(
-        localStorage.getItem("dubme-workspace-cosnova-v2")!,
+        localStorage.getItem("dubme-workspace-cosnova-v4")!,
       );
       return {
         products: state.tenants.find((t: { id: string }) => t.id === id)
@@ -70,7 +70,7 @@ test("each brand has its own hero, products and campaigns in one shared theme", 
         ).length,
       };
     }, brand.id);
-    expect(counts).toEqual({ products: 4, campaigns: 4 });
+    expect(counts).toEqual(brand.counts);
   }
 });
 
@@ -103,6 +103,7 @@ test("every page stays within the viewport on desktop and mobile", async ({
       "/",
       "/campaigns",
       "/campaigns/essence-juicy-season",
+      "/campaigns/essence-jelly-bouncy",
       "/products",
       "/content",
       "/payments",
@@ -168,6 +169,29 @@ test("found creators are labelled as real without naming the data source or the 
   await page.goto("/creators/" + encodeURIComponent("instagram:sample.one"));
   await expect(main.getByText("Real creator", { exact: true })).toBeVisible();
   await clean();
+});
+
+test("a public campaign shows its sources and never an invented budget or workflow", async ({
+  page,
+}) => {
+  await page.goto("/campaigns");
+  await page.getByRole("combobox", { name: "Campaign type" }).click();
+  await page.getByRole("option", { name: "Public" }).click();
+  const cards = page.locator(".campaign-card");
+  await expect(cards).toHaveCount(3);
+  for (const card of await cards.all()) await expect(card).not.toContainText("€0");
+  await cards.filter({ hasText: "JELLY vs. BOUNCY" }).click();
+  const main = page.locator("main");
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("JELLY vs. BOUNCY");
+  await expect(main.getByText("Not disclosed")).toBeVisible();
+  await expect(main).not.toContainText("€0");
+  await expect(main.getByRole("link", { name: "cosnova annual results 2025" })).toHaveAttribute(
+    "href",
+    "https://www.cosnova.com/en/news/annual-results-2025",
+  );
+  await expect(main.getByRole("button", { name: "Outreach" })).toHaveCount(0);
+  await page.goto("/campaigns/essence-milky-reactions");
+  await expect(main.getByText("not from cosnova")).toBeVisible();
 });
 
 test("the brand menu closes with Escape and with a click outside", async ({

@@ -182,7 +182,7 @@ export function Content() {
           onChange={(e) => setCampaignFilter(e.target.value)}
         >
           <option value="all">All campaigns</option>
-          {campaigns.map((c) => (
+          {campaigns.filter((c) => !c.publicInfo).map((c) => (
             <option key={c.id} value={c.id}>
               {c.title}
             </option>

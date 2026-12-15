@@ -13,8 +13,10 @@ import { makeTenant } from "./make-tenant";
  * Seed data for the Cosnova presentation (see src/config/feature-flags.ts).
  * Product names, prices (Germany), sizes and shade counts come from the product
  * pages on essence.eu, catrice.eu and inao.eu (December 2026). Descriptions are
- * shortened from the same pages; INAO's are translated from German. Interest
- * trends, campaigns, brand knowledge and results are illustrative demo values.
+ * shortened from the same pages; INAO's are translated from German. Campaigns with
+ * `publicInfo` really ran and only hold published facts; a trend of 0 means that
+ * interest was not measured. All other trends, campaigns, brand knowledge and
+ * results are illustrative demo values.
  */
 const products: Record<"essence" | "catrice" | "inao", Product[]> = {
   essence: [
@@ -58,6 +60,26 @@ const products: Record<"essence" | "catrice" | "inao", Product[]> = {
       description:
         "A vegan nail polish with a short list of ingredients, free of microplastic particles. It is easy to apply thanks to its broad double-touch brush, and the first coat is ready to shine in 40 seconds.",
     },
+    {
+      id: "essence-barrier-hydra",
+      name: "Xskincare Barrier Hydra Fix+ Prime & Set Spray",
+      category: "Beauty",
+      price: 4.79,
+      trend: 0,
+      details: "100 ml · Limited Trend Edition",
+      description:
+        "A lightweight, non-sticky spray that primes, refreshes and sets make-up. With betaine and peptides. Part of the Trend Edition with creator Leon xskincare.",
+    },
+    {
+      id: "essence-milky-glazed",
+      name: "Milky Glazed Glass Skin Spray",
+      category: "Beauty",
+      price: 3.49,
+      trend: 0,
+      details: "50 ml",
+      description:
+        "A lightweight, milky, ultra-fine mist for a natural, dewy finish without stickiness. With rice extract and glycerin. Use it before make-up or through the day.",
+    },
   ],
   catrice: [
     {
@@ -99,6 +121,16 @@ const products: Record<"essence" | "catrice" | "inao", Product[]> = {
       details: "11 ml · 3 shades",
       description:
         "A lengthening and volumising mascara for defined, eye-catching lashes. The fibre brush coats each lash from root to tip for a buildable effect, natural or dramatic, without clumping.",
+    },
+    {
+      id: "catrice-shine-bomb",
+      name: "Shine Bomb Lip Lacquer",
+      category: "Beauty",
+      price: 4.49,
+      trend: 0,
+      details: "3 ml · 8 shades",
+      description:
+        "A creamy-soft liquid lipstick with shiny, long-lasting colour for up to 8 hours. It feels light on the lips and does not stick.",
     },
   ],
   inao: [
@@ -178,6 +210,13 @@ const scripts = {
     "I wear it on days when mascara is the only thing I have time for. You can see my own lashes next to it, so judge for yourself.",
     "Try Lash Princess False Lash Effect Mascara at essence and show me your look.",
   ),
+  lashRoutine: script(
+    "essence",
+    "Get ready with me. I have ten minutes and one mascara.",
+    "This is Lash Princess False Lash Effect Mascara. I show you the pack and the conical fibre brush, then apply it in one take, with no filter and no false lashes.",
+    "It is the last step of my routine, and the one I notice most. I like that the full look stays this affordable.",
+    "Discover Lash Princess False Lash Effect Mascara at essence. Save this for your next ten-minute morning.",
+  ),
   softGlam: script(
     "Catrice",
     "My skin, my light, no filter. Only the one in the bottle.",
@@ -231,6 +270,38 @@ const shortScripts = {
     "Explore Pimple Buddy Hydrocolloid Patches at INAO by essence. Save this for a bad skin day.",
   ),
 };
+
+const bigLashBrief = `BIG LASH ENERGY
+Small price. Big lashes. Main character energy.
+
+THE IDEA
+Make Lash Princess a mascara our community wants to discover, try, recreate and share. We are looking for real, creator-led transformations rather than polished advertising.
+
+THE CONSUMER TRUTH
+"I want high-impact makeup without spending a fortune. Show me real results from people I trust."
+
+WHO IT IS FOR
+Gen Z aged 18–27 first, then millennials aged 28–35. Germany, on TikTok, Instagram and YouTube. German-first content, with English beauty language where it feels natural.
+
+THE PRODUCT
+Lash Princess False Lash Effect Mascara, with a conical fibre brush. Dramatic lashes without a dramatic price tag: visible volume and length, affordable everyday beauty.
+
+PICK YOUR ROUTE
+1. The Lash Challenge: one eye with mascara, one without.
+2. GRWM: real routines, real personality.
+3. Beauty hacks: application tips and affordable impact.
+
+HOW WE SPEAK
+Playful, confident, inclusive, authentic and accessible.
+
+MUST-HAVES
+Visible packaging, real application and clear results. Tag the brand, include #ad at the beginning and close with a relevant call to action.
+
+PLEASE AVOID
+Misleading filters, hidden false lashes and unapproved claims. Product claims, packaging and vegan messaging are checked against approved brand assets before release.
+
+BEFORE WE SIGN
+We agree approval steps, usage period, territories, paid media rights and exclusivity with you first.`;
 
 const names: Record<string, string> = {
   maya: "Maya Chen",
@@ -309,9 +380,10 @@ function campaign(plan: Plan): Campaign {
   return {
     type: "Fixed",
     status: "Active",
-    product: Object.values(products)
-      .flat()
-      .find((p) => p.id === plan.productId)!.name,
+    product:
+      Object.values(products)
+        .flat()
+        .find((p) => p.id === plan.productId)?.name ?? "",
     market: "Germany",
     currency: "EUR",
     start: "2026-11-18",
@@ -326,6 +398,17 @@ function campaign(plan: Plan): Campaign {
     ...plan,
     participants,
   };
+}
+
+/**
+ * A campaign the brand has already run. Its facts come from the listed sources only.
+ * The budget and creator fees were not published, so the interface says so instead of
+ * showing zero, and shows `period` instead of the approximate start and end dates.
+ */
+function publicCampaign(
+  plan: Omit<Plan, "budget"> & Required<Pick<Campaign, "publicInfo">>,
+) {
+  return campaign({ budget: 0, status: "Completed", ...plan });
 }
 
 const reelAndStories = "1 Instagram Reel + 2 Stories";
@@ -368,22 +451,30 @@ const campaigns = (): Campaign[] => [
     reach: 196400,
     engagement: 7.1,
   }),
+  // Filled in from the agency brief "Big Lash Energy" (essence_agency_brief.pdf, an
+  // illustrative sample). Creators read the brief, so the budget split, creator mix and
+  // targets are kept in the brand's decision log below. Dates and participants are ours.
   campaign({
-    id: "essence-lash-princess",
+    id: "essence-big-lash-energy",
     tenantId: "essence",
-    title: "Crown your lashes",
-    type: "UGC",
+    title: "Big Lash Energy",
     productId: "essence-lash-princess",
-    market: "United Kingdom",
-    budget: 9000,
-    deliverable: "2 UGC videos · 20 seconds each",
-    brief:
-      "Show Lash Princess False Lash Effect Mascara on one eye first, then on both. Keep the camera close, use natural light and no lash inserts. Share what you honestly think. Include #ad at the beginning.",
+    budget: 50000,
+    start: "2026-11-09",
+    end: "2026-12-20",
+    deliverable: "1 TikTok video or Instagram Reel + Stories",
+    brief: bigLashBrief,
     participants: [
-      creator("olivia", 1100, "script_review", {
+      creator("lena", 1100, "script_review", {
         script: scripts.lashPrincess,
+        messages: chat(
+          "essence-lena",
+          "Hi Lena! Your everyday looks are just right for Big Lash Energy. Pick the route that feels most like you. The brief and fee are in your invitation.",
+          "The Lash Challenge, no question. One eye with, one eye without. My script is in!",
+        ),
       }),
-      creator("maya", 1600, "content", { script: scripts.lashPrincess }),
+      creator("nora", 1400, "content", { script: scripts.lashRoutine }),
+      creator("sofia", 2200, "contract", { signedName: undefined }),
     ],
   }),
   campaign({
@@ -431,6 +522,114 @@ const campaigns = (): Campaign[] => [
     ],
     reach: 121800,
     engagement: 8.0,
+  }),
+  publicCampaign({
+    id: "essence-leon-xskincare",
+    tenantId: "essence",
+    title: "essence x Leon xskincare",
+    status: "Active",
+    productId: "essence-barrier-hydra",
+    market: "DACH",
+    start: "2026-10-19",
+    end: "2026-12-31",
+    objective: "Product launch",
+    deliverable: "Limited Trend Edition with five products",
+    brief:
+      "A Trend Edition made together with skincare creator Leon xskincare. Five products bring make-up and skincare together for a limited time, at retailers in Germany, Austria and Switzerland.\n\nThe formulas use ingredients known from skincare: ceramides, peptides, hyaluronic acid, betaine, shea butter and vitamin E. The make-up puffs feature Leon's cats, Lelo and Lolo.",
+    publicInfo: {
+      period: "From October 2026",
+      partners: "Leon xskincare",
+      channels: "Retail in Germany, Austria and Switzerland",
+      highlights: [
+        {
+          title: "The creator is part of the product",
+          text: "The edition carries the xskincare name, and Leon's cats Lelo and Lolo appear on the puffs.",
+        },
+        {
+          title: "Make-up meets skincare",
+          text: "Five products with ceramides, peptides, hyaluronic acid, betaine, shea butter and vitamin E.",
+        },
+      ],
+      sources: [
+        {
+          name: "cosnova, 19 October 2026",
+          url: "https://www.cosnova.com/en/news/essence-x-leon-xskincare-makeup-collaboration",
+        },
+      ],
+    },
+  }),
+  publicCampaign({
+    id: "essence-milky-reactions",
+    tenantId: "essence",
+    title: "Milky Glazed TikTok reactions",
+    status: "Active",
+    productId: "essence-milky-glazed",
+    start: "2026-11-25",
+    end: "2026-12-31",
+    deliverable: "1 TikTok reaction video",
+    brief:
+      "React to Chiara Calisto's campaign video for the milky GLAZED range on TikTok, as picture-in-picture, with a greenscreen or with edited footage.\n\nProducts: glass skin spray, liquid primer and hydro gel eye patches.\n\nMust-haves: a strong hook, Chiara's video or the products within the first five seconds, essence and the products named out loud, close-ups, and a before and after.\n\nPlease avoid: competitor products, filters that change colour, and chipped nail polish.",
+    publicInfo: {
+      period: "November 2026",
+      partners: "Chiara Calisto",
+      channels: "TikTok",
+      highlights: [
+        {
+          title: "Creator fee",
+          text: "€216 as standard, up to €579.74 with ad rights, excluding VAT. Creators buy the products themselves; the fee covers the cost.",
+        },
+        {
+          title: "Minimum performance",
+          text: "At least 3,000 views within five days.",
+        },
+      ],
+      sources: [
+        {
+          name: "Content Creation Girl on Substack, 25 November 2026",
+          url: "https://contentcreationgirl.substack.com/p/paid-creator-opportunity-work-with",
+        },
+      ],
+      note: "These details come from a creator newsletter, not from cosnova.",
+    },
+  }),
+  publicCampaign({
+    id: "essence-jelly-bouncy",
+    tenantId: "essence",
+    title: "JELLY vs. BOUNCY",
+    productId: "",
+    product: "Jelly and Bouncy launches",
+    cover: "essence-jelly-bouncy",
+    start: "2025-10-01",
+    end: "2025-10-31",
+    objective: "Product launch",
+    deliverable: "Creator event with TikTok content",
+    brief:
+      "A creator showdown at Europa-Park in the Halloween season. Team Jelly meets Team Bouncy in challenges across the park, with a traitor hidden among them as a surprise.\n\nThe event was built around the launch of the Jelly and Bouncy products.",
+    publicInfo: {
+      period: "Autumn 2025",
+      partners: "Team Jelly and Team Bouncy",
+      channels: "TikTok and a live event at Europa-Park",
+      highlights: [
+        {
+          title: "No. 1 make-up brand on TikTok",
+          text: "cosnova says the campaign broke social media records and took essence to the top spot.",
+        },
+        {
+          title: "Millions of TikTok views",
+          text: "Reported by the agency Glutamat, without an exact figure.",
+        },
+      ],
+      sources: [
+        {
+          name: "cosnova annual results 2025",
+          url: "https://www.cosnova.com/en/news/annual-results-2025",
+        },
+        {
+          name: "Glutamat case study",
+          url: "https://www.glutamat.co/project/bouncy-vs-jelly",
+        },
+      ],
+    },
   }),
 
   // Catrice
@@ -530,6 +729,81 @@ const campaigns = (): Campaign[] => [
     reach: 143200,
     engagement: 5.7,
   }),
+  publicCampaign({
+    id: "catrice-magic-studio",
+    tenantId: "catrice",
+    title: "Own your Magic Studio",
+    productId: "catrice-shine-bomb",
+    start: "2024-01-17",
+    end: "2024-02-29",
+    deliverable: "Reality series with 8 episodes + pop-up store",
+    brief:
+      "The first Catrice reality series. Creator Karo Kauer and streamer HoneyPuu plan, build and open their own pop-up concept store on Ehrenstraße in Cologne, with a make-up station, a nail art area and a coffee bar.\n\nEight episodes of up to 30 minutes follow them from the first idea to opening day on 15 February 2024. Shine Bomb Lip Lacquers were given away in the store.",
+    publicInfo: {
+      period: "January – February 2024",
+      partners: "Karo Kauer and HoneyPuu",
+      channels: "YouTube, MTV and a pop-up store in Cologne",
+      highlights: [
+        {
+          title: "70 million impressions",
+          text: "Reported in August 2024, after the campaign had ended.",
+        },
+        {
+          title: "Nearly 700,000 views",
+          text: "For the first three episodes, as of 2 February 2024.",
+        },
+        {
+          title: "Made with",
+          text: "PIA Media for media, Glutamat for production and talent.",
+        },
+      ],
+      sources: [
+        {
+          name: "HORIZONT, 2 February 2024",
+          url: "https://www.horizont.net/marketing/nachrichten/reality-serie-catrice-bringt-branded-entertainment-mit-top-creators-in-die-koelner-city-217629",
+        },
+        {
+          name: "Freunde der Künste, 7 August 2024",
+          url: "https://www.freundederkuenste.de/aktuelles/marketing-news/honeypuu-und-karo-kauer-waren-die-gesichter-der-catrice-kampagne-own-your-magic-studio/",
+        },
+        {
+          name: "popupstores.de",
+          url: "https://www.popupstores.de/news/creatorinnen-karo-kauer-honeypuu-planen-pop-up-store.html",
+        },
+      ],
+    },
+  }),
+  publicCampaign({
+    id: "catrice-own-your-magic",
+    tenantId: "catrice",
+    title: "Own Your Magic",
+    productId: "",
+    product: "Catrice brand",
+    cover: "catrice-own-your-magic",
+    market: "Global",
+    start: "2023-08-02",
+    end: "2023-12-31",
+    deliverable: "Brand film for digital and social channels",
+    brief:
+      "\"It's not magic. It's makeup.\" A global brand campaign that encourages millennials aged 27 to 41 to be confident in who they are.\n\nIt was shot on 16mm film and made to strengthen the image of Catrice and loyalty to the brand.",
+    publicInfo: {
+      period: "From August 2023",
+      partners: "Jung von Matt",
+      channels: "Digital out-of-home, Instagram, TikTok, YouTube and Pinterest",
+      highlights: [
+        {
+          title: "Made with",
+          text: "Jung von Matt Neckar and JvM Beauty Collective, BWGT BLD for production, directed by Paul Hermann.",
+        },
+      ],
+      sources: [
+        {
+          name: "MEEDIA, 2 August 2023",
+          url: "https://www.meedia.de/marken/kampagne-catrice-ermutigt-millennials-dazu-selbstbewusst-zu-sein-e000b429bf74872738e55c932d96635f",
+        },
+      ],
+    },
+  }),
 
   // INAO by essence
   campaign({
@@ -628,6 +902,41 @@ const campaigns = (): Campaign[] => [
     reach: 174300,
     engagement: 8.4,
   }),
+  publicCampaign({
+    id: "inao-daily-happiness",
+    tenantId: "inao",
+    title: "Your Daily Dose of Happiness",
+    productId: "",
+    product: "INAO skincare range",
+    cover: "inao-daily-happiness",
+    start: "2024-10-01",
+    end: "2024-10-31",
+    objective: "Product launch",
+    deliverable: "3 fake out-of-home animations + 6 video spots",
+    brief:
+      "\"Your Daily Dose of Happiness – Now in your drugstore.\" The first creative campaign for INAO announced the move from online only to the shelves of Müller, dm, Rossmann and Budni across Germany.\n\nThree fake out-of-home animations show smiley Happy Balloons flying the range to the shelves. Six more spots swipe the products from the smartphone straight into the drugstore. The audience is Gen Z.",
+    publicInfo: {
+      period: "October 2024",
+      partners: "PIA Media and WE ARE THE GRAM",
+      channels: "Meta, TikTok and YouTube",
+      highlights: [
+        {
+          title: "From online to the drugstore",
+          text: "INAO launched online in September 2023. This campaign supported its arrival in four drugstore chains.",
+        },
+        {
+          title: "Made with",
+          text: "PIA Media for the creative idea, WE ARE THE GRAM for production.",
+        },
+      ],
+      sources: [
+        {
+          name: "PIA Media, 23 October 2024",
+          url: "https://piamedia.com/en/news/first-creative-campaign-for-cosnova-brand-inao-by-essence/",
+        },
+      ],
+    },
+  }),
 ];
 
 /** Every brand shares the same theme, so switching brands never changes the look. */
@@ -664,6 +973,56 @@ export function cosnovaState(): AppState {
         reason:
           "High engagement on colour content and a natural sense of humour.",
         time: "2026-11-24T14:00:00Z",
+      },
+      {
+        id: "essence-bl5",
+        tenantId: "essence",
+        campaignId: "essence-big-lash-energy",
+        agent: "Brief generation",
+        action: "Planning targets set",
+        reason:
+          "5M+ impressions, 2M+ unique reach, 4%+ engagement, EUR 10 blended CPM, 25K+ link clicks and 85%+ positive sentiment.",
+        time: "2026-11-10T15:00:00Z",
+      },
+      {
+        id: "essence-bl4",
+        tenantId: "essence",
+        campaignId: "essence-big-lash-energy",
+        agent: "Matching & lead generation",
+        action: "Creator mix and guardrails set",
+        reason:
+          "42 creators: 20 nano, 15 micro, 5 mid-tier and 2 macro. Target 60% German audience and engagement above 3%.",
+        time: "2026-11-10T11:00:00Z",
+      },
+      {
+        id: "essence-bl3",
+        tenantId: "essence",
+        campaignId: "essence-big-lash-energy",
+        agent: "Brief generation",
+        action: "Content plan set",
+        reason:
+          "30 TikTok videos, 25 Reels, 60 Stories, 5 YouTube Shorts, 15 reusable UGC assets and 10 paid amplification assets.",
+        time: "2026-11-09T15:00:00Z",
+      },
+      {
+        id: "essence-bl2",
+        tenantId: "essence",
+        campaignId: "essence-big-lash-energy",
+        agent: "Brief generation",
+        action: "Budget split set",
+        reason:
+          "EUR 50,000: creator fees 25,000, paid amplification 12,500, production 5,000, management 3,000, seeding 2,500, contingency 2,000.",
+        time: "2026-11-09T11:00:00Z",
+      },
+      {
+        id: "essence-bl1",
+        tenantId: "essence",
+        campaignId: "essence-big-lash-energy",
+        agent: "Brief generation",
+        action: "Six-week timeline set",
+        reason:
+          "Weeks 1–2 selection and seeding, 2–3 production and approvals, 3–5 creator activation, 4–6 paid amplification and reporting.",
+        time: "2026-11-09T09:00:00Z",
       },
       {
         id: "catrice-d1",

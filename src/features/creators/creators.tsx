@@ -701,7 +701,10 @@ function CreatorDiscovery() {
           >
             <option value="">Select a campaign</option>
             {campaigns
-              .filter((c) => ["Draft", "Active"].includes(c.status))
+              .filter(
+                (c) =>
+                  !c.publicInfo && ["Draft", "Active"].includes(c.status),
+              )
               .map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}

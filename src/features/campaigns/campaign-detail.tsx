@@ -38,6 +38,7 @@ import { useStore } from "@/lib/store";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CampaignOutreach } from "./campaign-outreach";
+import { PublicCampaign } from "./public-campaign";
 import { CampaignCreatorSuggestions } from "./campaign-creator-suggestions";
 
 export function CampaignDetail({ id }: { id: string }) {
@@ -74,6 +75,7 @@ export function CampaignDetail({ id }: { id: string }) {
         }
       />
     );
+  if (c.publicInfo) return <PublicCampaign campaign={c} info={c.publicInfo} />;
   const active = c.status === "Active";
   const finished = c.participants.filter((p) =>
     ["published", "paid"].includes(p.stage),
