@@ -2,6 +2,7 @@
 import { hasPermission } from "@/domain/selectors";
 import { transitionError } from "@/domain/transition-policy";
 import { useNotice } from "@/hooks/use-notice";
+import { clearMatching } from "@/infrastructure/matching-cache";
 import { clearSessionDrafts } from "@/infrastructure/session-drafts";
 import { clearMedia } from "@/infrastructure/media-storage";
 import { useMemo } from "react";
@@ -163,6 +164,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     notice,
     reset: () => {
       clearSessionDrafts();
+      clearMatching();
       setState(initialState());
       clearMedia();
       setNotice("Demo restored. Your presentation is ready to start again.");

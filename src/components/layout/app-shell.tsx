@@ -357,7 +357,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {kit && (
                   <span
                     className="brand-country"
-                    title={`${tenant.name} is based in ${kit.country.name}`}
+                    title={`${tenant.name} · ${kit.country.name}`}
                   >
                     <img src={kit.country.flag} alt="" width={16} height={16} />
                     <span>{kit.country.name}</span>

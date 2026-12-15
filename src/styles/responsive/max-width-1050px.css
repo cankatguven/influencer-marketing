@@ -451,7 +451,7 @@
   .tabs {
     @apply gap-[20px] overflow-x-auto;
   }
-  .tabs > button {
+  .tabs > button:where(:not(.select-trigger)) {
     @apply text-[10px];
   }
   .selection-bar {

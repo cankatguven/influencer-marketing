@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useQueryState, useConversationSelection, updateQuery } from "@/hooks/use-navigation-state";
 import { useSessionState } from "@/hooks/use-session-state";
 
@@ -176,6 +177,15 @@ export function Content() {
             </button>
           ))}
         </div>
+        {campaigns.some((c) => c.id === campaignFilter) && (
+          <Link
+            href={`/campaigns/${campaignFilter}`}
+            className="text-link review-filter-link"
+          >
+            View campaign
+            <Icon name="ArrowUpRight" size={14} />
+          </Link>
+        )}
         <Select
           aria-label="Review campaign filter"
           value={campaignFilter}
@@ -213,7 +223,14 @@ export function Content() {
           <Card as="section" className="review-content">
             <CardHeader>
               <div>
-                <span className="card-eyebrow">{current.c.title}</span>
+                <Link
+                  href={`/campaigns/${current.c.id}`}
+                  className="card-eyebrow review-campaign-link"
+                  aria-label={`Open campaign ${current.c.title}`}
+                >
+                  {current.c.title}
+                  <Icon name="ArrowUpRight" size={13} />
+                </Link>
                 <h2>
                   {current.creator.name}’s{" "}
                   {scriptMode ? "creative script" : "content"}

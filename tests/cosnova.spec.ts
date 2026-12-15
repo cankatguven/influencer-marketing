@@ -261,3 +261,58 @@ test("the brand menu closes with Escape and with a click outside", async ({
   await page.locator(".topbar").click({ position: { x: 300, y: 5 } });
   await expect(menu).toHaveCount(0);
 });
+
+const blankPdf = Buffer.from(
+  "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF",
+);
+
+test("a brief PDF uploaded while creating a campaign fills the text and stays attached", async ({ page }) => {
+  await page.goto("/campaigns/new");
+  await page.getByRole("textbox", { name: "Campaign name" }).fill("Uploaded brief");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  const editor = page.getByRole("textbox", { name: "Creative brief" });
+  const upload = page.getByRole("region", { name: "Upload brief" });
+  const input = upload.locator("input[type=file]");
+  await editor.fill("My own first notes.");
+
+  await input.setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("no") });
+  await expect(upload.getByRole("alert")).toContainText("Choose a PDF file.");
+  await input.setInputFiles({ name: "broken.pdf", mimeType: "application/pdf", buffer: Buffer.from("no") });
+  await expect(upload.getByRole("alert")).toContainText("could not be read");
+  await expect(editor).toHaveValue("My own first notes.");
+
+  await input.setInputFiles({ name: "scan.pdf", mimeType: "application/pdf", buffer: blankPdf });
+  await expect(upload).toContainText("no readable text");
+  await expect(editor).toHaveValue("My own first notes.");
+
+  await input.setInputFiles("content/briefs/essence-big-lash-energy/brief.pdf");
+  await expect(upload).toContainText("9 pages");
+  await expect(upload).toContainText("Creators will see the text below");
+  await expect(editor).toHaveValue(/What success looks like\nGrow awareness, consideration and trial/);
+  await expect(editor).toHaveValue(/Nano 20\nMicro 15/);
+  // The footer on every page is left out.
+  await expect(editor).not.toHaveValue(/ILLUSTRATIVE SAMPLE/);
+
+  await upload.getByRole("button", { name: "Restore my previous text" }).click();
+  await expect(editor).toHaveValue("My own first notes.");
+  await input.setInputFiles("content/briefs/essence-big-lash-energy/brief.pdf");
+  await expect(editor).toHaveValue(/Nano 20/);
+
+  // A reload keeps the draft, and a saved campaign shows the PDF on its Brief tab.
+  await page.reload();
+  await expect(upload).toContainText("brief.pdf");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByRole("heading", { name: "Uploaded brief" })).toBeVisible();
+  await page.goto(`${new URL(page.url()).pathname}?tab=Brief`);
+  await expect(page.getByRole("region", { name: "Brief document" }).locator("iframe")).toHaveAttribute("title", "brief.pdf");
+});
+
+test("content review links to the campaign", async ({ page }) => {
+  await page.goto("/content?tab=Needs+review");
+  await expect(page.getByRole("link", { name: "View campaign" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Open campaign Juicy all day" }).click();
+  await expect(page).toHaveURL(/\/campaigns\/essence-juicy-season/);
+  await page.goto("/content?tab=Needs+review&campaignFilter=essence-big-lash-energy");
+  await page.getByRole("link", { name: "View campaign" }).click();
+  await expect(page).toHaveURL(/\/campaigns\/essence-big-lash-energy/);
+});

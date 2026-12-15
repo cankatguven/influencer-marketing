@@ -6,7 +6,7 @@ export type BrandKit = {
   wordmark: { src: string; width: number; height: number };
   /** Short name and line for the sidebar; both must fit its narrowest width. */
   label: { name: string; line: string };
-  /** Where the brand is from, not the markets it sells in. */
+  /** Country label in the top bar, chosen for the presentation. */
   country: { name: string; flag: string };
   hero: {
     alt: string;
@@ -23,6 +23,7 @@ export type BrandKit = {
 };
 
 const germany = { name: "Germany", flag: "/brand/flags/de.svg" };
+const usa = { name: "USA", flag: "/brand/flags/us.svg" };
 
 const kits: Record<string, BrandKit> = {
   essence: {
@@ -44,7 +45,7 @@ const kits: Record<string, BrandKit> = {
   catrice: {
     wordmark: { src: "/brand/cosnova/catrice.png", width: 104, height: 16 },
     label: { name: "Catrice", line: "Own your magic" },
-    country: germany,
+    country: usa,
     hero: {
       alt: "Three models with statement makeup against a stone wall",
       title: ["Own your magic.", "Every facet of it."],

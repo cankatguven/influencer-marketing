@@ -382,7 +382,8 @@ img {
   border-bottom: 1px solid var(--line);
   @apply mt-[25px] mx-0 mb-[23px] min-h-[42px];
 }
-.tabs > button,
+/* A select can sit in the tab row; tab styles must not reach it. */
+.tabs > button:where(:not(.select-trigger)),
 .tab-buttons > button {
   @apply pt-0 px-0 pb-[15px] relative text-text text-[12px] whitespace-nowrap flex gap-[8px] items-center h-[42px];
 }
@@ -393,7 +394,7 @@ img {
   content: "";
   @apply h-[2px] bg-accent absolute left-0 right-0 bottom-[-1px];
 }
-.tabs button > span {
+.tabs button:where(:not(.select-trigger)) > span {
   @apply text-[10px] py-[2px] px-[5px] rounded-xs bg-surface-muted text-text;
 }
 .tabs button.active > span {

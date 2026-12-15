@@ -1,7 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useSessionState } from "@/hooks/use-session-state";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  savedMatching,
+  saveMatching,
+  subscribeMatching,
+} from "@/infrastructure/matching-cache";
 import { useStore } from "@/lib/store";
 import { fromLookup } from "@/features/creators/creator-directory";
 import type { MatchingRequest, MatchingResult } from "./creator-matching";
@@ -20,10 +24,12 @@ export function useCreatorMatching(
     context: string;
     message: string;
   } | null>(null);
-  const [saved, setSaved] = useSessionState<{
-    signature: string;
-    result: MatchingResult;
-  } | null>(`matching:v1:${tenant.id}:${key}`, null);
+  const cacheKey = `${tenant.id}:${key}`;
+  const saved = useSyncExternalStore(
+    subscribeMatching,
+    () => savedMatching(cacheKey),
+    () => null,
+  );
 
   useEffect(() => {
     current.current = context;
@@ -80,7 +86,7 @@ export function useCreatorMatching(
             target.lookupCreators = [...directory.values()];
           }, "campaigns");
           if (!applied) return false;
-          setSaved({ signature, result });
+          saveMatching(cacheKey, signature, result);
           return true;
         } catch (error) {
           if (current.current === context) {

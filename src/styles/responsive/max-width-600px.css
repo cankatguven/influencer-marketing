@@ -34,7 +34,20 @@
     @apply sr-only;
   }
   .topbar-actions .creator-switch {
-    @apply text-[10px];
+    @apply text-[10px] whitespace-nowrap;
+  }
+  .creator-switch svg:last-child {
+    @apply hidden;
+  }
+  .topbar .breadcrumbs {
+    @apply min-w-0;
+  }
+  .topbar .breadcrumbs strong {
+    @apply overflow-hidden text-ellipsis;
+  }
+  /* The campaign name above the content is a link too. */
+  .tabs .review-filter-link {
+    @apply hidden;
   }
   .notification-button {
     @apply w-[23px];
@@ -315,7 +328,7 @@
   .tabs {
     @apply gap-[22px] mt-[21px] mx-0 mb-[17px];
   }
-  .tabs > button {
+  .tabs > button:where(:not(.select-trigger)) {
     @apply text-[10px];
   }
   .tabs .tab-buttons {

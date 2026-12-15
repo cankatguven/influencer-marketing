@@ -403,3 +403,49 @@ test("suggestions and shortlisted creators open in a side panel with the full sc
   await expect(page.getByRole("dialog")).toContainText("Demo profile");
   await expect(page.getByRole("dialog").getByRole("region", { name: "Match score" })).toHaveCount(0);
 });
+
+test("suggestions survive a closed tab for 72 hours and are cleared by a demo reset", async ({
+  page,
+  context,
+}) => {
+  let calls = 0;
+  await context.route("**/api/creator-matching", (route) => {
+    calls++;
+    return route.fulfill({ json: result });
+  });
+  await goToCreators(page);
+  await page
+    .getByRole("button", { name: "Suggest creators", exact: true })
+    .click();
+  await expect(page.locator(".campaign-suggestion")).toHaveCount(2);
+  await page.close();
+
+  const next = await context.newPage();
+  await next.goto(`/campaigns/${campaign.id}?tab=Creators`);
+  await expect(next.locator(".campaign-suggestion")).toHaveCount(2);
+
+  // A second open tab follows the reset.
+  const other = await context.newPage();
+  await other.goto(`/campaigns/${campaign.id}?tab=Creators`);
+  await expect(other.locator(".campaign-suggestion")).toHaveCount(2);
+  await other.getByRole("button", { name: "Presentation guide" }).click();
+  await other.getByRole("button", { name: "Reset presentation data" }).click();
+  await other.getByRole("button", { name: "Reset demo" }).click();
+  await expect(next.locator(".campaign-suggestion")).toHaveCount(0);
+  await goToCreators(other);
+
+  // Older than 72 hours: not shown.
+  await other
+    .getByRole("button", { name: "Suggest creators", exact: true })
+    .click();
+  await expect(other.locator(".campaign-suggestion")).toHaveCount(2);
+  await other.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem("dubme-matching-v1")!);
+    for (const entry of Object.values<{ savedAt: number }>(saved))
+      entry.savedAt -= 73 * 60 * 60 * 1000;
+    localStorage.setItem("dubme-matching-v1", JSON.stringify(saved));
+  });
+  await other.reload();
+  await goToCreators(other);
+  expect(calls).toBe(2);
+});

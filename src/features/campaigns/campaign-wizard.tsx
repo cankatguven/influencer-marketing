@@ -39,6 +39,7 @@ import { useSessionState } from "@/hooks/use-session-state";
 import { brandProductImage } from "@/lib/brand-kits";
 import { updateQuery } from "@/hooks/use-navigation-state";
 import { matchingRequest } from "./creator-matching";
+import { BriefUpload, type UploadedBrief } from "./brief-upload";
 import { MatchingProgress } from "./matching-progress";
 import { useCreatorMatching } from "./use-creator-matching";
 
@@ -63,6 +64,7 @@ export function CampaignWizard() {
       : "1 Instagram Reel + 2 Stories",
   );
   const [brief, setBrief] = useSessionState(`${draftKey}:brief`, "");
+  const [briefFile, setBriefFile] = useSessionState<UploadedBrief | null>(`${draftKey}:briefFile`, null);
   const [sourceOpportunity, setSourceOpportunity] =
     useSessionState<Opportunity | null>(`${draftKey}:sourceOpportunity`, null);
   const [sourceNotice, setSourceNotice] = useSessionState(`${draftKey}:sourceNotice`, "");
@@ -129,7 +131,8 @@ export function CampaignWizard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftKey]);
   function resetBriefContext() {
-    if (brief) {
+    // An uploaded brief is the brand's own text, not a draft written for the old product.
+    if (brief && !briefFile) {
       setBrief("");
       setSourceNotice(
         "Product or market changed. Generate a new brief for this context; the previous draft has been cleared.",
@@ -213,6 +216,7 @@ export function CampaignWizard() {
       objective,
       deliverable,
       brief,
+      briefFile: briefFile ? { name: briefFile.name, fileId: briefFile.fileId } : undefined,
       opportunity,
       selected,
       participants: [],
@@ -485,11 +489,16 @@ export function CampaignWizard() {
               <CardHeader compact>
                 <div>
                   <h2>A brief with room for creativity.</h2>
-                  <p>Start with AI, then make it your own.</p>
+                  <p>Upload your own or start with AI, then make it yours.</p>
                 </div>
                 <AIButton
                   busy={busy === "brief"}
-                  onClick={() => runAI("brief", () => setBrief(buildBrief()))}
+                  onClick={() =>
+                    runAI("brief", () => {
+                      if (briefFile && brief.trim()) setBriefFile({ ...briefFile, replaced: brief });
+                      setBrief(buildBrief());
+                    })
+                  }
                 >
                   Generate brief
                 </AIButton>
@@ -497,6 +506,16 @@ export function CampaignWizard() {
               {opportunity && (
                 <OpportunityEvidence opportunity={opportunity} compact />
               )}
+              <BriefUpload
+                key={tenant.id}
+                file={briefFile}
+                brief={brief}
+                onFile={setBriefFile}
+                onBrief={(text) => {
+                  setBrief(text);
+                  setError("");
+                }}
+              />
               <Textarea
                 className="brief-editor"
                 aria-label="Creative brief"
@@ -594,6 +613,7 @@ export function CampaignWizard() {
                   ["Market", market],
                   ["Timeline", `${start} → ${end}`],
                   ["Deliverables", deliverable],
+                  ...(briefFile ? [["Brief PDF", briefFile.name]] : []),
                   ["Campaign budget", money(Number(budget))],
                   ["Estimated creator fees", money(fees)],
                 ].map(([k, v]) => (

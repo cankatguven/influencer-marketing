@@ -3,10 +3,9 @@ import { useRef, useState } from "react";
 import { Button, Card, CardHeader, Icon, Input } from "@/components/ui";
 import type { Campaign } from "@/domain/types";
 import { useMediaPreview } from "@/hooks/use-media-preview";
+import { briefFileProblem } from "@/lib/brief-pdf";
 import { seededBriefs } from "@/lib/campaign-briefs";
 import { saveFile, useStore } from "@/lib/store";
-
-const MAX_SIZE = 25 * 1024 * 1024;
 
 /** The brief as a designed PDF: the brand's own upload, or the one that came with the campaign. */
 export function BriefDocument({ campaign: c }: { campaign: Campaign }) {
@@ -21,10 +20,9 @@ export function BriefDocument({ campaign: c }: { campaign: Campaign }) {
 
   async function upload(file?: File) {
     if (!file) return;
-    setError("");
-    if (file.type !== "application/pdf") return setError("Choose a PDF file.");
-    if (file.size > MAX_SIZE)
-      return setError("Choose a PDF of up to 25 MB.");
+    const problem = briefFileProblem(file);
+    setError(problem);
+    if (problem) return;
     setSaving(true);
     try {
       const fileId = await saveFile(file);

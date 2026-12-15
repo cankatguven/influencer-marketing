@@ -725,3 +725,63 @@
     @apply flex-col items-start;
   }
 }
+
+/* Brief upload in the campaign form. */
+.brief-upload {
+  @apply mb-[16px];
+}
+.brief-upload-box {
+  @apply flex items-center gap-[14px] rounded-md p-[16px] bg-surface-soft;
+  border: 1px dashed var(--line-strong, var(--line));
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.brief-upload-box.has-file {
+  border-style: solid;
+  border-color: var(--line);
+}
+.brief-upload-box.is-over {
+  @apply bg-accent-light;
+  border-color: var(--accent);
+}
+.brief-upload-icon {
+  @apply grid h-[40px] w-[40px] shrink-0 rounded-sm bg-accent-soft text-accent-text;
+  place-items: center;
+}
+.brief-upload-copy {
+  @apply min-w-0;
+  flex: 1;
+}
+.brief-upload-copy strong {
+  @apply block overflow-hidden text-ellipsis whitespace-nowrap text-[12px] font-[600] text-ink;
+}
+.brief-upload-copy p {
+  @apply mt-[4px] text-[11px] leading-[1.6] text-muted;
+}
+.brief-upload-actions {
+  @apply flex shrink-0 items-center gap-[4px];
+}
+.brief-upload-note {
+  @apply mt-[10px] flex items-start gap-[9px] rounded-sm bg-warning-soft px-[14px] py-[11px] text-[11px] leading-[1.6] text-amber;
+}
+.brief-upload-note > svg {
+  @apply mt-[2px] shrink-0;
+}
+.brief-upload-note .text-link {
+  @apply p-0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .brief-upload-box {
+    @apply flex-wrap;
+  }
+  .brief-upload-copy {
+    flex-basis: calc(100% - 60px);
+  }
+  .brief-upload-actions {
+    @apply w-full;
+  }
+  .brief-upload-actions > .btn {
+    flex: 1;
+  }
+}

@@ -211,6 +211,20 @@
 .review-content .card-eyebrow {
   @apply text-[10px];
 }
+.review-campaign-link {
+  @apply inline-flex items-center gap-[5px];
+}
+.review-campaign-link:hover {
+  @apply text-accent-text;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.tabs .review-filter-link {
+  @apply ml-auto shrink-0 whitespace-nowrap;
+}
+.tabs .review-filter-link + .select-trigger {
+  @apply ml-0;
+}
 .review-content .panel-head p {
   @apply text-[10px] mt-[7px];
 }
