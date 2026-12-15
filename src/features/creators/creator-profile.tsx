@@ -1,5 +1,6 @@
 "use client";
 
+import { creatorLocation } from "@/features/creators/creator-location";
 import { Badge, Button, Empty, Icon } from "@/components/ui";
 import { compact, type Creator } from "@/lib/model";
 import { useStore } from "@/lib/store";
@@ -414,6 +415,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
     (creator ? [creator.city, creator.country].filter(Boolean).join(", ") : "") ||
     insight?.profile?.location ||
     contactData?.country ||
+    (creator && creatorLocation(creator)) ||
     "";
   const bio = creator?.bio || insight?.profile?.bio;
   const followers = creator?.followers ?? insight?.profile?.followers ?? null;
@@ -758,7 +760,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
             </header>
             <dl className="profile-facts">
               <Fact label="Platform">{platform}</Fact>
-              <Fact label="Location">{location || "Not provided"}</Fact>
+              {location && <Fact label="Location">{location}</Fact>}
               {full?.niche && <Fact label="Niche">{full.niche}</Fact>}
               {full?.gender && <Fact label="Gender">{sentenceCase(full.gender)}</Fact>}
               {full?.language && <Fact label="Language">{languageName(full.language)}</Fact>}

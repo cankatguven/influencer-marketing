@@ -1,4 +1,5 @@
 "use client";
+import { creatorLocation } from "@/features/creators/creator-location";
 import { updateQuery, useQueryState } from "@/hooks/use-navigation-state";
 import { useSessionState } from "@/hooks/use-session-state";
 import { readDraft, writeDraft } from "@/infrastructure/session-drafts";
@@ -606,7 +607,7 @@ function CreatorDiscovery() {
               <Avatar name={c.name} photo={creatorPhoto(c)} size={70} />
               <h3>{c.name}</h3>
               <p className="muted">
-                {c.platform} · {c.country || "Location unavailable"}
+                {[c.platform, creatorLocation(c)].filter(Boolean).join(" · ")}
               </p>
               {[
                 ["Followers", compact(c.followers)],

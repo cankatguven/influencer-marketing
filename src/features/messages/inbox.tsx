@@ -1,4 +1,5 @@
 "use client";
+import { creatorLocation } from "@/features/creators/creator-location";
 import { useQueryState, useConversationSelection } from "@/hooks/use-navigation-state";
 import { useSessionState } from "@/hooks/use-session-state";
 
@@ -168,7 +169,12 @@ export function Inbox() {
                 <div>
                   <h3>{current.creator.name}</h3>
                   <span>
-                    @{current.creator.handle} · {current.creator.country}
+                    {[
+                      `@${current.creator.handle}`,
+                      current.creator.country || creatorLocation(current.creator),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </span>
                 </div>
                 <Badge tone="green">{stageLabel[current.p.stage]}</Badge>

@@ -1,3 +1,4 @@
+import { creatorLocation } from "../src/features/creators/creator-location";
 import { expect, test, type Page } from "@playwright/test";
 import { POST } from "../src/app/api/creator-matching/route";
 import { matchingRequest } from "../src/features/campaigns/creator-matching";
@@ -448,4 +449,39 @@ test("suggestions survive a closed tab for 72 hours and are cleared by a demo re
   await other.reload();
   await goToCreators(other);
   expect(calls).toBe(2);
+});
+
+test("a missing location comes from a single flag in the bio, or is left out", async ({
+  page,
+}) => {
+  const base = { city: "", country: "" };
+  expect(creatorLocation({ ...base, bio: "makeup artist 🇧🇷" })).toBe("Brazil (from bio)");
+  expect(creatorLocation({ ...base, bio: "🇩🇪 Beauty 🇩🇪" })).toBe("Germany (from bio)");
+  expect(creatorLocation({ ...base, bio: "🇩🇪🇹🇷 Beauty" })).toBe("");
+  expect(creatorLocation({ ...base, bio: "🇪🇺 Beauty" })).toBe("");
+  expect(creatorLocation({ city: "Berlin", country: "Germany", bio: "🇧🇷" })).toBe("Berlin, Germany");
+
+  const [first, second] = result.creators;
+  await page.route("**/api/creator-matching", (route) =>
+    route.fulfill({
+      json: { ...result, creators: [{ ...first, location: null, bio: "makeup artist 🇧🇷" }, second] },
+    }),
+  );
+  await goToCreators(page);
+  await page
+    .getByRole("button", { name: "Suggest creators", exact: true })
+    .click();
+  const rows = page.locator(".campaign-suggestion");
+  await expect(rows.first()).toContainText("Brazil (from bio)");
+  await expect(rows.last()).toContainText("TikTok · 25K followers");
+  await page.getByRole("button", { name: `View ${first.name}` }).click();
+  await expect(page.getByRole("dialog", { name: first.name })).toContainText(
+    "Brazil (from bio) · Instagram",
+  );
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: `View ${second.name}` }).click();
+  // The searched market is shown as a search criterion, never as the creator's location.
+  await expect(
+    page.getByRole("dialog", { name: second.name }).locator(".profile-heading p"),
+  ).toHaveText("TikTok");
 });

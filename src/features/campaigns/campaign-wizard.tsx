@@ -1,4 +1,5 @@
 "use client";
+import { creatorLocation } from "@/features/creators/creator-location";
 import {
 ButtonLink,
 Card,
@@ -577,7 +578,7 @@ export function CampaignWizard() {
                           {matching.result?.creators.find((profile) => profile.id === c.id)?.fitScore != null && <Badge tone="purple">Match score {Math.round(matching.result.creators.find((profile) => profile.id === c.id)!.fitScore! * 100)}/100</Badge>}
                         </strong>
                         <span>
-                          {c.country} · {compact(c.followers)} followers ·{" "}
+                          {creatorLocation(c) && `${c.country || creatorLocation(c)} · `}{compact(c.followers)} followers ·{" "}
                           {c.source === "lookup" ? c.lookupEngagement === null ? "Engagement unavailable" : `${c.lookupEngagement}% engagement` : `${c.engagement}% engagement`}
                         </span>
                         <small>

@@ -1,5 +1,6 @@
 "use client";
 
+import { creatorLocation } from "@/features/creators/creator-location";
 import { useState } from "react";
 import {
   Button,
@@ -166,7 +167,7 @@ export function CreatorResults({
                   </button>
                 </TableCell>
                 <TableCell>
-                  {[c.city, c.country].filter(Boolean).join(", ") || "—"}
+                  {creatorLocation(c) || "—"}
                 </TableCell>
                 <TableCell>{compact(c.followers)}</TableCell>
                 <TableCell>{engagementLabel(c)}</TableCell>
@@ -241,9 +242,8 @@ export function CreatorResults({
             </div>
             <span className="creator-handle">@{c.handle}</span>
             <div className="creator-location">
-              <Icon name="MapPin" size={12} />
-              {[c.city, c.country].filter(Boolean).join(", ") ||
-                "Location not provided"}
+              {creatorLocation(c) && <Icon name="MapPin" size={12} />}
+              {creatorLocation(c)}
             </div>
             <div className="creator-stats">
               <div>

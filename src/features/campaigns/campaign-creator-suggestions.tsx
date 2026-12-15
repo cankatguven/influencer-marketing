@@ -1,5 +1,6 @@
 "use client";
 
+import { creatorLocation } from "@/features/creators/creator-location";
 import type { Campaign, Creator, Product } from "@/domain/types";
 import { AIButton, Avatar, Badge, Button } from "@/components/ui";
 import { compact } from "@/lib/model";
@@ -103,7 +104,7 @@ export function CampaignCreatorSuggestions({
                   )}
                   <p>
                     {creator.platform} ·{" "}
-                    {creator.country || "Location unavailable"} ·{" "}
+                    {creatorLocation(creator) && `${creatorLocation(creator)} · `}
                     {compact(creator.followers)} followers ·{" "}
                     {creator.lookupEngagement == null
                       ? "Engagement unavailable"

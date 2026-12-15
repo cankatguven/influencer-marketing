@@ -1,4 +1,5 @@
 "use client";
+import { creatorLocation } from "@/features/creators/creator-location";
 import { useQueryState } from "@/hooks/use-navigation-state";
 import { useSessionState } from "@/hooks/use-session-state";
 
@@ -509,7 +510,7 @@ export function CampaignDetail({ id }: { id: string }) {
                   {cr.source !== "lookup" && <Badge tone="green">{cr.match}% fit</Badge>}
                 </strong>
                 <p>
-                  {cr.source === "lookup" ? `${cr.platform} · ${cr.country || "Location unavailable"} · ${cr.lookupEngagement === null ? "Engagement unavailable" : `${cr.lookupEngagement}% engagement`}` : `${cr.audience}% local audience · ${cr.engagement}% engagement · ${cr.quality}% authentic followers`}
+                  {cr.source === "lookup" ? `${[cr.platform, creatorLocation(cr)].filter(Boolean).join(" · ")} · ${cr.lookupEngagement === null ? "Engagement unavailable" : `${cr.lookupEngagement}% engagement`}` : `${cr.audience}% local audience · ${cr.engagement}% engagement · ${cr.quality}% authentic followers`}
                 </p>
                 <span>
                   {cr.source === "lookup" ? "Real creator · audience quality to be confirmed" : `${cr.category} storytelling that aligns with a real-life product routine.`}

@@ -1,4 +1,5 @@
 "use client";
+import { creatorLocation } from "@/features/creators/creator-location";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { Badge, Button, Icon, Modal } from "@/components/ui";
@@ -41,10 +42,10 @@ export function CreatorDrawer({
                 {creatorOrigin(creator)}
               </Badge>
               <p>
-                <Icon name="MapPin" size={13} />
-                {[creator.city, creator.country].filter(Boolean).join(", ") ||
-                  "Location not provided"}{" "}
-                · {creator.platform}
+                {creatorLocation(creator) && <Icon name="MapPin" size={13} />}
+                {[creatorLocation(creator), creator.platform]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
             </div>
             {headerAction}

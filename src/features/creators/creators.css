@@ -223,7 +223,8 @@
   @apply block text-[10px] text-muted mt-[4px];
 }
 .creator-location {
-  @apply flex gap-[3px] items-center text-[10px] text-text mt-[10px];
+  /* Keeps its line when the location is unknown, so cards in a row stay aligned. */
+  @apply flex gap-[3px] items-center text-[10px] text-text mt-[10px] min-h-[15px];
 }
 .creator-stats {
   @apply grid;
