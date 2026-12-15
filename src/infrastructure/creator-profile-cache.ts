@@ -82,11 +82,11 @@ export function savedContact(id: string) {
   return read().contacts[id] ?? null;
 }
 
-export function saveContact(id: string, data: LookupContactResult) {
+export function saveContact(id: string, data: LookupContactResult, savedAt = Date.now()) {
   const store = read();
   write({
     ...store,
-    contacts: { ...store.contacts, [id]: { ...data, savedAt: Date.now() } },
+    contacts: { ...store.contacts, [id]: { ...data, savedAt } },
   });
 }
 

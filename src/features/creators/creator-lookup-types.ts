@@ -125,6 +125,10 @@ export type LookupContactResult = {
   /** Enrichment keeps filling the profile for about a minute after unlocking. */
   enrichmentRunning?: boolean;
 };
+/** Already unlocked creators by "platform:handle" id. */
+export type LookupUnlocked = {
+  creators: Record<string, { historyId: string; unlockedAt: number }>;
+};
 export type LookupContentAnalysis = {
   profile: {
     fullName: string | null;

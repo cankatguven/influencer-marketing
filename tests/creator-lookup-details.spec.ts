@@ -3,6 +3,7 @@ import {
   historyRow,
   listRow,
   profileDetails,
+  unlockedFromHistory,
 } from "../src/infrastructure/creator-lookup-details";
 
 // Shapes follow the provider's documented examples for an unlocked creator.
@@ -121,4 +122,32 @@ test("links without a scheme are kept once, and account pages are not repeated",
     null,
   );
   expect(details.links).toEqual(["https://facebook.com/example", "https://twitter.com/example"]);
+});
+
+test("account history yields the unlocked creators", () => {
+  const item = (id: string, name: string, created_at: string, more = {}) => ({
+    id: `0f1e2d3c-4b5a-4978-8a9b-0c1d2e3f4a${id}`,
+    kind: "lookup", filters_summary: "tiktok", total: 1, status: "SUCCESS", created_at, name, ...more,
+  });
+  const creators = unlockedFromHistory([
+    item("01", "@Sample.One lookup", "2026-12-15T16:46:30.170172"),
+    item("02", "@sample.one lookup", "2026-12-14T10:00:00"),
+    item("03", "@sample.one lookup", "2026-12-13T10:00:00", { filters_summary: "instagram" }),
+    item("04", "@failed lookup", "2026-12-13T10:00:00", { status: "FAILED" }),
+    item("05", "Beauty creators", "2026-12-13T10:00:00", { kind: "export" }),
+    item("06", "@other lookup", "2026-12-13T10:00:00", { filters_summary: "linkedin" }),
+    null,
+  ]);
+  expect(creators).toEqual({
+    // The newest record, with the date of the first unlock.
+    "tiktok:sample.one": {
+      historyId: "0f1e2d3c-4b5a-4978-8a9b-0c1d2e3f4a01",
+      unlockedAt: Date.UTC(2026, 11, 14, 10),
+    },
+    "instagram:sample.one": {
+      historyId: "0f1e2d3c-4b5a-4978-8a9b-0c1d2e3f4a03",
+      unlockedAt: Date.UTC(2026, 11, 13, 10),
+    },
+  });
+  expect(unlockedFromHistory(undefined)).toEqual({});
 });

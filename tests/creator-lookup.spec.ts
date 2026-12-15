@@ -253,8 +253,9 @@ test("explicit search uses buffered 12-card batches; quota fallback stays in one
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(cards).toHaveCount(56);
   expect(requests).toHaveLength(5);
+  // The tab's last search comes back from the saved results, without a request.
   await page.goto("/creators");
-  await expect(cards).toHaveCount(12);
+  await expect(cards).toHaveCount(40);
   expect(requests).toHaveLength(5);
   await page.getByRole("textbox", { name: "Search creators" }).fill("skincare");
   await page

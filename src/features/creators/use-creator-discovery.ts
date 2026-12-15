@@ -10,7 +10,10 @@ import {
   saveDiscoveryCooldown,
   type DiscoverySnapshot,
 } from "@/infrastructure/creator-discovery-cache";
+import { readDraft, writeDraft } from "@/infrastructure/session-drafts";
+import { updateQuery } from "@/hooks/use-navigation-state";
 import { fromLookup } from "./creator-directory";
+import { similarSearchKey } from "./discovery-filter-panel";
 import { filtersKey, normalizeFilters, splitKeywords } from "./discovery-filters";
 import type {
   LookupSearchError,
@@ -27,6 +30,25 @@ const browseFilters: LookupSearchFilters = {
   maxFollowers: 500_000,
   individualsOnly: true,
 };
+
+const lastSearchKey = (tenantId: string) => `discovery:${tenantId}:last-search`;
+
+/**
+ * The results this tab last searched for, so coming back from a profile shows them
+ * again. Saved results only; an address or handoff asking for another search wins.
+ */
+function lastSearch(tenantId: string) {
+  const filters = readDraft<LookupSearchFilters | null>(lastSearchKey(tenantId), null);
+  if (!filters || readDraft(similarSearchKey(tenantId), null)) return null;
+  const params = new URLSearchParams(window.location.search);
+  if (
+    (params.get("search") ?? filters.keyword) !== filters.keyword ||
+    (params.get("platform") ?? filters.platform) !== filters.platform
+  )
+    return null;
+  const snapshot = restoreDiscovery(tenantId, filters);
+  return snapshot?.result.creators.length ? { filters, snapshot } : null;
+}
 
 type Notice = LookupSearchError & { position: "top" | "bottom" };
 
@@ -250,6 +272,7 @@ export function useCreatorDiscovery(tenantId: string, enabled: boolean) {
 
   function search(input: LookupSearchFilters) {
     const filters = normalizeFilters(input);
+    writeDraft(lastSearchKey(tenantId), filters);
     started.current = true;
     ++generation.current;
     busy.current = false;
@@ -266,6 +289,17 @@ export function useCreatorDiscovery(tenantId: string, enabled: boolean) {
     started.current = true;
     // Migrate old session results without spending quota or replacing the initial demo.
     restoreDiscovery(tenantId);
+    const last = lastSearch(tenantId);
+    if (last) {
+      applySnapshot(last.snapshot, true);
+      // Everything already loaded, so the page keeps its length and scroll position.
+      setVisible(Math.max(DISCOVERY_BATCH_SIZE, last.snapshot.result.creators.length));
+      updateQuery(
+        { search: last.filters.keyword || null, platform: last.filters.platform },
+        "replace",
+      );
+      return;
+    }
     setDemo(demoSelection(tenantId).items);
     setSource("demo");
     setLoading(null);

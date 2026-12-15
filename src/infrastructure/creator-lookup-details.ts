@@ -1,5 +1,15 @@
-import type { LookupProfileDetails } from "@/features/creators/creator-lookup-types";
-import { number, record, safeUrl, text } from "./creator-lookup-provider";
+import type {
+  LookupProfileDetails,
+  LookupUnlocked,
+} from "@/features/creators/creator-lookup-types";
+import {
+  number,
+  parseCreatorRef,
+  record,
+  safeUrl,
+  text,
+  uuid,
+} from "./creator-lookup-provider";
 
 /**
  * Normalizes what Creator Lookup returns for an unlocked creator: the history row
@@ -91,6 +101,36 @@ export function historyRow(creators: unknown, ref: Ref): Row | null {
     rows.find((item) => same(item.handle, ref.handle)) ??
     (rows.length === 1 ? rows[0] : null)
   );
+}
+
+/**
+ * Single unlocks in the account history, newest first: "@handle lookup" on a platform.
+ * A repeated unlock keeps its newest record and the date of the first one.
+ */
+export function unlockedFromHistory(items: unknown): LookupUnlocked["creators"] {
+  const creators: LookupUnlocked["creators"] = {};
+  for (const value of Array.isArray(items) ? items : []) {
+    const item = record(value);
+    if (item?.kind !== "lookup" || item.status !== "SUCCESS") continue;
+    const historyId = uuid(item.id);
+    const ref = parseCreatorRef({
+      platform: item.filters_summary,
+      handle: text(item.name)?.match(/^@(\S+) lookup$/)?.[1],
+    });
+    if (!historyId || !ref) continue;
+    const id = `${ref.platform}:${ref.handle.toLowerCase()}`;
+    // The provider sends UTC times without a zone.
+    const created = text(item.created_at);
+    const time = created
+      ? Date.parse(/(Z|[+-]\d\d:?\d\d)$/.test(created) ? created : created + "Z")
+      : NaN;
+    const unlockedAt = Number.isNaN(time) ? Date.now() : time;
+    const newer = creators[id];
+    creators[id] = newer
+      ? { ...newer, unlockedAt: Math.min(newer.unlockedAt, unlockedAt) }
+      : { historyId, unlockedAt };
+  }
+  return creators;
 }
 
 /** The list record whose stored usernames include this creator's handle. */

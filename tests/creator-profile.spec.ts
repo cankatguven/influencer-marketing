@@ -67,6 +67,13 @@ const details = {
   ],
 };
 
+// Nothing is unlocked on the account unless a test says so; the provider is never called.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/creator-lookup/unlocked", (route) =>
+    route.fulfill({ json: { creators: {} } }),
+  );
+});
+
 test("full profile: posts, content signals, and a paid unlock that fills in the full profile", async ({
   page,
 }) => {
@@ -240,4 +247,139 @@ test("an unlock with little public data opens at once, without empty promises", 
   expect(checks).toBe(2);
   await page.clock.fastForward(300_000);
   expect(checks).toBe(2);
+});
+
+test("a creator already unlocked on the account opens unlocked on a new device", async ({ page }) => {
+  const calls = { unlocked: 0, contact: 0, details: 0 };
+  await page.route("**/api/creator-lookup/posts", (route) => route.fulfill({ json: posts }));
+  await page.route("**/api/creator-lookup/analysis", (route) => route.fulfill({ json: analysis }));
+  await page.route("**/api/creator-lookup/unlocked", (route) => {
+    calls.unlocked++;
+    return route.fulfill({
+      json: { creators: { "instagram:sample.0": { historyId, unlockedAt: Date.UTC(2026, 11, 1, 12) } } },
+    });
+  });
+  await page.route("**/api/creator-lookup/contact", (route) => {
+    calls.contact++;
+    return route.abort();
+  });
+  await page.route("**/api/creator-lookup/details", (route) => {
+    calls.details++;
+    expect(route.request().postDataJSON()).toMatchObject({ historyId });
+    return route.fulfill({ json: details });
+  });
+  await page.goto("/creators/instagram%3Asample.0");
+  const side = page.locator(".profile-side");
+  await expect(side.getByRole("link", { name: "sam@example.com" })).toBeVisible();
+  await expect(side).toContainText("Unlocked 1 Dec 2026");
+  await expect(page.locator(".profile-hero-badges")).toContainText("Unlocked");
+  await expect(page.getByRole("button", { name: "Unlock contact details" })).toHaveCount(0);
+
+  // Kept in this browser from now on.
+  await page.reload();
+  await expect(side.getByRole("link", { name: "sam@example.com" })).toBeVisible();
+  expect(calls).toEqual({ unlocked: 1, contact: 0, details: 1 });
+});
+
+for (const failing of ["unlocked", "details"])
+  test(`unlocking still works when the ${failing} check fails`, async ({ page }) => {
+    await page.route("**/api/creator-lookup/posts", (route) => route.fulfill({ json: posts }));
+    await page.route("**/api/creator-lookup/analysis", (route) => route.fulfill({ json: analysis }));
+    await page.route("**/api/creator-lookup/unlocked", (route) =>
+      route.fulfill(
+        failing === "unlocked"
+          ? { status: 502, json: { error: "Unavailable." } }
+          : { json: { creators: { "instagram:sample.0": { historyId, unlockedAt: Date.now() } } } },
+      ),
+    );
+    await page.route("**/api/creator-lookup/details", (route) =>
+      route.fulfill({ status: 502, json: { error: "Unavailable." } }),
+    );
+    await page.goto("/creators/instagram%3Asample.0");
+    await expect(page.getByRole("button", { name: "Unlock contact details" })).toBeVisible();
+    await expect(page.locator(".profile-side").getByRole("alert")).toHaveCount(0);
+  });
+
+test("the email does not wait for the rest, and an unlock survives leaving the page", async ({ page }) => {
+  let contacts = 0;
+  let finishUnlock = () => {};
+  let finishDetails = () => {};
+  const unlocked = new Promise<void>((resolve) => (finishUnlock = resolve));
+  const detailed = new Promise<void>((resolve) => (finishDetails = resolve));
+  await page.route("**/api/creator-lookup/posts", (route) => route.fulfill({ json: posts }));
+  await page.route("**/api/creator-lookup/analysis", (route) => route.fulfill({ json: analysis }));
+  await page.route("**/api/creator-lookup/contact", async (route) => {
+    contacts++;
+    await unlocked;
+    return route.fulfill({
+      json: {
+        fullName: "Sample Creator", email: "sam@example.com", totalAudience: 42000, country: "DE",
+        charged: true, alreadyOwned: false, historyId, enrichmentRunning: false,
+      },
+    });
+  });
+  await page.route("**/api/creator-lookup/details", async (route) => {
+    await detailed;
+    return route.fulfill({ json: details });
+  });
+  await page.goto("/creators/instagram%3Asample.0");
+  await page.getByRole("button", { name: "Unlock contact details" }).click();
+  await page.getByRole("button", { name: "Unlock", exact: true }).click();
+  await expect(page.getByText("You can keep browsing")).toBeVisible();
+
+  // Leave while it runs, then come back: still running, and no second unlock is offered.
+  await page.getByRole("link", { name: "Back to creators" }).click();
+  await expect(page).toHaveURL(/\/creators$/);
+  await page.goBack();
+  await expect(page.getByText("You can keep browsing")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Unlock contact details" })).toHaveCount(0);
+
+  finishUnlock();
+  const side = page.locator(".profile-side");
+  await expect(side.getByRole("link", { name: "sam@example.com" })).toBeVisible();
+  await expect(page.getByText("Contact details for @sample.0 unlocked. 1 credit used.")).toBeVisible();
+  await expect(side.getByRole("link", { name: "collabs@example.com" })).toHaveCount(0);
+  finishDetails();
+  await expect(side.getByRole("link", { name: "collabs@example.com" })).toBeVisible();
+  expect(contacts).toBe(1);
+});
+
+test("coming back from a profile shows the same search again, without a new request", async ({ page }) => {
+  let searches = 0;
+  await page.route("**/api/creator-lookup/search", (route) => {
+    searches++;
+    return route.fulfill({
+      json: { creators: [creator], total: 1, nextOffset: null, usage: { freeCreatorsLeft: 70, creditsCharged: 0 } },
+    });
+  });
+  await page.route("**/api/creator-lookup/posts", (route) => route.fulfill({ json: posts }));
+  await page.route("**/api/creator-lookup/analysis", (route) => route.fulfill({ json: analysis }));
+  await page.goto("/creators");
+  const box = page.getByRole("textbox", { name: "Search creators" });
+  const card = page.locator(".creator-card").filter({ hasText: "Sample Creator" });
+  await box.fill("skincare");
+  await page.getByRole("button", { name: "Search creators", exact: true }).click();
+  await card.getByRole("button", { name: "View profile", exact: true }).click();
+  await page.getByRole("button", { name: "View full profile" }).click();
+  await expect(page.getByRole("heading", { name: "Sample Creator", level: 1 })).toBeVisible();
+
+  await page.getByRole("link", { name: "Back to creators" }).click();
+  await expect(card).toBeVisible();
+  await expect(page.locator(".creator-card")).toHaveCount(1);
+  await expect(box).toHaveValue("skincare");
+  await expect(page.locator(".discovery-pending")).toHaveCount(0);
+
+  // The browser's own Back button works the same way.
+  await card.getByRole("button", { name: "View profile", exact: true }).click();
+  await page.getByRole("button", { name: "View full profile" }).click();
+  await expect(page).toHaveURL(/\/creators\/instagram/);
+  await page.goBack();
+  await expect(card).toBeVisible();
+  await expect(box).toHaveValue("skincare");
+  expect(searches).toBe(1);
+
+  // A link that asks for another search is not overridden.
+  await page.goto("/creators?search=travel");
+  await expect(box).toHaveValue("travel");
+  await expect(card).toHaveCount(0);
 });

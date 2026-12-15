@@ -26,6 +26,7 @@ import type {
   LookupPost,
   LookupPostsResult,
   LookupProfileDetails,
+  LookupUnlocked,
 } from "./creator-lookup-types";
 import {
   CreatorPortrait,
@@ -163,6 +164,58 @@ const loadDetails = (id: string, ref: Ref, historyId: string) =>
     ),
   ).catch(() => null);
 
+/**
+ * An unlock keeps running when the page is left, and a profile opened meanwhile joins it.
+ * Saved at once: it is paid for, even if nobody is looking any more.
+ */
+const unlockKey = (id: string) => "contact:" + id;
+const unlock = (id: string, ref: Ref) =>
+  once(unlockKey(id), () =>
+    post<LookupContactResult>("/api/creator-lookup/contact", ref).then((data) => {
+      saveContact(id, data);
+      return data;
+    }),
+  );
+
+/** The list of unlocked creators is read once and shared by every profile opened meanwhile. */
+const UNLOCKED_AGE = 5 * 60_000;
+let unlockedList: { at: number; creators: LookupUnlocked["creators"] } | null = null;
+async function findUnlocked(id: string) {
+  if (!unlockedList || Date.now() - unlockedList.at > UNLOCKED_AGE)
+    unlockedList = await once("unlocked", async () => {
+      const response = await fetch("/api/creator-lookup/unlocked", {
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) throw new Error("Unlocked creators could not be read.");
+      const data = (await response.json()) as LookupUnlocked;
+      return { at: Date.now(), creators: data.creators ?? {} };
+    });
+  return unlockedList.creators[id.toLowerCase()] ?? null;
+}
+
+/**
+ * A creator someone on this account unlocked before, for example on another device.
+ * Free. Null when there is none or it cannot be read; unlocking then works as usual.
+ */
+async function restoreUnlocked(id: string, ref: Ref) {
+  const found = await findUnlocked(id).catch(() => null);
+  if (!found) return null;
+  const details = await loadDetails(id, ref, found.historyId);
+  if (!details?.emails.length) return null;
+  const contact: LookupContactResult = {
+    fullName: details.fullName,
+    email: details.emails[0],
+    totalAudience: details.totalAudience,
+    country: details.country,
+    charged: false,
+    alreadyOwned: true,
+    historyId: found.historyId,
+    enrichmentRunning: Date.now() - found.unlockedAt < RECHECK_AFTER,
+  };
+  saveContact(id, contact, found.unlockedAt);
+  return { contact, details, savedAt: found.unlockedAt };
+}
+
 function PostCard({ item }: { item: LookupPost }) {
   const [broken, setBroken] = useState(false);
   const stats = [
@@ -254,6 +307,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
   const [contact, setContact] = useState<Load<LookupContactResult>>({ state: "idle" });
   const [full, setFull] = useState<Details | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [checking, setChecking] = useState(!!ref);
   const recheckTimer = useRef<number | undefined>(undefined);
   const mounted = useRef(true);
 
@@ -280,6 +334,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
   // Browser-only sources: saved discovery results and previously loaded profile data.
   useEffect(() => {
     mounted.current = true;
+    let live = true;
     const found = findDiscoveredCreator(id);
     if (found) setDiscovered(fromLookup(found));
     const cachedContact = savedContact(id);
@@ -296,7 +351,24 @@ export function CreatorProfilePage({ id }: { id: string }) {
       if (enrichmentRunning && (cachedDetails?.savedAt ?? 0) < savedAt + RECHECK_AFTER)
         recheckDetails(historyId, savedAt);
     }
+    if (ref && !cachedContact && inFlight.has(unlockKey(id))) {
+      setChecking(false);
+      showUnlock(ref).catch(() => {});
+    } else if (ref && !cachedContact) {
+      setChecking(true);
+      restoreUnlocked(id, ref).then((restored) => {
+        if (!live) return;
+        if (restored) {
+          setFull(restored.details);
+          setContact({ state: "ready", data: restored.contact, savedAt: restored.savedAt });
+          if (restored.contact.enrichmentRunning)
+            recheckDetails(restored.contact.historyId!, restored.savedAt);
+        }
+        setChecking(false);
+      });
+    } else setChecking(false);
     return () => {
+      live = false;
       mounted.current = false;
       window.clearTimeout(recheckTimer.current);
     };
@@ -348,30 +420,41 @@ export function CreatorProfilePage({ id }: { id: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, postsSettled]);
 
-  async function unlockContact() {
-    if (!ref) return;
-    setConfirming(false);
+  /** The email shows as soon as it arrives; the rest of the record is added when ready. */
+  async function showUnlock(creatorRef: Ref) {
     setContact({ state: "loading" });
     try {
-      const data = await post<LookupContactResult>("/api/creator-lookup/contact", ref);
-      // Saved first: it is paid for, even if the page closes before the rest arrives.
-      saveContact(id, data);
+      const data = await unlock(id, creatorRef);
+      if (!mounted.current) return data;
       const unlockedAt = Date.now();
-      // Everything appears at once, instead of rows changing after the unlock.
-      const record = data.historyId ? await loadDetails(id, ref, data.historyId) : null;
-      if (!mounted.current) return;
-      setFull(record);
       setContact({ state: "ready", data, savedAt: unlockedAt });
-      if (data.historyId && data.enrichmentRunning) recheckDetails(data.historyId, unlockedAt);
-      toast(
-        data.charged
-          ? "Contact details unlocked. 1 credit used."
-          : "Contact details unlocked. No credit was needed.",
-      );
+      if (data.historyId) {
+        loadDetails(id, creatorRef, data.historyId).then((details) => {
+          if (details && mounted.current) setFull(details);
+        });
+        if (data.enrichmentRunning) recheckDetails(data.historyId, unlockedAt);
+      }
+      return data;
     } catch (cause) {
       const failure = cause as Failure;
       if (mounted.current)
         setContact({ state: "error", error: failure.error, code: failure.code });
+      throw cause;
+    }
+  }
+
+  async function unlockContact() {
+    if (!ref) return;
+    setConfirming(false);
+    try {
+      const data = await showUnlock(ref);
+      toast(
+        `Contact details for @${ref.handle} unlocked. ` +
+          (data.charged ? "1 credit used." : "No credit was needed."),
+      );
+    } catch {
+      // The page shows the reason; elsewhere in the app a short note is enough.
+      if (!mounted.current) toast(`Contact details for @${ref.handle} could not be unlocked.`);
     }
   }
 
@@ -709,6 +792,11 @@ export function CreatorProfilePage({ id }: { id: string }) {
                   Everything public we found for this creator.
                 </p>
               </>
+            ) : checking ? (
+              <p className="profile-enriching" role="status">
+                <Icon name="LoaderCircle" size={14} className="profile-spin" />
+                Checking contact details…
+              </p>
             ) : (
               <>
                 <ul className="profile-locked">
@@ -730,7 +818,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
                 {contact.state === "loading" ? (
                   <p className="profile-enriching" role="status">
                     <Icon name="LoaderCircle" size={14} className="profile-spin" />
-                    Getting the contact details. This takes a few seconds.
+                    Getting the contact details. You can keep browsing; they will be saved here.
                   </p>
                 ) : confirming ? (
                   <div className="profile-confirm">
