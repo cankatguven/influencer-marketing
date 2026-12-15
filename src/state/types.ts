@@ -40,6 +40,6 @@ export type Store = {
   toast: (message: string) => void;
   notice: string;
   reset: () => void;
-  runAI: (agent: string, task: () => void) => Promise<void>;
+  runAI: (agent: string, task: () => void | boolean | Promise<void | boolean>, options?: { live?: boolean }) => Promise<void>;
   busy: string | null;
 };

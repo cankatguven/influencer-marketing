@@ -44,6 +44,27 @@ Sunum için aynı tarayıcı profilini ve aynı adresi (ör. `http://localhost:3
 Sağlayıcının günlük ücretsiz kotası 75 dönen profildir; 24 saatlik kayan pencere yerine **00:00 UTC / Türkiye saatiyle 03:00** yenilenir. Ücretli kullanım açıksa ücretsiz kota sonrası kredi harcanabilir. 200 test kredisi bulunması tek başına ücretli API kullanımının açık olduğu anlamına gelmez. Güncel kurallar için [Creator Lookup API dokümanı](https://creatorlookup.com/docs/api).
 
 
+### Kampanyaya göre creator önerileri
+
+`Campaign creation → Find matches` ve `Campaign → Creators → Suggest creators`, sunucudaki `/api/creator-matching` üzerinden ayrı matching servisini çağırır. `.env` değişkenleri:
+
+```dotenv
+CREATOR_MATCHING_API_BASE_URL=http://63.184.26.206/influencer_app
+CREATOR_MATCHING_API_TOKEN=
+```
+
+Token değerinde `Bearer ` öneki bulunmamalıdır; sunucu header'a ekler. Token tarayıcıya aktarılmaz. Mevcut `CREATORLOOKUP_API_KEY` doğrudan Discover araması içindir; iki entegrasyon birbirinden ayrıdır. Sağlayıcının HTTPS adresi varsa base URL olarak onu kullanın.
+
+Seçilen kampanyanın adı, tipi, pazarı, tarihleri, bütçesi, brief'i, hedefi ve teslimleri; aktif markanın adı, sektörü, bilgisi ve pazarları; seçili ürünün adı, kategorisi ve açıklaması gönderilir. `top_n` 10'dur. Hedef ve teslimler brief'e eklenir. Ücret üretilmez. Servisin 0–1 aralığındaki `fit_score` değeri kampanyaya özel “Match score …/100” olarak gösterilir; başarı olasılığı değildir ve genel creator puanına yazılmaz. Sonuç sırası korunur; kullanıcı creator seçimini ve ücretini onaylar. Yenileme mevcut seçimleri ve ücretleri korur. Başarısız istek 5 demo AI kredisi tüketmez. İstek 120 saniyede zaman aşımına uğrar; otomatik tekrar veya sahte sonuçla tamamlama yapılmaz.
+
+Sonuçlar sekmenin oturumunda kampanya/taslak ve gönderilen bağlama göre saklanır. Brief, ürün veya marka bağlamı değiştiğinde eski öneriler güncel sonuç olarak gösterilmez. Kaydedilen gerçek profiller workspace'te kalır. Ekrandan ayrılınca devam eden istek iptal edilir.
+
+**Canlı doğrulama (15 Aralık 2026):** Yeni `/influencer_app` adresinde tokensız health ve tokenlı discovery `200` döndü. Kurgusal Almanya/güzellik/Instagram kampanyası yaklaşık 8–11 saniyede gerçek profil döndürdü. `items` profil alanları (`platform`, `handle`, `name`, `follower_count`, `engagement_rate_pct`, `location`, `profile_url`, `photo_url`, `bio`, `is_verified`) doğrulandı; ek olarak `fit_score`, `provider_rank`, `scores` ve `weights` geliyor. `scores.llm_relevance` ve `debug.llm_candidates_scored`, arama sonrası AI puanlamasını gösteriyor. Sayısal alt skorlar geliyor; yazılı uygunluk gerekçesi gözlenmedi. Debug ve traceback tarayıcıya aktarılmaz.
+
+Alan testlerinde boş/eksik `campaign` ve `brand` nesneleri `400` döndürdü. Yalnızca `campaign_name` ve `brand_name` içeren nesneler `top_n: 1` ile kabul edildi; diğer alanlar bu testte zorunlu tutulmadı. Bu, eksik bağlamla öneri kalitesinin yeterli olduğu anlamına gelmez; Forma kendi daha sıkı girdi doğrulamasını korur. Sayıya çevrilemeyen `top_n`, serviste HTTP `200` içinde `error`/traceback döndürüyor; Forma bunu güvenli `502 upstream_error` yanıtına çevirir. `top_n: 1` testinde servis 5 adayı puanlayıp 2 sağlayıcı araması yaptı; istenen sonuç sayısı sağlayıcı tüketimiyle aynı değildir.
+
+**Servis sınırları:** `campaign_budget` hem `EUR 1000` hem sayısal `1000` gönderildiğinde Fixed debug çıktısında `budget_usd: 0` ve varsayılan ölçek görüldü. Bu nedenle bütçeye uygunluk doğrulanmış değildir; ücretler ayrıca girilir. `UGC campaign` ve `UGC` istekleri sonuç döndürdü fakat tip normalize edilmedi ve aylık gelir/payout varsayılan hesaplamaları kullanıldı; UGC'ye özel bütçe mantığı servis sahibiyle netleştirilmelidir. `location` boş gelebilir; hedef ülke gerçek profil konumu olarak yazılmaz. İlk 404 testleri, görseldeki `createrlookup_app` yolunun yanlışlıkla `creatorlookup_app` okunmasından kaynaklandı.
+
 ## Feature flag'ler
 
 Tüm flag'ler tek dosyada: [`src/config/feature-flags.ts`](src/config/feature-flags.ts). Değeri `true` / `false` yapıp kaydetmek yeterlidir (canlı ortamda yeniden deploy gerekir).
@@ -53,6 +74,8 @@ Tüm flag'ler tek dosyada: [`src/config/feature-flags.ts`](src/config/feature-fl
 | `cosnovaPresentation` | Sol üstte Cosnova logosu; marka menüsünde essence, Catrice ve INAO by essence. Üç marka aynı güzellik temasını paylaşır; her birinin kendi hero tasarımı, ürünleri ve kampanyaları vardır. | dubme logosu ile Aurelia, North Studio ve Cosnova'dan oluşan önceki marka sistemi. |
 
 Her mod verisini ayrı saklar (`dubme-workspace-cosnova-v4` / `dubme-workspace-v3`); geçiş yapmak diğer moddaki düzenlemeleri silmez. Cosnova modunun verisi `src/data/cosnova.ts`, logo ve metinleri `src/lib/brand-kits.ts`, görselleri `public/images/cosnova/` ve `public/brand/cosnova/` içindedir. Logolar ve ürün fotoğrafları markaların kendi sitelerinden alınmıştır (cosnova.com, essence.eu, catrice.eu, inao.eu); ürün adı, fiyat, boyut ve açıklamalar da aynı sitelerdendir (Aralık 2026). `publicInfo` alanı olan altı kampanya gerçekten yayınlanmıştır: yalnızca kaynak bağlantılarındaki bilgileri gösterir, açıklanmayan bütçe ve tarihler boş bırakılır ve salt okunurdur. Diğer kampanyalar, trendler ve sonuçlar örnektir. `npm test`, açık olan moda ait testleri çalıştırır.
+
+**Brief PDF'leri:** Kampanyanın Brief sekmesi tasarlanmış brief'i sayfa sayfa gösterir; marka kendi PDF'ini yükleyebilir (en fazla 25 MB, yalnızca o tarayıcıda saklanır). Creator'lar PDF'i değil, altındaki metni görür. Hazır dosyalar `content/briefs/` içindedir ve `/api/briefs/<kampanya>/pdf` üzerinden demo girişiyle açılır. Big Lash Energy ajansın kendi PDF'idir; diğer 11 brief örnektir, metinleri `scripts/briefs/content.mjs` içindedir ve `node scripts/briefs/generate.mjs [kampanya]` ile yeniden üretilir (Google Chrome gerekir).
 
 Aşağıdaki senaryolar `cosnovaPresentation: false` iken geçerlidir.
 
@@ -105,13 +128,13 @@ Sol alttaki **Presentation guide** ana akışı açıklar. Aynı paneldeki **Res
 
 ## AI ve karar modeli
 
-AI davranışları bilinçli olarak **deterministik demo simülasyonudur**. Gerçek model veya HypeAuditor entegrasyonu yoktur. Sonuçlar, marka/ürün/kampanya girdilerini ve örnek creator verilerini kullanır; üretim sırasında bekleme durumu, sonrasında gerekçe ve kaynak bağlamı gösterilir.
+Brief, intelligence, senaryo ve içerik kontrolü **deterministik demo simülasyonudur**. Kampanya matching butonları ayrı harici servise bağlanır; doğrulama durumu yukarıda açıklanmıştır. HypeAuditor entegrasyonu yoktur. Sonuçlar, marka/ürün/kampanya girdilerini ve örnek creator verilerini kullanır; üretim sırasında bekleme durumu, sonrasında gerekçe ve kaynak bağlamı gösterilir.
 
 **Intelligence → kampanya:** Ürün ve pazar seçip **Analyze opportunity** çalıştırın. Ürün özelliklerine göre yaratıcı yön değişir; örnek ilgi sıralaması, ürün/marka bilgisi ve ülke/kategoriye göre creator kapsamı dayanaklarıyla gösterilir. Katalogdaki 30 günlük örnek ilgi verisi pazara özel talep olarak sunulmaz. Yeni ürünlerde `trend: 0` ölçülmemiş kabul edilir; yerel creator veya ilgi verisi yoksa değerlendirme **Limited evidence** olur. Negatif sinyal genişleme yerine doğrulama önerir.
 
 **Turn this into a campaign**, ürün ve pazarı doldurur; gerekçe, yaratıcı yön, önerilen test ve dayanaklar düzenlenebilir brief’e taşınır. Aktarım sayfa yenilemesinde korunur; kaydedilen kampanya analizin bir kopyasını saklar. Ürün/pazar değiştirmek mevcut brief’i temizler ve uyumsuz fırsat bağlamını kaldırır. Yeni brief üretimi güncel bağlamı kullanır. Analizler tenant’a aittir; başka workspace aynı bağlantıyla onları kullanamaz. Son 50 analiz tarayıcıda tutulur; kampanyaya kaydedilmiş kopyalar bu sınırdan etkilenmez.
 
-**AI studio**, PDF’teki uzmanlıkları ve creator assistant’ı görünür kılar. Kullanılan assistant’lar duraklatılabilir; aktif olmayan agent çalıştırılamaz. Her AI çalışması 5 demo kredisi kullanır. Kararlar, feedback ve AI kullanımları kayıt altına alınır. Önerilen marka kuralı ancak kullanıcı onayıyla versiyon değiştirir. Canlı bir model eğitilmez.
+**AI studio**, PDF’teki uzmanlıkları ve creator assistant’ı görünür kılar. Kullanılan assistant’lar duraklatılabilir; aktif olmayan agent çalıştırılamaz. Başarılı AI çalışmaları 5 demo kredisi kullanır. Kararlar, feedback ve AI kullanımları kayıt altına alınır. Önerilen marka kuralı ancak kullanıcı onayıyla versiyon değiştirir. Canlı bir model eğitilmez.
 
 **Learning & rules → Approve rule**, marka için v1.2 kuralını etkinleştirir. Sonraki senaryo kontrollerine kişisel deneyim dili ve mutlak iddialar için altıncı bir kontrol eklenir; aynı kural creator assistant tarafında da uygulanır.
 

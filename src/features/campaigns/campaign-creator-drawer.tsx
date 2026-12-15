@@ -1,0 +1,178 @@
+"use client";
+import { Badge, Button } from "@/components/ui";
+import type { Campaign, Creator, MatchDetails, Product } from "@/domain/types";
+import { creatorDirectory } from "@/features/creators/creator-directory";
+import { CreatorDrawer } from "@/features/creators/creator-drawer";
+import { money, stageLabel } from "@/lib/model";
+import { useStore } from "@/lib/store";
+import { matchingRequest, type MatchingResult } from "./creator-matching";
+import { useCreatorMatching } from "./use-creator-matching";
+
+/** Adds a suggestion and keeps its score with the campaign, so the reason stays visible later. */
+export function useAddToShortlist(campaign: Campaign) {
+  const { updateCampaign, toast } = useStore();
+  return (creator: Creator, match?: MatchDetails) => {
+    updateCampaign(campaign.id, {
+      selected: [...new Set([...campaign.selected, creator.id])],
+      shortlistApproved: false,
+      ...(match && {
+        matches: {
+          ...campaign.matches,
+          [creator.id]: {
+            fitScore: match.fitScore,
+            rank: match.rank,
+            scores: match.scores,
+            weights: match.weights,
+          },
+        },
+      }),
+    });
+    toast(`${creator.name} added to the campaign shortlist.`);
+  };
+}
+
+/** Side panel for anyone on a campaign: suggestions, the shortlist and participants. */
+export function CampaignCreatorDrawer({
+  campaign,
+  product,
+  creatorId,
+  onClose,
+}: {
+  campaign: Campaign;
+  product?: Product;
+  creatorId: string;
+  onClose: () => void;
+}) {
+  const { tenant, has } = useStore();
+  const add = useAddToShortlist(campaign);
+  const { result } = useCreatorMatching(
+    `campaign:${campaign.id}`,
+    product ? matchingRequest(campaign, tenant, product) : null,
+  );
+  const creator =
+    creatorDirectory(tenant).find((item) => item.id === creatorId) ?? null;
+  const suggested = result?.creators.find((item) => item.id === creatorId);
+  const shortlisted = campaign.selected.includes(creatorId);
+  const saved = shortlisted ? campaign.matches?.[creatorId] : undefined;
+  const match = saved ?? suggested;
+  const participation = campaign.participants.find(
+    (item) => item.creatorId === creatorId,
+  );
+  const fee = participation?.fee ?? creator?.fee;
+
+  return (
+    <CreatorDrawer
+      creator={creator}
+      onClose={onClose}
+      headerAction={
+        shortlisted ? (
+          <Badge tone="green">On this shortlist</Badge>
+        ) : (
+          creator && (
+            <Button
+              variant="secondary"
+              icon="Plus"
+              disabled={!has("campaigns")}
+              onClick={() => add(creator, suggested)}
+            >
+              Add to shortlist
+            </Button>
+          )
+        )
+      }
+    >
+      {shortlisted && (
+        <dl className="match-facts">
+          <div>
+            <dt>Campaign stage</dt>
+            <dd>{participation ? stageLabel[participation.stage] : "Not invited yet"}</dd>
+          </div>
+          <div>
+            <dt>Creator fee</dt>
+            <dd>{fee ? money(fee, campaign.currency) : "To be agreed"}</dd>
+          </div>
+        </dl>
+      )}
+      {match && <MatchBreakdown match={match} total={suggested && !saved ? result?.creators.length : undefined} />}
+      {suggested && result?.search && <MatchSearch search={result.search} />}
+    </CreatorDrawer>
+  );
+}
+
+const scoreLabels: Record<string, string> = {
+  llm_relevance: "AI relevance to the brief",
+  engagement: "Engagement",
+  followers: "Audience size",
+  location: "Location",
+  bio_relevance: "Bio keywords",
+  provider_quality: "Source quality",
+};
+const label = (key: string) =>
+  scoreLabels[key] ??
+  key.replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
+const points = (value: number) => Math.round(value * 1000) / 10;
+
+/** Each part of the score, how much it counts and the points it adds. */
+function MatchBreakdown({ match, total }: { match: MatchDetails; total?: number }) {
+  const parts = Object.entries(match.scores ?? {})
+    .map(([key, score]) => ({ key, score, weight: match.weights?.[key] ?? 0 }))
+    .sort((a, b) => b.weight - a.weight || b.score - a.score);
+  return (
+    <section className="match-details" aria-label="Match score">
+      <div className="match-total">
+        <div>
+          <h3>Why this match</h3>
+          <p>
+            {match.rank != null &&
+              `Ranked ${match.rank}${total && total >= match.rank ? ` of ${total}` : ""} for this brief. `}
+            Scored by the matching service. It does not predict results.
+          </p>
+        </div>
+        <strong>
+          {match.fitScore == null ? "–" : Math.round(match.fitScore * 100)}
+          <small>/100</small>
+        </strong>
+      </div>
+      {parts.length ? (
+        <ul>
+          {parts.map(({ key, score, weight }) => (
+            <li key={key}>
+              <span>{label(key)}</span>
+              <b>{Math.round(score * 100)}/100</b>
+              <i aria-hidden="true">
+                <i style={{ width: `${Math.min(100, Math.max(0, score * 100))}%` }} />
+              </i>
+              <small>
+                {weight
+                  ? `Counts for ${Math.round(weight * 100)}% · adds ${points(score * weight)} points`
+                  : "Shown for information, not part of the total"}
+              </small>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="match-empty">
+          The detailed scores were not saved with this result. Refresh the
+          suggestions to see them.
+        </p>
+      )}
+    </section>
+  );
+}
+
+function MatchSearch({ search }: { search: NonNullable<MatchingResult["search"]> }) {
+  return (
+    <section className="match-details" aria-label="Search criteria">
+      <h3>What the service looked for</h3>
+      {search.notes && <p>{search.notes}</p>}
+      <dl className="match-facts">
+        {search.criteria.map((item) => (
+          <div key={item.label}>
+            <dt>{item.label}</dt>
+            <dd>{item.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}

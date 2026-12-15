@@ -17,7 +17,8 @@ import {
 } from "@/components/ui";
 import { Select } from "@/components/ui/select";
 import { compact, type Creator } from "@/lib/model";
-import { creatorDirectory, creatorOrigin } from "./creator-directory";
+import { creatorDirectory } from "./creator-directory";
+import { CreatorDrawer } from "./creator-drawer";
 import type {
   LookupPlatform,
   LookupSearchFilters,
@@ -35,7 +36,6 @@ import {
   viewMinimums,
 } from "./discovery-filters";
 import {
-  CreatorPortrait,
   CreatorResults,
   CreatorSkeletons,
   creatorPhoto,
@@ -553,84 +553,25 @@ function CreatorDiscovery() {
           </button>
         </div>
       )}
-      <Modal
-        open={!!profile}
+      <CreatorDrawer
+        creator={profile}
         onClose={() => setProfile(null)}
-        title={profile?.name || "Creator profile"}
-        description={profile ? "@" + profile.handle : undefined}
-        drawer
-      >
-        {profile && (
-          <>
-            <div className="lookup-profile-photo">
-              <CreatorPortrait creator={profile} />
-            </div>
-            <div className="profile-heading">
-              <div>
-                <Badge tone={profile.source === "lookup" ? "green" : "neutral"}>
-                  {creatorOrigin(profile)}
-                </Badge>
-                <p>
-                  <Icon name="MapPin" size={13} />
-                  {[profile.city, profile.country].filter(Boolean).join(", ") ||
-                    "Location not provided"}{" "}
-                  · {profile.platform}
-                </p>
-              </div>
-              <Button
-                variant="secondary"
-                icon={
-                  tenant.shortlist.includes(profile.id) ? "Check" : "Bookmark"
-                }
-                disabled={!has("campaigns")}
-                onClick={() => shortlist(profile.id)}
-              >
-                {tenant.shortlist.includes(profile.id)
-                  ? "Shortlisted"
-                  : "Shortlist"}
-              </Button>
-            </div>
-            <p className="profile-bio">{profile.bio || "No bio provided."}</p>
-            <div className="profile-stats">
-              <div>
-                <strong>{compact(profile.followers)}</strong>
-                <span>Followers</span>
-              </div>
-              <div>
-                <strong>{engagementLabel(profile)}</strong>
-                <span>Engagement</span>
-              </div>
-              <div>
-                <strong>{verifiedLabel(profile)}</strong>
-                <span>Platform verified</span>
-              </div>
-            </div>
-            <p className="source-note">
-              {profile.source === "lookup"
-                ? "Based on public profile information. Collaboration fees are agreed with the creator."
-                : "An illustrative creator profile for this demo."}
-            </p>
+        headerAction={
+          profile && (
             <Button
               variant="secondary"
-              className="full-width profile-full-link"
-              icon="ExternalLink"
-              onClick={() => {
-                setProfile(null);
-                router.push("/creators/" + encodeURIComponent(profile.id));
-              }}
+              icon={tenant.shortlist.includes(profile.id) ? "Check" : "Bookmark"}
+              disabled={!has("campaigns")}
+              onClick={() => shortlist(profile.id)}
             >
-              View full profile
+              {tenant.shortlist.includes(profile.id)
+                ? "Shortlisted"
+                : "Shortlist"}
             </Button>
-            {profile.profileUrl && (
-              <a
-                className="text-link"
-                href={profile.profileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                View public profile <Icon name="ArrowUpRight" size={14} />
-              </a>
-            )}
+          )
+        }
+        footer={
+          profile && (
             <Button
               className="full-width"
               disabled={!has("campaigns")}
@@ -644,9 +585,9 @@ function CreatorDiscovery() {
               Add to a campaign
               <Icon name="ArrowRight" size={16} />
             </Button>
-          </>
-        )}
-      </Modal>
+          )
+        }
+      />
       <Modal
         open={compare}
         onClose={() => setCompare(false)}

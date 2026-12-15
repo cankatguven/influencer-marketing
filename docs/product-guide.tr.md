@@ -229,7 +229,7 @@ Yaklaşık **20–25 dakika** ayırın. Bu senaryoda tek bir yeni **Fixed** kamp
 
 ### Adım 4 — Creator seçin · Marka
 
-**The right creators → Find matches** kullanın. Profilleri, ücretleri ve eşleşme bilgilerini inceleyin. Sunumu kısa tutmak için **yalnızca Maya Chen seçili kalsın**; diğer seçimleri kaldırın.
+**The right creators → Find matches**, yapılandırılan matching servisine kampanya, marka ve ürün bağlamını gönderir. Dönen gerçek profilleri inceleyip kendiniz seçin ve anlaşılacak ücretleri girin. Canlı servis doğrulama durumu README’de açıklanmıştır. Bu rehberdeki Maya senaryosunu sürdürmek için matching çalıştırmadan mevcut demo listesinden **Maya Chen** seçin.
 
 **Approve shortlist** ile ilerleyin. Son özeti okuyun, onay kutusunu işaretleyin ve **Create campaign** seçin.
 
@@ -483,7 +483,7 @@ Bir kampanya Active iken creator’ları farklı aşamalarda olabilir. Maya sena
 
 ### Neyi gerçek hizmet gibi anlatmamalıyız?
 
-- AI çıktıları ve analizler örnek verilerle hazırlanır; canlı model, piyasa araştırması veya HypeAuditor bağlantısı yoktur.
+- Brief, intelligence, senaryo ve içerik analizleri örnek verilerle hazırlanır. Kampanya matching ayrı servisi çağırır; canlı doğrulama durumu README’de belirtilir. Canlı piyasa araştırması veya HypeAuditor bağlantısı yoktur.
 - Mesaj, email, WhatsApp ve Instagram gönderimleri uygulama içi simülasyondur.
 - Abonelik, ödeme ve anlaşma adımları gerçek tahsilat, banka transferi veya yasal e-imza oluşturmaz.
 - Video kontrolü gerçek görüntü/ses çözümlemesi yapmaz; demo senaryo ve teslim bağlamına dayanır.

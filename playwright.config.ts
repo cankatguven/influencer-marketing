@@ -6,7 +6,7 @@ export default defineConfig({
   testDir: "./tests",
   // The other suites walk through the original Aurelia / North Studio workspace.
   testMatch: featureFlags.cosnovaPresentation
-    ? ["access-gate.spec.ts", "cosnova.spec.ts"]
+    ? ["access-gate.spec.ts", "cosnova.spec.ts", "creator-matching.spec.ts"]
     : /^(?!.*cosnova).*\.spec\.ts$/,
   globalSetup: "./tests/global-setup.ts",
   fullyParallel: false,

@@ -104,6 +104,7 @@ test("every page stays within the viewport on desktop and mobile", async ({
       "/campaigns",
       "/campaigns/essence-juicy-season",
       "/campaigns/essence-jelly-bouncy",
+      "/campaigns/essence-juicy-season?tab=Brief",
       "/products",
       "/content",
       "/payments",
@@ -192,6 +193,56 @@ test("a public campaign shows its sources and never an invented budget or workfl
   await expect(main.getByRole("button", { name: "Outreach" })).toHaveCount(0);
   await page.goto("/campaigns/essence-milky-reactions");
   await expect(main.getByText("not from cosnova")).toBeVisible();
+});
+
+test("every own campaign shows its brief PDF, a brand can replace it, and creators never see it", async ({
+  page,
+}) => {
+  await page.goto("/campaigns");
+  await expect(page.locator(".campaign-card").first()).toBeVisible();
+  const ids: string[] = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("dubme-workspace-cosnova-v4")!)
+      .campaigns.filter((c: { publicInfo?: unknown }) => !c.publicInfo)
+      .map((c: { id: string }) => c.id),
+  );
+  expect(ids).toHaveLength(12);
+  for (const id of ids) {
+    const pdf = await page.request.get(`/api/briefs/${id}/pdf`);
+    expect(pdf.headers()["content-type"], id).toBe("application/pdf");
+    expect((await pdf.body()).subarray(0, 5).toString(), id).toBe("%PDF-");
+  }
+  for (const path of ["essence-jelly-bouncy/pdf", "essence-juicy-season/7", "essence-juicy-season/..%2F..%2F..%2Fpackage.json"])
+    expect((await page.request.get(`/api/briefs/${path}`)).status(), path).toBe(404);
+
+  await page.goto("/campaigns/essence-big-lash-energy?tab=Brief");
+  const brief = page.getByRole("region", { name: "Brief document" });
+  await expect(brief.locator("img")).toHaveCount(9);
+  await expect
+    .poll(() => brief.locator("img").first().evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  await brief.getByRole("button", { name: "Next page" }).click();
+  await expect(brief.getByRole("button", { name: "Previous page" })).toBeVisible();
+
+  const input = brief.locator('input[type="file"]');
+  await input.setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("no") });
+  await expect(brief.getByRole("alert")).toHaveText("Choose a PDF file.");
+  await input.setInputFiles({ name: "our-brief.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") });
+  await expect(brief.locator("iframe")).toHaveAttribute("title", "our-brief.pdf");
+  await page.reload();
+  await expect(brief.locator("iframe")).toHaveAttribute("src", /^blob:/);
+  await brief.getByRole("button", { name: "Remove" }).click();
+  await expect(brief.locator("img")).toHaveCount(9);
+
+  await page.goto("/creator");
+  await expect(page.locator(".app:not(.app-skeleton)")).toBeVisible();
+  await expect(page.locator('[src*="/api/briefs/"], [href*="/api/briefs/"]')).toHaveCount(0);
+});
+
+test("brief PDFs need the demo login", async ({ browser }) => {
+  const visitor = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  for (const file of ["pdf", "1"])
+    expect((await visitor.request.get(`/api/briefs/essence-big-lash-energy/${file}`)).status()).toBe(401);
+  await visitor.close();
 });
 
 test("the brand menu closes with Escape and with a click outside", async ({

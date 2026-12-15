@@ -388,7 +388,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           {notice}
         </div>
       )}
-      {busy && (
+      {/* Creator matching shows its own progress on the page. */}
+      {busy && busy !== "matching" && (
         <div className="ai-working" role="status">
           <span className="ai-pulse">
             <Icon name="Sparkles" size={16} />

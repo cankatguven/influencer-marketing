@@ -229,7 +229,7 @@ Open **The opportunity behind this brief** to show the supporting information. A
 
 ### Step 4 — Select a creator · Brand
 
-Use **The right creators → Find matches**. Review profiles, fees and match information. To keep the presentation short, **leave only Maya Chen selected** and deselect the others.
+**The right creators → Find matches** sends the campaign, brand and product context to the configured matching service. Review the returned real profiles, select creators and enter agreed fees. See the README for live verification status. To follow this guide’s Maya scenario, select **Maya Chen** from the existing demo list without running matching.
 
 Choose **Approve shortlist**. Review the final summary, check the confirmation box and choose **Create campaign**.
 
@@ -483,7 +483,7 @@ Product/brand selection, campaign creation and editing, invitation statuses, scr
 
 ### What should not be presented as a live service?
 
-- AI outputs and analyses use sample data; there is no live model, market research feed or HypeAuditor connection.
+- Brief, intelligence, script and content analyses use sample data. Campaign matching calls a separate service; see the README for live verification status. There is no live market research feed or HypeAuditor connection.
 - Messages, emails, WhatsApp and Instagram sends are in-app simulations.
 - Subscription, payment and agreement steps do not create real charges, bank transfers or legal electronic signatures.
 - Video checks do not analyze actual footage or audio; they use the demo script and submission context.

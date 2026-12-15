@@ -147,15 +147,8 @@ test("fixed campaign progresses from AI brief to outreach, contract, revision, r
     page.getByLabel("Creative brief", { exact: true }),
   ).toContainText("Daily Glow Serum");
   await page.getByRole("button", { name: "Approve brief & continue" }).click();
-  await page.getByRole("button", { name: "Find matches", exact: true }).click();
-  await expect(page.locator(".wizard-creator input:checked")).toHaveCount(3);
-  // Keep Maya as the one collaborator so the entire campaign can finish in this test.
-  const inputs = page.locator(".wizard-creator");
-  for (let i = 0; i < (await inputs.count()); i++) {
-    const row = inputs.nth(i);
-    if (!(await row.innerText()).includes("Maya Chen"))
-      await row.locator("input").uncheck();
-  }
+  // Live matching has its own isolated tests. Keep this lifecycle on one demo creator.
+  await page.locator(".wizard-creator").filter({ hasText: "Maya Chen" }).getByRole("checkbox").check();
   await page
     .getByRole("button", { name: "Approve shortlist", exact: true })
     .click();

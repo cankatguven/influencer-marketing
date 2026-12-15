@@ -145,6 +145,17 @@ export type Campaign = {
   opportunity?: Opportunity;
   /** Set on campaigns the brand has already run in public; they are shown as a read-only reference. */
   publicInfo?: PublicInfo;
+  /** A brief PDF uploaded by the brand; the file itself stays in this browser. */
+  briefFile?: { name: string; fileId: string };
+  /** Matching scores of shortlisted creators, as they were when each one was added. */
+  matches?: Record<string, MatchDetails>;
+};
+/** How the matching service scored a creator. All scores and weights run from 0 to 1. */
+export type MatchDetails = {
+  fitScore: number | null;
+  rank?: number | null;
+  scores?: Record<string, number>;
+  weights?: Record<string, number>;
 };
 /** What is publicly known about a campaign. Anything that was never published stays out. */
 export type PublicInfo = {

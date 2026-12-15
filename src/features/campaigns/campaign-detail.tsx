@@ -37,8 +37,10 @@ import { useImagery } from "@/lib/imagery";
 import { useStore } from "@/lib/store";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { BriefDocument } from "./brief-document";
 import { CampaignOutreach } from "./campaign-outreach";
 import { PublicCampaign } from "./public-campaign";
+import { CampaignCreatorDrawer } from "./campaign-creator-drawer";
 import { CampaignCreatorSuggestions } from "./campaign-creator-suggestions";
 
 export function CampaignDetail({ id }: { id: string }) {
@@ -47,6 +49,7 @@ export function CampaignDetail({ id }: { id: string }) {
   const imagery = useImagery();
   const c = campaigns.find((c) => c.id === id);
   const [tab, setTab] = useQueryState("tab", "Overview", { values: ["Overview", "Brief", "Creators", "Outreach", "Content", "Results"] });
+  const [profileId, setProfileId] = useQueryState("profile", "");
   const [edit, setEdit] = useState(false);
   const [editTitle, setEditTitle] = useState("");
   const [editBudget, setEditBudget] = useState("");
@@ -321,7 +324,13 @@ export function CampaignDetail({ id }: { id: string }) {
                     <Avatar id={p.creatorId} size={42} />
                     <div>
                       <strong>
-                        {creators.find((cr) => cr.id === p.creatorId)?.name}
+                        <button
+                          type="button"
+                          className="creator-open"
+                          onClick={() => setProfileId(p.creatorId)}
+                        >
+                          {creators.find((cr) => cr.id === p.creatorId)?.name}
+                        </button>
                       </strong>
                       <span>{c.deliverable}</span>
                     </div>
@@ -384,12 +393,15 @@ export function CampaignDetail({ id }: { id: string }) {
           </div>
         </>
       ) : tab === "Brief" ? (
-        <Card as="section" padding="default">
+        <>
+        <BriefDocument campaign={c} />
+        <Card as="section" padding="default" className="brief-text-card">
           <CardHeader compact>
             <div>
               <h2>The creative direction</h2>
               <p>
-                Give your creators a clear purpose, and space to be themselves.
+                The key points your creators see. Give them a clear purpose, and
+                space to be themselves.
               </p>
             </div>
             <Badge tone={c.briefApproved ? "green" : "amber"}>
@@ -429,6 +441,7 @@ export function CampaignDetail({ id }: { id: string }) {
             </Button>
           </div>
         </Card>
+        </>
       ) : tab === "Creators" ? (
         <Card as="section">
           <CardHeader>
@@ -473,13 +486,26 @@ export function CampaignDetail({ id }: { id: string }) {
           <CampaignCreatorSuggestions
             campaign={c}
             product={tenant.products.find((product) => product.id === c.productId)}
+            onOpen={setProfileId}
           />
           {selectedCreators.map((cr) => (
             <div className="shortlist-row" key={cr.id}>
               <Avatar id={cr.source === "lookup" ? undefined : cr.id} name={cr.name} photo={cr.photoUrl ?? undefined} size={50} />
               <div>
                 <strong>
-                  {cr.name}
+                  <button
+                    type="button"
+                    className="creator-open"
+                    aria-label={`View ${cr.name}`}
+                    onClick={() => setProfileId(cr.id)}
+                  >
+                    {cr.name}
+                  </button>
+                  {c.matches?.[cr.id]?.fitScore != null && (
+                    <Badge tone="purple">
+                      Match score {Math.round(c.matches[cr.id].fitScore! * 100)}/100
+                    </Badge>
+                  )}
                   {cr.source !== "lookup" && <Badge tone="green">{cr.match}% fit</Badge>}
                 </strong>
                 <p>
@@ -682,6 +708,12 @@ export function CampaignDetail({ id }: { id: string }) {
           </Card>
         </>
       )}
+      <CampaignCreatorDrawer
+        campaign={c}
+        product={tenant.products.find((product) => product.id === c.productId)}
+        creatorId={profileId}
+        onClose={() => setProfileId("")}
+      />
       <Modal
         open={edit}
         onClose={() => setEdit(false)}

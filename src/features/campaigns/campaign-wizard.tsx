@@ -38,6 +38,9 @@ import { useFlowNavigation } from "@/hooks/use-flow-navigation";
 import { useSessionState } from "@/hooks/use-session-state";
 import { brandProductImage } from "@/lib/brand-kits";
 import { updateQuery } from "@/hooks/use-navigation-state";
+import { matchingRequest } from "./creator-matching";
+import { MatchingProgress } from "./matching-progress";
+import { useCreatorMatching } from "./use-creator-matching";
 
 export function CampaignWizard() {
   const { tenant, has, updateTenant, transact, runAI, busy, log, toast, state } = useStore();
@@ -67,6 +70,14 @@ export function CampaignWizard() {
   const [accepted, setAccepted] = useSessionState(`${draftKey}:accepted`, false);
   const [error, setError] = useState("");
   const product = tenant.products.find((p) => p.id === productId)!;
+  const matching = useCreatorMatching(
+    `wizard:${draftKey}`,
+    product ? matchingRequest({ title, type, market, currency: "EUR", budget: Number(budget), start, end, brief, objective, deliverable }, tenant, product) : null,
+  );
+  const rankedIds = matching.result?.creators.map((creator) => creator.id);
+  const visibleCreators = rankedIds
+    ? [...new Set([...rankedIds, ...selected])].flatMap((id) => creators.find((creator) => creator.id === id) ?? [])
+    : [...creators].sort((a, b) => Number(b.country === market) - Number(a.country === market) || b.match - a.match);
   const fees = creators
     .filter((c) => selected.includes(c.id))
     .reduce((s, c) => s + c.fee, 0);
@@ -509,31 +520,22 @@ export function CampaignWizard() {
                   <h2>Good stories need the right voices.</h2>
                   <p>Review the match. Make the final call.</p>
                 </div>
-                <AIButton
-                  busy={busy === "matching"}
-                  onClick={() =>
-                    runAI("matching", () =>
-                      setSelected(
-                        creators
-                          .filter((c) => c.country === market)
-                          .sort((a, b) => b.match - a.match)
-                          .slice(0, 3)
-                          .map((c) => c.id),
-                      ),
-                    )
-                  }
-                >
-                  Find matches
-                </AIButton>
+                {!matching.busy && (
+                  <AIButton
+                    busy={false}
+                    disabled={matching.disabled}
+                    onClick={matching.findMatches}
+                  >
+                    Find matches
+                  </AIButton>
+                )}
               </CardHeader>
+              {matching.busy && <MatchingProgress product={product} market={market} />}
+              {matching.error && <p className="form-error" role="alert">{matching.error}</p>}
+              {rankedIds && <p className="muted">{rankedIds.length ? "Suggestions are ranked for this brief. Choose creators and agree fees before approving your shortlist." : "No creators were returned for this brief. Adjust the brief or explore creators manually."}</p>}
+
               <div className="wizard-creators flex flex-col gap-[11px]">
-                {[...creators]
-                  .sort(
-                    (a, b) =>
-                      Number(b.country === market) -
-                        Number(a.country === market) || b.match - a.match,
-                  )
-                  .map((c) => (
+                {visibleCreators.map((c) => (
                     <label
                       className={`wizard-creator ${selected.includes(c.id) ? "selected" : ""}`}
                       key={c.id}
@@ -553,6 +555,7 @@ export function CampaignWizard() {
                         <strong>
                           {c.name}
                           {c.source === "lookup" ? <Badge tone="green">Real creator</Badge> : <Badge tone="green">{c.match}% fit</Badge>}
+                          {matching.result?.creators.find((profile) => profile.id === c.id)?.fitScore != null && <Badge tone="purple">Match score {Math.round(matching.result.creators.find((profile) => profile.id === c.id)!.fitScore! * 100)}/100</Badge>}
                         </strong>
                         <span>
                           {c.country} · {compact(c.followers)} followers ·{" "}
@@ -701,7 +704,7 @@ export function CampaignWizard() {
           </div>
           <div className="source-note">
             <Icon name="Lock" size={14} />
-            Nothing is sent until you approve it.
+            Invitations are sent only after your approval.
           </div>
         </aside>
       </div>

@@ -279,6 +279,51 @@
 .campaign-journey > button > svg {
   @apply ml-auto text-text mr-[4px];
 }
+.brief-text-card {
+  @apply mt-[21px];
+}
+.brief-document .card-header {
+  @apply flex-wrap gap-[16px];
+}
+.brief-document-actions {
+  @apply flex-wrap;
+}
+.brief-document-message {
+  @apply px-[24px] pb-[24px] m-0 text-[12px];
+}
+.brief-document-frame {
+  @apply block w-full h-[760px] border-0;
+  border-top: 1px solid var(--line);
+}
+.brief-pages {
+  @apply relative bg-surface-soft;
+  border-top: 1px solid var(--line);
+}
+.brief-pages-strip {
+  @apply flex gap-[18px] overflow-x-auto p-[24px];
+  scroll-snap-type: x proximity;
+  scroll-padding: 24px;
+}
+.brief-pages-strip img {
+  @apply h-auto w-[440px] max-w-[84%] shrink-0 rounded-sm;
+  box-shadow: 0 2px 10px var(--shadow-color);
+  scroll-snap-align: start;
+}
+.brief-pages-turn {
+  @apply absolute top-1/2 grid h-[42px] w-[42px] place-items-center rounded-full bg-surface text-ink;
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 12px var(--shadow-color);
+  transform: translateY(-50%);
+}
+.brief-pages-turn:disabled {
+  @apply invisible;
+}
+.brief-pages-turn.is-back {
+  @apply left-[14px];
+}
+.brief-pages-turn.is-next {
+  @apply right-[14px];
+}
 .public-campaign {
   @apply items-start;
 }
@@ -337,13 +382,13 @@
   @apply mt-[6px] text-[11px] leading-[1.6] text-muted;
 }
 .campaign-suggestions-list {
-  @apply border-t border-solid border-line;
+  border-top: 1px solid var(--line);
 }
 .campaign-suggestion {
   @apply flex items-center gap-[14px] px-[18px] py-[14px];
 }
 .campaign-suggestion + .campaign-suggestion {
-  @apply border-t border-solid border-line;
+  border-top: 1px solid var(--line);
 }
 .campaign-suggestion > div {
   flex: 1;
@@ -356,16 +401,13 @@
 .campaign-suggestion small {
   @apply block mt-[4px] text-[10px] leading-[1.5] text-muted;
 }
-.campaign-suggestions-loading,
 .campaign-suggestions-empty,
 .campaign-suggestions-note {
   @apply flex items-center gap-[8px] px-[18px] pb-[16px];
 }
-.campaign-suggestions-loading {
-  @apply text-[11px] text-ai-text;
-}
 .campaign-suggestions-note {
-  @apply border-t border-solid border-line pt-[12px];
+  @apply pt-[12px];
+  border-top: 1px solid var(--line);
 }
 @media (max-width: 700px) {
   .campaign-suggestions-heading,
@@ -458,4 +500,228 @@
 }
 .invitation-previews pre {
   @apply text-[11px] text-text mt-[17px] mx-0 mb-0;
+}
+/* The name opens the creator panel and its click area covers the whole row. */
+.campaign-suggestion,
+.shortlist-row,
+.participant-row {
+  @apply relative;
+}
+.creator-open {
+  @apply p-0 border-0 bg-transparent text-left cursor-pointer;
+  font: inherit;
+  color: inherit;
+}
+.creator-open::after {
+  @apply absolute inset-0;
+  content: "";
+}
+.creator-open:focus-visible {
+  outline: none;
+}
+.creator-open:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.campaign-suggestion:has(.creator-open:hover),
+.shortlist-row:has(.creator-open:hover),
+.participant-row:has(.creator-open:hover) {
+  @apply bg-accent-light;
+}
+/* Other controls in the row stay clickable above that area. */
+.campaign-suggestion :is(a, .btn),
+.shortlist-row :is(a, label, .icon-btn) {
+  @apply relative;
+  z-index: 1;
+}
+.campaign-suggestion strong + .badge {
+  @apply ml-[9px];
+}
+.match-details {
+  @apply mb-[20px] p-[18px] rounded-md bg-surface-soft;
+  border: 1px solid var(--line);
+}
+.match-details h3 {
+  @apply text-[14px] text-ink;
+}
+.match-details p {
+  @apply mt-[6px] text-[11px] leading-[1.6] text-text;
+}
+.match-total {
+  @apply flex items-start justify-between gap-[20px];
+}
+.match-total > strong {
+  @apply shrink-0 text-[30px] leading-none text-ai-text;
+}
+.match-total small {
+  @apply text-[12px] font-normal;
+}
+.match-details ul {
+  @apply grid gap-[15px] mt-[18px] mb-0 p-0 list-none;
+}
+.match-details li {
+  @apply grid gap-x-[12px] gap-y-[6px] text-[12px] text-ink;
+  grid-template-columns: 1fr auto;
+}
+.match-details li > i {
+  @apply block h-[6px] rounded-full overflow-hidden bg-ai-soft;
+  grid-column: 1 / -1;
+}
+.match-details li > i > i {
+  @apply block h-full rounded-full;
+  background: var(--ai-text);
+}
+.match-details li small {
+  @apply text-[10px] text-text;
+  grid-column: 1 / -1;
+}
+.match-facts {
+  @apply mt-0 mb-[20px];
+}
+.match-details .match-facts {
+  @apply mt-[10px] mb-0;
+}
+.match-facts > div {
+  @apply flex justify-between gap-[20px] py-[10px] text-[11px] leading-[1.6];
+  border-bottom: 1px solid var(--line);
+}
+.match-details .match-facts > div:last-child {
+  border-bottom: 0;
+}
+.match-facts dt {
+  @apply shrink-0 text-text;
+}
+.match-facts dd {
+  @apply m-0 text-right text-ink;
+}
+
+/* AI matching in progress: the product reaches out to anonymous creators. */
+.matching-progress {
+  --cycle: 6.4s;
+  @apply flex flex-col items-center px-[18px] pt-[10px] pb-[24px] text-center;
+}
+.campaign-suggestions .matching-progress {
+  border-top: 1px solid var(--line);
+}
+.wizard-panel .matching-progress {
+  @apply mb-[18px] rounded-md bg-surface-soft;
+}
+.matching-scene {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+}
+.matching-scene svg {
+  display: block;
+  width: 100%;
+}
+.matching-link {
+  stroke: var(--ai-mid);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  animation: matching-link var(--cycle) ease-in-out infinite;
+  animation-delay: calc(var(--order) * 0.45s);
+  animation-fill-mode: backwards;
+}
+.matching-node {
+  animation: matching-node var(--cycle) ease-in-out infinite;
+  animation-delay: calc(var(--order) * 0.45s);
+  animation-fill-mode: backwards;
+}
+.matching-node-disc {
+  fill: var(--ai-soft);
+  stroke: var(--ai-mid);
+}
+.matching-node-person {
+  fill: var(--ai);
+}
+.matching-core {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.matching-core > * {
+  grid-area: 1 / 1;
+  border-radius: 50%;
+}
+.matching-core > span {
+  display: grid;
+  place-items: center;
+  width: 17.5%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  color: var(--ai);
+  background: var(--surface);
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--ai-border), 0 8px 28px color-mix(in oklab, var(--ai) 25%, transparent);
+}
+.matching-core img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.matching-core > i {
+  width: 17.5%;
+  aspect-ratio: 1;
+  border: 1.5px solid var(--ai);
+  opacity: 0;
+  animation: matching-ring 3.2s ease-out infinite;
+}
+.matching-core > i:nth-child(2) {
+  animation-delay: 1.6s;
+}
+.matching-progress h4 {
+  @apply mt-[8px] text-[16px] text-ink;
+}
+.matching-progress p {
+  @apply mt-[6px] text-[12px] leading-[1.6] text-muted;
+}
+.matching-work {
+  @apply mt-[18px] flex list-none flex-wrap justify-center gap-x-[22px] gap-y-[8px] p-0 text-[12px] text-ai-text;
+}
+.matching-work li {
+  @apply flex items-center gap-[7px];
+  animation: matching-work var(--cycle) ease-in-out infinite;
+  animation-delay: calc(var(--order) * var(--cycle) / 4);
+  animation-fill-mode: backwards;
+}
+.matching-bar {
+  @apply mt-[18px] h-[5px] w-full max-w-[260px] overflow-hidden rounded-full bg-ai-soft;
+}
+.matching-bar i {
+  @apply block h-full w-1/2 rounded-full bg-ai;
+  animation: matching-bar 1.8s ease-in-out infinite;
+}
+.matching-elapsed {
+  @apply mt-[8px] text-[11px] text-muted;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes matching-link {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  4% { opacity: 1; }
+  16%, 62% { stroke-dashoffset: 0; opacity: 1; }
+  78%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes matching-node {
+  0%, 12%, 80%, 100% { opacity: 0.35; transform: scale(0.86); }
+  20% { opacity: 1; transform: scale(1.14); }
+  27%, 62% { opacity: 1; transform: scale(1); }
+}
+@keyframes matching-ring {
+  0% { opacity: 0.55; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2.1); }
+}
+@keyframes matching-work {
+  0%, 34%, 100% { opacity: 0.6; }
+  8%, 22% { opacity: 1; }
+}
+@keyframes matching-bar {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(220%); }
+}
+@media (max-width: 700px) {
+  .matching-work {
+    @apply flex-col items-start;
+  }
 }

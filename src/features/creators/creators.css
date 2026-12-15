@@ -18,7 +18,7 @@
 .discovery-end { @apply text-center text-[11px] text-muted py-[24px]; }
 .discovery-sentinel { height: 1px; }
 .creator-list-skeletons { @apply border border-solid border-line rounded-md overflow-hidden bg-surface; }
-.creator-list-skeleton { @apply grid items-center gap-[20px] p-[20px] border-b border-solid border-line; grid-template-columns: 38px 2fr 1fr 1fr 1fr; }
+.creator-list-skeleton { @apply grid items-center gap-[20px] p-[20px]; border-bottom: 1px solid var(--line); grid-template-columns: 38px 2fr 1fr 1fr 1fr; }
 .creator-list-skeleton > .skeleton-block { @apply w-[38px] h-[38px] rounded-full; }
 .creator-table-avatar { @apply block w-[38px] h-[38px] shrink-0 rounded-full overflow-hidden; }
 .creator-table-avatar img { @apply w-full h-full object-cover; }
