@@ -2,6 +2,7 @@ import { creatorLocation } from "../src/features/creators/creator-location";
 import { expect, test, type Page } from "@playwright/test";
 import { POST } from "../src/app/api/creator-matching/route";
 import { matchingRequest } from "../src/features/campaigns/creator-matching";
+import { explainMatch } from "../src/features/campaigns/match-summary";
 import {
   normalizeMatchingResult,
   validateMatchingRequest,
@@ -61,6 +62,88 @@ const raw = {
 };
 const result = normalizeMatchingResult(raw)!;
 
+// Scores as the service returned them for a real profile without a stated location.
+const scored = {
+  fitScore: 0.744,
+  rank: 1,
+  scores: { bio_relevance: 0.667, engagement: 1, followers: 0.453, llm_relevance: 0.96, location: 0.3, provider_quality: 1 },
+  weights: { bio_relevance: 0.048, engagement: 0.286, followers: 0.238, llm_relevance: 0.238, location: 0.143, provider_quality: 0.048 },
+};
+const profile = {
+  source: "lookup" as const, platform: "Instagram" as const, lookupVerified: true, followers: 97027, engagement: 2.79, lookupEngagement: 2.79,
+  city: "", country: "", bio: "Your daily dose of Beauty & makeups",
+};
+const targets = {
+  followers: [30000, 400000] as [number, number],
+  engagement: [2, 15] as [number, number],
+  countries: ["Germany"],
+  keywords: ["beauty", "makeup"],
+};
+const explain = (match: Parameters<typeof explainMatch>[0], person = {}, wanted?: typeof targets) =>
+  explainMatch(match, { ...profile, ...person }, "Germany", wanted);
+
+test("match explanation uses the profile, the search targets and the recorded scores", () => {
+  expect(explain(scored, {}, targets)).toEqual({
+    headline: "Strong engagement and a close fit with the brief",
+    reasons: [
+      "The engagement rate of 2.79% is within the 2% to 15% target, and that adds the most to the score: 28.6 of 74 points.",
+      "AI rated the profile 96/100 for relevance to the brief.",
+      // "makeups" is another word, so only "beauty" counts as mentioned.
+      "The bio mentions “beauty” from the search keywords.",
+      "The account is verified on Instagram.",
+    ],
+    checks: [
+      // Inside the range is said, even though the service scored the size lower.
+      "The audience of 97K followers is within the 30K to 400K target, but audience size scored only 45/100. This is the largest gap in the score: 10.8 of a possible 23.8 points.",
+      // An unknown location is not reported as a wrong one.
+      "The profile states no location, so confirm the link to Germany before inviting.",
+    ],
+  });
+  const text = (person: object) => explain(scored, person, targets)!.checks.join(" ");
+  expect(text({ city: "Berlin", country: "DE" })).toContain("The profile lists Berlin, Germany, in the target market, but location scored only 30/100.");
+  expect(text({ city: "Paris", country: "France" })).toContain("lists Paris, France while the search targeted Germany, so check");
+  expect(text({ bio: "Hallo 🇩🇪" })).toContain("a flag in the bio points to Germany. Confirm it");
+  // One strength alone also names its biggest trade-off.
+  expect(explain({
+    fitScore: 0.424,
+    scores: { engagement: 0.245, followers: 0.68, location: 0.3, bio_relevance: 0.33, provider_quality: 0.65 },
+    weights: { engagement: 0.375, followers: 0.3125, location: 0.1875, bio_relevance: 0.0625, provider_quality: 0.0625 },
+  }, { followers: 173000, lookupEngagement: 1.1, lookupVerified: null })).toEqual({
+    headline: "A well-sized audience, but weaker engagement",
+    reasons: ["The audience counts 173K followers, and that adds the most to the score: 21.3 of 42 points."],
+    checks: [
+      "The engagement rate is 1.1%, which scored only 25/100. This is the largest gap in the score: 9.2 of a possible 37.5 points.",
+      "The profile states no location, so confirm the link to Germany before inviting.",
+    ],
+  });
+  expect(text({ followers: 12000 })).toContain("The audience of 12K followers is below the 30K to 400K target.");
+});
+
+test("match explanation works without targets and never fills gaps", () => {
+  // Suggestions saved before the targets were kept.
+  expect(explain(scored)!.reasons[0]).toContain("The engagement rate is 2.79%, and that adds");
+  expect(explain(scored, { lookupEngagement: null })!.reasons[0]).toContain("Engagement scored 100/100, and");
+  expect(explain({ fitScore: 0.9 })).toBeNull();
+  expect(explain({ fitScore: 0.9, scores: { engagement: 1 } })).toBeNull();
+  expect(explain({ fitScore: null, scores: { engagement: 1, location: NaN, followers: 2 }, weights: { engagement: 0, location: 0.5, followers: 0.5 } })).toBeNull();
+  expect(explain({ fitScore: 0.9, scores: { unknown: 1, provider_quality: 1 }, weights: { unknown: 0.5, provider_quality: 0.5 } })).toBeNull();
+  // Parts that do not add up to the score are not presented as if they did.
+  expect(explain({ ...scored, fitScore: 0.6 })!.reasons.join(" ")).not.toContain("points");
+});
+
+test("match explanation does not praise weak matches", () => {
+  expect(explain({ fitScore: 0.2, scores: { engagement: 0.2 }, weights: { engagement: 1 } }, { lookupEngagement: 1, lookupVerified: false, bio: "" }, targets)).toEqual({
+    headline: "Limited fit overall",
+    reasons: [],
+    checks: ["The engagement rate of 1% is below the 2% to 15% target."],
+  });
+  expect(explain({ fitScore: 0.55, scores: { engagement: 0.55 }, weights: { engagement: 1 } }, { lookupVerified: null })).toEqual({
+    headline: "A mixed fit with no clear standout",
+    reasons: ["Every weighted score sits in the middle, so no single reason carries this match."],
+    checks: [],
+  });
+});
+
 test("request contains selected brand/product and deliverables, excludes workspace records", () => {
   expect(input.brand.brand_name).toBe(tenant.name);
   expect(input.brand.product_name).toBe(product.name);
@@ -96,6 +179,12 @@ test("normalization preserves ranking, deduplicates profiles and rejects malform
       { label: "Followers", value: "30,000 – 400,000" },
       { label: "Bio must include", value: "beauty" },
     ],
+    targets: {
+      followers: [30000, 400000],
+      engagement: [null, null],
+      countries: ["Germany"],
+      keywords: ["beauty"],
+    },
   });
   expect(JSON.stringify(result)).not.toContain("never expose");
   expect(result).not.toHaveProperty("debug");
@@ -365,12 +454,14 @@ test("empty results and navigation never turn demo profiles into matching result
 test("suggestions and shortlisted creators open in a side panel with the full score", async ({
   page,
 }) => {
+  let matchingCalls = 0;
   await page.route("**/api/creator-lookup/**", (route) =>
     route.fulfill({ status: 503, json: { code: "unavailable", error: "Offline" } }),
   );
-  await page.route("**/api/creator-matching", (route) =>
-    route.fulfill({ json: result }),
-  );
+  await page.route("**/api/creator-matching", (route) => {
+    matchingCalls++;
+    return route.fulfill({ json: result });
+  });
   await goToCreators(page);
   await page
     .getByRole("button", { name: "Suggest creators", exact: true })
@@ -382,6 +473,15 @@ test("suggestions and shortlisted creators open in a side panel with the full sc
   await expect(score).toContainText("74/100");
   await expect(score).toContainText("Ranked 1 of 2");
   await expect(score).toContainText("Counts for 25% · adds 24 points");
+  // The reason comes first, in words, with the facts behind it.
+  const reason = score.locator(".match-text");
+  await expect(score.locator(".match-headline")).toHaveText("Strong engagement and a close fit with the brief");
+  await expect(reason).toContainText("The engagement rate is 3.7%, and that adds the most to the score: 50 of 74 points.");
+  await expect(reason).toContainText("The bio mentions “beauty”");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(reason).toBeVisible();
+  expect(await score.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await expect(panel.getByRole("region", { name: "Search criteria" })).toContainText("30,000 – 400,000");
   await panel.getByRole("button", { name: "Add to shortlist" }).click();
   await expect(panel).toContainText("Not invited yet");
@@ -394,6 +494,9 @@ test("suggestions and shortlisted creators open in a side panel with the full sc
   await expect(row).toContainText("Match score 74/100");
   await row.getByRole("button", { name: "View First Matched Creator" }).click();
   await expect(score).toContainText("adds 50 points");
+  // The search targets were kept too, so the explanation stays the same.
+  await expect(reason).toContainText("The bio mentions “beauty”");
+  expect(matchingCalls).toBe(1);
   await panel.getByRole("button", { name: "View full profile" }).click();
   await expect(page).toHaveURL("/creators/" + encodeURIComponent("instagram:matching.first"));
   await page.goBack();

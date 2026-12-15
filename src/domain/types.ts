@@ -156,6 +156,15 @@ export type MatchDetails = {
   rank?: number | null;
   scores?: Record<string, number>;
   weights?: Record<string, number>;
+  /** What the search looked for, kept with a shortlisted creator to explain the score. */
+  targets?: MatchTargets;
+};
+/** Ranges are [from, to]; null leaves that side open. */
+export type MatchTargets = {
+  followers?: [number | null, number | null];
+  engagement?: [number | null, number | null];
+  countries?: string[];
+  keywords?: string[];
 };
 /** What is publicly known about a campaign. Anything that was never published stays out. */
 export type PublicInfo = {

@@ -2,6 +2,7 @@ import type {
   MatchingRequest,
   MatchingResult,
 } from "@/features/campaigns/creator-matching";
+import type { MatchTargets } from "@/domain/types";
 import type { LookupPlatform } from "@/features/creators/creator-lookup-types";
 
 function object(value: unknown): Record<string, unknown> | null {
@@ -161,11 +162,13 @@ function searchSummary(data: Record<string, unknown>): MatchingResult["search"] 
     (Array.isArray(value) ? value : [value])
       .filter((item) => typeof item === "string" || typeof item === "number")
       .join(", ");
-  const countries = (value: unknown) =>
-    (Array.isArray(value) ? value : [])
-      .filter((item): item is string => typeof item === "string")
-      .map((code) => (/^[A-Z]{2}$/.test(code) ? (regions.of(code) ?? code) : code))
-      .join(", ");
+  const strings = (value: unknown) =>
+    (Array.isArray(value) ? value : []).filter(
+      (item): item is string => typeof item === "string" && item.trim() !== "",
+    );
+  const countryNames = (value: unknown) =>
+    strings(value).map((code) => (/^[A-Z]{2}$/.test(code) ? (regions.of(code) ?? code) : code));
+  const countries = (value: unknown) => countryNames(value).join(", ");
   const range = (from: unknown, to: unknown, unit = "") => {
     const [low, high] = [from, to].map((value) =>
       number(value) === null ? "" : (value as number).toLocaleString("en-US") + unit,
@@ -191,6 +194,12 @@ function searchSummary(data: Record<string, unknown>): MatchingResult["search"] 
   ]
     .filter(([, value]) => value)
     .map(([label, value]) => ({ label, value }));
-  return { notes: text(semantic?.notes), criteria };
+  const targets = {
+    followers: [number(params.followers_from), number(params.followers_to)],
+    engagement: [number(params.engagement_from), number(params.engagement_to)],
+    countries: countryNames(params.creator_countries),
+    keywords: [...strings(bio?.all), ...strings(bio?.any)],
+  } satisfies MatchTargets;
+  return { notes: text(semantic?.notes), criteria, targets };
 }
 const regions = new Intl.DisplayNames(["en"], { type: "region" });

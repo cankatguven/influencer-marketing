@@ -1,17 +1,18 @@
 "use client";
 import { Badge, Button } from "@/components/ui";
-import type { Campaign, Creator, MatchDetails, Product } from "@/domain/types";
+import type { Campaign, Creator, MatchDetails, MatchTargets, Product } from "@/domain/types";
 import { creatorDirectory } from "@/features/creators/creator-directory";
 import { CreatorDrawer } from "@/features/creators/creator-drawer";
 import { money, stageLabel } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { matchingRequest, type MatchingResult } from "./creator-matching";
 import { useCreatorMatching } from "./use-creator-matching";
+import { explainMatch, matchEvidence, matchPoints } from "./match-summary";
 
 /** Adds a suggestion and keeps its score with the campaign, so the reason stays visible later. */
 export function useAddToShortlist(campaign: Campaign) {
   const { updateCampaign, toast } = useStore();
-  return (creator: Creator, match?: MatchDetails) => {
+  return (creator: Creator, match?: MatchDetails, targets?: MatchTargets) => {
     updateCampaign(campaign.id, {
       selected: [...new Set([...campaign.selected, creator.id])],
       shortlistApproved: false,
@@ -23,6 +24,7 @@ export function useAddToShortlist(campaign: Campaign) {
             rank: match.rank,
             scores: match.scores,
             weights: match.weights,
+            ...(targets && { targets }),
           },
         },
       }),
@@ -73,7 +75,7 @@ export function CampaignCreatorDrawer({
               variant="secondary"
               icon="Plus"
               disabled={!has("campaigns")}
-              onClick={() => add(creator, suggested)}
+              onClick={() => add(creator, suggested, result?.search?.targets)}
             >
               Add to shortlist
             </Button>
@@ -93,7 +95,15 @@ export function CampaignCreatorDrawer({
           </div>
         </dl>
       )}
-      {match && <MatchBreakdown match={match} total={suggested && !saved ? result?.creators.length : undefined} />}
+      {match && creator && (
+        <MatchReason
+          match={match}
+          creator={creator}
+          market={campaign.market}
+          targets={match.targets ?? (suggested && result?.search?.targets)}
+          total={suggested && !saved ? result?.creators.length : undefined}
+        />
+      )}
       {suggested && result?.search && <MatchSearch search={result.search} />}
     </CreatorDrawer>
   );
@@ -110,52 +120,90 @@ const scoreLabels: Record<string, string> = {
 const label = (key: string) =>
   scoreLabels[key] ??
   key.replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
-const points = (value: number) => Math.round(value * 1000) / 10;
 
-/** Each part of the score, how much it counts and the points it adds. */
-function MatchBreakdown({ match, total }: { match: MatchDetails; total?: number }) {
+/** Why this creator: the reason in words first, then the scores it comes from. */
+function MatchReason({
+  match,
+  creator,
+  market,
+  targets,
+  total,
+}: {
+  match: MatchDetails;
+  creator: Creator;
+  market: string;
+  targets?: MatchTargets;
+  total?: number;
+}) {
+  const reason = explainMatch(match, creator, market, targets);
   const parts = Object.entries(match.scores ?? {})
     .map(([key, score]) => ({ key, score, weight: match.weights?.[key] ?? 0 }))
     .sort((a, b) => b.weight - a.weight || b.score - a.score);
   return (
-    <section className="match-details" aria-label="Match score">
-      <div className="match-total">
+    <section className="match-details match-reason" aria-label="Match score">
+      <header>
         <div>
           <h3>Why this match</h3>
-          <p>
-            {match.rank != null &&
-              `Ranked ${match.rank}${total && total >= match.rank ? ` of ${total}` : ""} for this brief. `}
-            Scored by the matching service. It does not predict results.
-          </p>
+          {reason && <strong className="match-headline">{reason.headline}</strong>}
         </div>
-        <strong>
-          {match.fitScore == null ? "–" : Math.round(match.fitScore * 100)}
-          <small>/100</small>
-        </strong>
-      </div>
+        <div className="match-total">
+          <strong>
+            {match.fitScore == null ? "–" : Math.round(match.fitScore * 100)}
+            <small>/100</small>
+          </strong>
+          {match.rank != null && (
+            <span>
+              Ranked {match.rank}
+              {total && total >= match.rank ? ` of ${total}` : ""}
+            </span>
+          )}
+        </div>
+      </header>
+      {reason && (
+        <div className="match-text">
+          {reason.reasons.length > 0 && <p>{reason.reasons.join(" ")}</p>}
+          {reason.checks.length > 0 && (
+            <p>
+              <b>Worth checking.</b> {reason.checks.join(" ")}
+            </p>
+          )}
+        </div>
+      )}
       {parts.length ? (
-        <ul>
-          {parts.map(({ key, score, weight }) => (
-            <li key={key}>
-              <span>{label(key)}</span>
-              <b>{Math.round(score * 100)}/100</b>
-              <i aria-hidden="true">
-                <i style={{ width: `${Math.min(100, Math.max(0, score * 100))}%` }} />
-              </i>
-              <small>
-                {weight
-                  ? `Counts for ${Math.round(weight * 100)}% · adds ${points(score * weight)} points`
-                  : "Shown for information, not part of the total"}
-              </small>
-            </li>
-          ))}
-        </ul>
+        <>
+          <h4>How the score adds up</h4>
+          <ul>
+            {parts.map(({ key, score, weight }) => {
+              const evidence = matchEvidence(key, creator, targets, market);
+              return (
+                <li key={key}>
+                  <span>{label(key)}</span>
+                  <b>{Math.round(score * 100)}/100</b>
+                  <i aria-hidden="true">
+                    <i style={{ width: `${Math.min(100, Math.max(0, score * 100))}%` }} />
+                  </i>
+                  <small>
+                    {evidence && <span>{evidence.short}</span>}
+                    <span>
+                      {weight
+                        ? `Counts for ${matchPoints(weight)}% · adds ${matchPoints(score * weight)} points`
+                        : "Shown for information, not part of the total"}
+                    </span>
+                  </small>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       ) : (
         <p className="match-empty">
           The detailed scores were not saved with this result. Refresh the
           suggestions to see them.
         </p>
       )}
+      <p className="match-note">
+        Scored by the matching service from public profile data. It does not predict results.
+      </p>
     </section>
   );
 }

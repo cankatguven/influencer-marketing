@@ -1,4 +1,4 @@
-import type { Campaign, MatchDetails, Product, Tenant } from "@/domain/types";
+import type { Campaign, MatchDetails, MatchTargets, Product, Tenant } from "@/domain/types";
 import type { LookupCreator } from "@/features/creators/creator-lookup-types";
 
 export type MatchingCampaign = Pick<
@@ -39,7 +39,12 @@ export type MatchingRequest = {
 export type MatchingResult = {
   creators: (LookupCreator & MatchDetails)[];
   /** What the service searched for, in words a brand can read. */
-  search?: { notes: string | null; criteria: { label: string; value: string }[] };
+  search?: {
+    notes: string | null;
+    criteria: { label: string; value: string }[];
+    /** The same settings as values, to compare with a creator. */
+    targets?: MatchTargets;
+  };
 };
 
 /** Only campaign/brand context crosses the server boundary, never workspace members or unrelated records. */

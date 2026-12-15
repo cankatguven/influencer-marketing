@@ -547,17 +547,44 @@
 .match-details p {
   @apply mt-[6px] text-[11px] leading-[1.6] text-text;
 }
+.match-reason > header {
+  @apply flex items-start justify-between gap-[24px];
+}
+.match-reason > header h3 {
+  @apply text-[11px] font-medium text-text;
+}
+.match-headline {
+  @apply block mt-[7px] text-[17px] font-semibold leading-[1.35] text-ink;
+  text-wrap: balance;
+}
 .match-total {
-  @apply flex items-start justify-between gap-[20px];
+  @apply shrink-0 text-right;
 }
 .match-total > strong {
-  @apply shrink-0 text-[30px] leading-none text-ai-text;
+  @apply block text-[30px] leading-none text-ai-text;
 }
 .match-total small {
   @apply text-[12px] font-normal;
 }
+.match-total > span {
+  @apply block mt-[7px] text-[11px] text-text;
+}
+.match-details .match-text > p {
+  @apply mt-[12px] text-[13px] leading-[1.65] text-ink;
+  text-wrap: pretty;
+}
+.match-text b {
+  @apply font-semibold;
+}
+.match-reason h4 {
+  @apply mt-[20px] pt-[16px] text-[12px] font-semibold text-ink;
+  border-top: 1px solid var(--line);
+}
+.match-details .match-note {
+  @apply mt-[18px] text-[10px];
+}
 .match-details ul {
-  @apply grid gap-[15px] mt-[18px] mb-0 p-0 list-none;
+  @apply grid gap-[16px] mt-[14px] mb-0 p-0 list-none;
 }
 .match-details li {
   @apply grid gap-x-[12px] gap-y-[6px] text-[12px] text-ink;
@@ -572,7 +599,7 @@
   background: var(--ai-text);
 }
 .match-details li small {
-  @apply text-[10px] text-text;
+  @apply flex flex-wrap justify-between gap-x-[14px] gap-y-[2px] text-[11px] text-text;
   grid-column: 1 / -1;
 }
 .match-facts {
