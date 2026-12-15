@@ -1,4 +1,3 @@
-import { compact } from "@/lib/model";
 import type { LookupSearchFilters } from "./creator-lookup-types";
 
 /** Range presets are encoded as "min-max"; an empty bound means open-ended. */
@@ -306,52 +305,4 @@ export function panelCounts(filters: LookupSearchFilters) {
 
 export function advancedCount(filters: LookupSearchFilters) {
   return panelCounts(filters).total;
-}
-
-export function describeFilters(filters: LookupSearchFilters) {
-  const f = normalizeFilters(filters);
-  const label = (list: readonly { value: string; label: string }[], value?: string) =>
-    list.find((item) => item.value === value)?.label;
-  const pct = (value?: number) => (value ? `${value}%+ ` : "");
-  return [
-    f.keyword && (f.keywordScope === "captions" ? `“${f.keyword}” in captions` : f.keyword),
-    f.bioAll && `bio has all of: ${f.bioAll}`,
-    f.bioNone && `bio excludes: ${f.bioNone}`,
-    f.market,
-    (f.minFollowers !== undefined || f.maxFollowers !== undefined) &&
-      (f.maxFollowers === undefined
-        ? `${compact(f.minFollowers!)}+ followers`
-        : `${compact(f.minFollowers ?? 0)}–${compact(f.maxFollowers)} followers`),
-    f.minViews !== undefined && `${compact(f.minViews)}+ avg. views`,
-    f.minLikes !== undefined && `${compact(f.minLikes)}+ avg. likes`,
-    f.languageName ?? label(languages, f.language),
-    label(genders, f.gender),
-    (f.minAge ?? f.maxAge) !== undefined &&
-      `age ${label(ageRanges, formatRange(f.minAge, f.maxAge)) ?? formatRange(f.minAge, f.maxAge)}`,
-    f.minEngagement !== undefined && `${f.minEngagement}%+ engagement`,
-    f.maxEngagement !== undefined && `≤${f.maxEngagement}% engagement`,
-    f.accountType && `${label(accountTypes, f.accountType)} accounts`,
-    f.interests?.length && f.interests.join(", "),
-    f.topics?.length && f.topics.map((t) => t.label).join(", "),
-    f.hashtags && f.hashtags.split(", ").map((t) => "#" + t).join(" "),
-    f.postedWithinDays && `active in ${label(postedWithin, String(f.postedWithinDays))?.toLowerCase() ?? `${f.postedWithinDays} days`}`,
-    f.minPosts && `${f.minPosts}+ posts`,
-    f.minGrowth && label(growthOptions, `${f.growthMonths}:${f.minGrowth}`),
-    f.contentType && label(contentTypes, f.contentType),
-    f.similarTo && `similar to @${f.similarTo}`,
-    f.verifiedOnly && "verified",
-    f.contacts?.length &&
-      `has ${f.contacts.map((c) => label(contactOptions, c)).join(" + ")}`,
-    f.excludeOwned && "new to you",
-    f.audienceLocation && `audience ${pct(f.audienceLocationPct ?? 20)}in ${f.audienceLocation}`,
-    f.audienceGender &&
-      `audience ${pct(f.audienceGenderPct ?? 50)}${f.audienceGender === "FEMALE" ? "female" : "male"}`,
-    (f.audienceMinAge ?? f.audienceMaxAge) !== undefined &&
-      `audience ${pct(f.audienceAgePct ?? 30)}aged ${label(audienceAgeRanges, formatRange(f.audienceMinAge, f.audienceMaxAge))}`,
-    f.audienceLanguage &&
-      `audience ${pct(f.audienceLanguagePct ?? 30)}${f.audienceLanguageName ?? f.audienceLanguage}`,
-    f.minCredibility !== undefined && `${Math.round(f.minCredibility * 100)}%+ real followers`,
-    f.audienceLike && `audience like @${f.audienceLike}`,
-    f.sortBy && `ranked by ${label(sortOptions, f.sortBy)?.toLowerCase()}`,
-  ].filter(Boolean) as string[];
 }

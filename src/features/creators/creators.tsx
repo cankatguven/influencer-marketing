@@ -17,7 +17,7 @@ import {
 } from "@/components/ui";
 import { Select } from "@/components/ui/select";
 import { compact, type Creator } from "@/lib/model";
-import { creatorDirectory } from "./creator-directory";
+import { creatorDirectory, creatorOrigin } from "./creator-directory";
 import type {
   LookupPlatform,
   LookupSearchFilters,
@@ -29,7 +29,6 @@ import {
   similarSearchKey,
 } from "./discovery-filter-panel";
 import {
-  describeFilters,
   filtersKey,
   followerRanges,
   parseRange,
@@ -246,13 +245,13 @@ function CreatorDiscovery() {
         <strong>
           {discovery.notice.code === "usage_pricing_required" ||
           discovery.notice.code === "insufficient_credits"
-            ? "Live discovery is paused"
-            : "Live profiles could not be loaded"}
+            ? "Creator search is paused"
+            : "Creators could not be loaded"}
         </strong>
         <p>{discovery.notice.error}</p>
         {discovery.notice.retryAt && (
           <p>
-            Live requests can resume after{" "}
+            Search resumes after{" "}
             {new Date(discovery.notice.retryAt).toLocaleString("en-GB", {
               day: "numeric",
               month: "short",
@@ -268,7 +267,7 @@ function CreatorDiscovery() {
         disabled={!!discovery.loading}
         onClick={discovery.retry}
       >
-        Try live again
+        Try again
       </Button>
     </div>
   );
@@ -281,11 +280,7 @@ function CreatorDiscovery() {
         actions={
           <Badge tone="neutral">
             <Icon name="UsersRound" size={14} />
-            {discovery.source === "demo"
-              ? "Demo discovery"
-              : discovery.source === "saved"
-                ? "Saved discovery"
-                : "Live discovery"}
+            {discovery.source === "demo" ? "Demo creators" : "Real creators"}
           </Badge>
         }
       />
@@ -399,42 +394,10 @@ function CreatorDiscovery() {
           </button>
         </div>
       </form>
-      {tab === "Discover" && (
-        <div className="discovery-source">
-          <span>
-            {pending && !discovery.loading && (
-              <>
-                <span id="discovery-pending" className="discovery-pending">
-                  Filters changed. Search to update results.
-                </span>{" "}
-              </>
-            )}
-            {discovery.source === "demo"
-              ? "Illustrative profiles for exploring the demo."
-              : discovery.savedAt
-                ? "Saved in this browser · " +
-                  new Date(discovery.savedAt).toLocaleString("en-GB", {
-                    day: "numeric",
-                    month: "short",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })
-                : "Finding people for your next collaboration."}
-            {discovery.filters &&
-              describeFilters(discovery.filters).map((part) => " · " + part)}
-          </span>
-          {discovery.source !== "demo" && (
-            <button
-              className="text-link"
-              onClick={discovery.refresh}
-              disabled={!!discovery.loading}
-              title="Request fresh profiles from Creator Lookup; may use your daily allowance."
-            >
-              Refresh live results
-              <Icon name="RotateCcw" size={13} />
-            </button>
-          )}
-        </div>
+      {pending && !discovery.loading && (
+        <p id="discovery-pending" className="discovery-pending">
+          Filters changed. Search to update results.
+        </p>
       )}
       {tab === "Discover" &&
         discovery.notice?.position === "top" &&
@@ -451,11 +414,9 @@ function CreatorDiscovery() {
                     (discovery.source === "demo"
                       ? " demo matches"
                       : " matching creators")
-                  : discovery.source === "saved"
-                    ? "Recently discovered"
-                    : discovery.source === "demo"
-                      ? "Explore demo creators"
-                      : "Explore creators"}
+                  : discovery.source === "demo"
+                    ? "Explore demo creators"
+                    : "Explore creators"}
           </strong>
           {tab === "Discover" && discovery.isSearch && !discovery.loading && (
             <span>
@@ -473,6 +434,17 @@ function CreatorDiscovery() {
             </span>
           )}
         </p>
+        {tab === "Discover" && discovery.source !== "demo" && (
+          <button
+            className="text-link results-refresh"
+            onClick={discovery.refresh}
+            disabled={!!discovery.loading}
+            title="Load the latest profiles. Counts towards today's search limit."
+          >
+            Refresh
+            <Icon name="RotateCcw" size={13} />
+          </button>
+        )}
         <label>
           Sort shown
           <Select
@@ -596,9 +568,7 @@ function CreatorDiscovery() {
             <div className="profile-heading">
               <div>
                 <Badge tone={profile.source === "lookup" ? "green" : "neutral"}>
-                  {profile.source === "lookup"
-                    ? "Creator Lookup profile"
-                    : "Demo profile"}
+                  {creatorOrigin(profile)}
                 </Badge>
                 <p>
                   <Icon name="MapPin" size={13} />
@@ -637,7 +607,7 @@ function CreatorDiscovery() {
             </div>
             <p className="source-note">
               {profile.source === "lookup"
-                ? "Public profile information from Creator Lookup. Collaboration fees are agreed with the creator."
+                ? "Based on public profile information. Collaboration fees are agreed with the creator."
                 : "An illustrative creator profile for this demo."}
             </p>
             <Button

@@ -131,7 +131,7 @@ export function useCreatorDiscovery(tenantId: string, enabled: boolean) {
         if (id !== generation.current) return;
         if (!response.ok)
           throw {
-            error: data.error || "Live discovery is temporarily unavailable.",
+            error: data.error || "Creator search is temporarily unavailable.",
             code:
               data.code ||
               (response.status === 402
@@ -189,7 +189,7 @@ export function useCreatorDiscovery(tenantId: string, enabled: boolean) {
           : {
               code: "unavailable",
               error:
-                "Live discovery is temporarily unavailable. Your saved profiles are still here.",
+                "Creator search is temporarily unavailable. You can keep exploring the profiles shown.",
             };
       if (issue.retryAt) saveDiscoveryCooldown(issue);
       const sameQuery =
@@ -305,7 +305,6 @@ export function useCreatorDiscovery(tenantId: string, enabled: boolean) {
     notice,
     hasMore,
     total: snapshot?.result.total ?? demo.length,
-    savedAt: snapshot?.savedAt,
     filters: snapshot?.filters,
     search,
     loadMore,

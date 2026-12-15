@@ -1,15 +1,19 @@
+import { featureFlags } from "@/config/feature-flags";
 import { normalizeTheme } from "@/design-system/themes";
 import { initialState } from "@/data/seed";
 import type { AppState } from "@/domain/types";
 
 // Preserve this key and version unless an explicit data migration is provided.
-export const WORKSPACE_STORAGE_KEY = "dubme-workspace-v3";
+// The Cosnova presentation has its own key, so neither mode overwrites the other.
+export const WORKSPACE_STORAGE_KEY = featureFlags.cosnovaPresentation
+  ? "dubme-workspace-cosnova-v1"
+  : "dubme-workspace-v3";
 // Workspaces saved before the dubme rename live under this key and are moved on first load.
 const LEGACY_STORAGE_KEY = "forma-workspace-v3";
 
 export function loadWorkspace(): AppState | null {
   let saved = localStorage.getItem(WORKSPACE_STORAGE_KEY);
-  if (!saved) {
+  if (!saved && !featureFlags.cosnovaPresentation) {
     const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
     if (legacy) {
       localStorage.setItem(WORKSPACE_STORAGE_KEY, legacy);
@@ -27,6 +31,8 @@ export function loadWorkspace(): AppState | null {
   )
     return null;
   for (const tenant of parsed.tenants) tenant.theme = normalizeTheme(tenant.theme);
+  // The migrations below only concern the original demo brands.
+  if (featureFlags.cosnovaPresentation) return parsed as AppState;
   // Refresh the original demo catalogues without discarding products added by the user.
   const demo = initialState();
   // Add the new Cosnova demo campaign once to existing local workspaces.

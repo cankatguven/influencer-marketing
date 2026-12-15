@@ -7,8 +7,7 @@
 .lookup-profile-photo img { @apply block h-full w-full min-h-0 min-w-0 object-contain; }
 .lookup-profile-photo ~ .source-note { @apply leading-[1.7] mb-[16px]; }
 .lookup-profile-photo ~ .text-link { @apply mb-[20px]; }
-.discovery-source { @apply flex flex-wrap items-center justify-between gap-[10px] text-[10px] text-muted; }
-.discovery-source .text-link { @apply text-[10px]; }
+.results-refresh { @apply ml-auto mr-[18px] text-[10px]; }
 .discovery-notice { @apply flex items-start gap-[12px] border border-solid border-line rounded-md bg-surface-soft p-[18px] my-[22px]; }
 .discovery-notice > svg { @apply text-muted shrink-0 mt-[2px]; }
 .discovery-notice > div { @apply flex-1; }
@@ -45,7 +44,7 @@
   content: ""; @apply absolute top-[-3px] right-[-3px] h-[9px] w-[9px] rounded-full bg-accent;
   box-shadow: 0 0 0 2px var(--surface);
 }
-.discovery-pending { @apply text-accent-text font-[550]; }
+.discovery-pending { @apply text-[10px] text-accent-text font-[550]; }
 .creator-toolbar .discovery-filter-trigger { flex: none; width: 96px; justify-content: center; }
 /* Wrap instead of overflowing when the fixed-width controls don't fit beside the search. */
 .creator-toolbar { flex-wrap: wrap; }

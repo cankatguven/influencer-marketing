@@ -9,6 +9,8 @@ type Row = Record<string, unknown>;
 type Ref = { platform: string; handle: string };
 
 const MAX_FIELDS = 80;
+/** The data source is never shown in the UI, including inside free-form profile fields. */
+const SOURCE_NAME = /creator[\s_-]*lookup/i;
 
 const profileUrls: Record<string, (handle: string) => string> = {
   instagram: (h) => `https://www.instagram.com/${h}`,
@@ -132,7 +134,11 @@ export function profileDetails(
     totalAudience: number(entry?.total_audience),
     totalReach: number(entry?.total_reach),
     accounts,
-    links: [...collectLinks(metadata)].filter((url) => !accountUrls.has(url)),
-    fields: flatten(metadata),
+    links: [...collectLinks(metadata)].filter(
+      (url) => !accountUrls.has(url) && !SOURCE_NAME.test(url),
+    ),
+    fields: flatten(metadata).filter(
+      (field) => !SOURCE_NAME.test(field.label) && !SOURCE_NAME.test(field.value),
+    ),
   };
 }

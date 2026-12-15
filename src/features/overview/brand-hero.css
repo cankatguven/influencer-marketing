@@ -1,0 +1,130 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Cosnova presentation heroes. Colours come from the shared theme; only the composition changes. */
+.brand-hero {
+  @apply relative overflow-hidden rounded-md border border-solid border-accent-border;
+  min-height: 352px;
+  background: linear-gradient(115deg, var(--hero-bg), var(--hero-bg-end));
+  isolation: isolate;
+}
+.brand-hero .hero-copy {
+  @apply relative flex flex-col items-start justify-center;
+  width: 47%;
+  min-height: 352px;
+}
+.brand-hero .brand-wordmark {
+  @apply text-accent-deep;
+}
+.brand-hero .hero-copy h2 {
+  @apply mt-[20px];
+}
+.brand-hero .hero-copy p {
+  max-width: 400px;
+}
+.brand-hero-photo {
+  @apply absolute inset-y-0 right-0 z-0 overflow-hidden;
+  width: 60%;
+}
+.brand-hero-photo img {
+  @apply h-full w-full object-cover;
+}
+.brand-hero-insight {
+  @apply absolute bottom-[20px] right-[20px] z-[2] flex items-center gap-[11px] rounded-md border border-solid border-surface bg-glass py-[12px] pl-[12px] pr-[20px];
+  backdrop-filter: blur(14px);
+  box-shadow: 0 8px 22px var(--shadow-color);
+}
+.brand-hero-insight div > span {
+  @apply block text-[10px] text-text;
+}
+.brand-hero-insight strong {
+  @apply my-[3px] block text-[12px] font-[550] text-accent-deep;
+}
+.brand-hero-insight small {
+  @apply text-[10px] text-muted;
+}
+.brand-hero-insight small b {
+  @apply text-ink;
+}
+
+/* essence: a playful bubble with a colour dot peeking out behind it */
+.brand-hero-essence .brand-hero-photo {
+  width: 56%;
+  border-radius: 46% 0 0 54% / 62% 0 0 58%;
+}
+.brand-hero-essence .brand-hero-photo img {
+  object-position: 50% 32%;
+}
+.brand-hero-essence::before {
+  content: "";
+  @apply absolute;
+  z-index: -1;
+  right: 1%;
+  top: -14%;
+  width: 60%;
+  height: 128%;
+  border-radius: 50% 0 0 50%;
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+}
+
+/* Catrice: full-bleed editorial portrait that melts into the dark */
+.brand-hero-catrice {
+  background: var(--canvas);
+}
+.brand-hero-catrice .brand-hero-photo {
+  width: 68%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 42%);
+  mask-image: linear-gradient(90deg, transparent, #000 42%);
+}
+.brand-hero-catrice .brand-hero-photo img {
+  object-position: 50% 36%;
+}
+
+/* INAO: products on a soft lilac stage, framed by an arch */
+.brand-hero-inao {
+  background: linear-gradient(115deg, var(--hero-bg), var(--ai-soft));
+}
+.brand-hero-inao .brand-hero-photo {
+  width: 62%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%);
+  mask-image: linear-gradient(90deg, transparent, #000 34%);
+}
+.brand-hero-inao .brand-hero-photo img {
+  object-position: 50% 70%;
+}
+.brand-hero-inao .brand-hero-insight {
+  @apply bottom-auto top-[20px];
+}
+
+@media (min-width: 1600px) {
+  .brand-hero,
+  .brand-hero .hero-copy {
+    min-height: 370px;
+  }
+}
+@media (max-width: 800px) {
+  .brand-hero {
+    @apply flex flex-col;
+  }
+  .brand-hero .hero-copy {
+    width: 100%;
+    min-height: 0;
+  }
+  .brand-hero .brand-hero-photo {
+    position: relative;
+    order: 2;
+    width: 100%;
+    height: 230px;
+    border-radius: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .brand-hero-essence::before {
+    display: none;
+  }
+  .brand-hero .hero-copy {
+    padding-bottom: 24px;
+  }
+  .brand-hero .brand-hero-insight {
+    @apply bottom-[14px] right-[14px] top-auto;
+  }
+}

@@ -1,4 +1,5 @@
 "use client";
+import { featureFlags } from "@/config/feature-flags";
 import { Badge, Button, Card, Icon } from "@/components/ui";
 import { recommendedTheme, type ColorScheme } from "@/design-system/themes";
 import { themes } from "@/features/settings/config";
@@ -58,6 +59,14 @@ export function AppearanceSettings() {
               aria-label={`${t.name} — ${t.sector}. ${t.description}`}
               disabled={!has("settings")}
               onClick={() => {
+                if (featureFlags.cosnovaPresentation) {
+                  // Cosnova brands share one theme, so switching brands never changes it.
+                  transact((s) => {
+                    for (const brand of s.tenants) brand.theme = t.id;
+                  }, "settings");
+                  toast(`${t.name} is now the shared personality of every brand.`);
+                  return;
+                }
                 updateTenant({ theme: t.id });
                 toast(`${t.name} is now ${tenant.name}’s personality.`);
               }}

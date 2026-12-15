@@ -16,6 +16,7 @@ import { useImagery } from "@/lib/imagery";
 import { compact,money } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import Link from "next/link";
+import { BrandHero } from "./brand-hero";
 import type { CSSProperties } from "react";
 
 export function Dashboard() {
@@ -46,89 +47,97 @@ export function Dashboard() {
           </>
         }
       />
-      <div
-        className={`overview-hero ${imagery.heroImage ? "has-photo" : ""} ${story.heroDark ? `theme-${tenant.theme} scheme-dark` : ""}`}
-        style={
-          imagery.heroImage
-            ? ({ "--hero-photo": `url(${imagery.heroImage})` } as CSSProperties)
-            : undefined
-        }
-      >
-        {imagery.heroImage && (
-          <div className="hero-photo">
-            <img src={imagery.heroImage} alt={story.hero?.alt ?? ""} />
-          </div>
-        )}
-        <div className="hero-copy">
-          <div className="hero-kicker">
-            <span className="ai-symbol">
-              <Icon name="Sparkles" size={15} />
-            </span>{" "}
-            A LITTLE INTELLIGENCE. A LOT OF POSSIBILITY.
-          </div>
-          <h2>
-            Your next great campaign
-            <br />
-            starts with <em>a little insight.</em>
-          </h2>
-          <p>
-            Spot what’s growing. Find your people. Make something
-            <br className="desktop-br" /> that means something — with AI by your
-            side.
-          </p>
-          <ButtonLink variant="primary" href="/intelligence">
-            Explore your opportunities
-            <Icon name="ArrowUpRight" size={16} />
-          </ButtonLink>
-          <div className="hero-proof">
-            <span className="live-dot" />
-            {tenant.products.length
-              ? `${tenant.products.length} product signals for ${tenant.name}`
-              : `Your next chapter starts here, ${tenant.name}`}
-            <span>Updated today</span>
-          </div>
-        </div>
-        <div className="hero-art">
-          <div className="orb orb-one" />
-          <div className="orb orb-two" />
-          <div className="orb orb-three" />
-          <div className="orbit-line" />
-          <div className="floating-insight">
-            <span className="float-icon">
-              <Icon name="TrendingUp" size={21} />
-            </span>
-            <div>
-              <span>A trend worth your attention</span>
-              <strong>{story.trend}</strong>
-              <small>
-                <b>+{tenant.products[0]?.trend || 34}%</b> interest this month
-              </small>
+      {imagery.kit && imagery.heroImage ? (
+        <BrandHero
+          tenant={tenant}
+          kit={imagery.kit}
+          image={imagery.heroImage}
+        />
+      ) : (
+        <div
+          className={`overview-hero ${imagery.heroImage ? "has-photo" : ""} ${story.heroDark ? `theme-${tenant.theme} scheme-dark` : ""}`}
+          style={
+            imagery.heroImage
+              ? ({ "--hero-photo": `url(${imagery.heroImage})` } as CSSProperties)
+              : undefined
+          }
+        >
+          {imagery.heroImage && (
+            <div className="hero-photo">
+              <img src={imagery.heroImage} alt={story.hero?.alt ?? ""} />
             </div>
-            <svg width="76" height="40" viewBox="0 0 76 40">
-              <path
-                d="M0 35L10 30L20 33L30 20L40 24L50 12L60 17L76 3"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              />
-            </svg>
-          </div>
-          <div className="floating-match">
-            <div className="small-avatars">
-              <Avatar id="maya" size={30} />
-              <Avatar id="sofia" size={30} />
-              <Avatar id="emma" size={30} />
+          )}
+          <div className="hero-copy">
+            <div className="hero-kicker">
+              <span className="ai-symbol">
+                <Icon name="Sparkles" size={15} />
+              </span>{" "}
+              A LITTLE INTELLIGENCE. A LOT OF POSSIBILITY.
             </div>
-            <span>
-              Your people are out there.
+            <h2>
+              Your next great campaign
               <br />
-              <strong>Let’s find them.</strong>
-            </span>
-            <span className="match-star">✧</span>
+              starts with <em>a little insight.</em>
+            </h2>
+            <p>
+              Spot what’s growing. Find your people. Make something
+              <br className="desktop-br" /> that means something — with AI by your
+              side.
+            </p>
+            <ButtonLink variant="primary" href="/intelligence">
+              Explore your opportunities
+              <Icon name="ArrowUpRight" size={16} />
+            </ButtonLink>
+            <div className="hero-proof">
+              <span className="live-dot" />
+              {tenant.products.length
+                ? `${tenant.products.length} product signals for ${tenant.name}`
+                : `Your next chapter starts here, ${tenant.name}`}
+              <span>Updated today</span>
+            </div>
           </div>
-          <span className="art-cross">✧</span>
+          <div className="hero-art">
+            <div className="orb orb-one" />
+            <div className="orb orb-two" />
+            <div className="orb orb-three" />
+            <div className="orbit-line" />
+            <div className="floating-insight">
+              <span className="float-icon">
+                <Icon name="TrendingUp" size={21} />
+              </span>
+              <div>
+                <span>A trend worth your attention</span>
+                <strong>{story.trend}</strong>
+                <small>
+                  <b>+{tenant.products[0]?.trend || 34}%</b> interest this month
+                </small>
+              </div>
+              <svg width="76" height="40" viewBox="0 0 76 40">
+                <path
+                  d="M0 35L10 30L20 33L30 20L40 24L50 12L60 17L76 3"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                />
+              </svg>
+            </div>
+            <div className="floating-match">
+              <div className="small-avatars">
+                <Avatar id="maya" size={30} />
+                <Avatar id="sofia" size={30} />
+                <Avatar id="emma" size={30} />
+              </div>
+              <span>
+                Your people are out there.
+                <br />
+                <strong>Let’s find them.</strong>
+              </span>
+              <span className="match-star">✧</span>
+            </div>
+            <span className="art-cross">✧</span>
+          </div>
         </div>
-      </div>
+      )}
       <div className="metrics-grid">
         <Metric
           label="Active campaigns"

@@ -484,7 +484,7 @@ export function CampaignDetail({ id }: { id: string }) {
                   {cr.source === "lookup" ? `${cr.platform} · ${cr.country || "Location unavailable"} · ${cr.lookupEngagement === null ? "Engagement unavailable" : `${cr.lookupEngagement}% engagement`}` : `${cr.audience}% local audience · ${cr.engagement}% engagement · ${cr.quality}% authentic followers`}
                 </p>
                 <span>
-                  {cr.source === "lookup" ? "Live Creator Lookup profile · audience quality not supplied" : `${cr.category} storytelling that aligns with a real-life product routine.`}
+                  {cr.source === "lookup" ? "Real creator · audience quality to be confirmed" : `${cr.category} storytelling that aligns with a real-life product routine.`}
                 </span>
               </div>
               {cr.source === "lookup" ? <label className="lookup-fee">Agreed fee ({c.currency})<Input aria-label={`Agreed fee for ${cr.name}`} type="number" min="1" step="1" value={cr.fee || ""} onChange={(event) => { const fee = Number(event.target.value); updateTenant({ lookupCreators: (tenant.lookupCreators ?? []).map((item) => item.id === cr.id ? { ...item, fee: Number.isFinite(fee) && fee > 0 ? fee : 0 } : item) }, "campaigns"); }} /></label> : <strong>{money(cr.fee)}</strong>}

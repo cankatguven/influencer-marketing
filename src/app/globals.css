@@ -23,4 +23,6 @@
 @import "../features/intelligence/evidence.css" layer(components);
 @import "../styles/responsive/max-width-650px.css" layer(components);
 @import "../components/ui/controls.css" layer(components);
+@import "../components/brand/brand.css" layer(components);
+@import "../features/overview/brand-hero.css" layer(components);
 @import "../design-system/personality.css" layer(personality);

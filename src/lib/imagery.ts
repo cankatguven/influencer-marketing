@@ -1,6 +1,7 @@
 "use client";
 import type { Theme } from "@/design-system/themes";
 import type { Product } from "@/domain/types";
+import { brandImage, brandKit, brandProductImage, type BrandKit } from "@/lib/brand-kits";
 import { useStore } from "@/lib/store";
 
 type Story = {
@@ -76,6 +77,9 @@ const coverSlots: Record<string, number> = {
 const root = (theme: Theme) => `/images/personas/${theme}`;
 
 export function coverImage(theme: Theme, cover: string) {
+  // Cosnova presentation campaigns use their product id as the cover.
+  const brandCover = brandProductImage(cover, "cover");
+  if (brandCover) return brandCover;
   if (cover === "campaign-cosnova-blush") return "/images/products/cosnova-blush.jpg";
   return `${root(theme)}/cover-${coverSlots[cover] ?? 1}.jpg`;
 }
@@ -130,19 +134,35 @@ function poolFor(category: string) {
 
 /** Product photos follow the product itself, not the brand theme. */
 export function productImage(product: Pick<Product, "id" | "category">) {
+  const brandPhoto = brandProductImage(product.id);
+  if (brandPhoto) return brandPhoto;
   const pool = poolFor(product.category);
   const hash = [...product.id].reduce((n, c) => n + c.charCodeAt(0), 0);
   return `/images/products/${productPhotos[product.id] ?? pool[hash % pool.length]}.jpg`;
 }
 
+const ideaFrom = ({ trend, ideaTitle, ideaText, ideaTag, ideaAlt }: BrandKit) => ({
+  trend,
+  ideaTitle,
+  ideaText,
+  ideaTag,
+  ideaAlt,
+});
+
 export function useImagery() {
   const { tenant } = useStore();
   const theme = tenant.theme;
+  const kit = brandKit(tenant.id);
   const story = stories[theme];
   return {
-    story,
-    heroImage: story.hero ? `${root(theme)}/hero.jpg` : undefined,
-    ideaImage: `${root(theme)}/idea.jpg`,
+    kit,
+    story: { ...story, ...(kit && ideaFrom(kit)) },
+    heroImage: kit
+      ? brandImage(tenant.id, "hero")
+      : story.hero
+        ? `${root(theme)}/hero.jpg`
+        : undefined,
+    ideaImage: kit ? brandImage(tenant.id, "idea") : `${root(theme)}/idea.jpg`,
     cover: (cover: string) => coverImage(theme, cover),
     product: (id: string) => {
       const p = tenant.products.find((item) => item.id === id);

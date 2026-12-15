@@ -238,7 +238,7 @@ test("explicit search uses buffered 12-card batches; quota fallback stays in one
   }
   await page.locator(".discovery-sentinel").scrollIntoViewIfNeeded();
   await expect(page.locator(".discovery-notice")).toContainText(
-    "Live discovery is paused",
+    "Creator search is paused",
   );
   await expect(cards).toHaveCount(56);
   await expect(page.locator(".creators-grid")).toHaveCount(1);
@@ -250,7 +250,7 @@ test("explicit search uses buffered 12-card batches; quota fallback stays in one
       .evaluate((el) => el.previousElementSibling?.className),
   ).toBe("creators-grid");
   expect(requests.map((r) => r.offset)).toEqual([0, 10, 20, 30, 40]);
-  await page.getByRole("button", { name: "Try live again" }).click();
+  await page.getByRole("button", { name: "Try again" }).click();
   await expect(cards).toHaveCount(56);
   expect(requests).toHaveLength(5);
   await page.goto("/creators");
@@ -285,9 +285,9 @@ test("quota on explicit search falls back to local demo creators and prevents re
     .getByRole("button", { name: "Search creators", exact: true })
     .click();
   await expect(page.locator(".discovery-notice")).toContainText(
-    "Live discovery is paused",
+    "Creator search is paused",
   );
-  await page.getByRole("button", { name: "Try live again" }).click();
+  await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.locator(".creator-card")).toHaveCount(12);
   expect(requests).toBe(1);
   await page.locator(".workspace-switch").click();
@@ -436,9 +436,6 @@ test("toolbar and every filter tab send the selected filters in one request", as
     offset: 0,
   });
   await expect(page.getByRole("button", { name: /Filters\s*25/ })).toBeVisible();
-  await expect(page.locator(".discovery-source")).toContainText(
-    "audience 50%+ in Germany",
-  );
 });
 
 test("filter changes wait for search, show a pending hint, and each select can be cleared", async ({

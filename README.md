@@ -44,6 +44,18 @@ Sunum için aynı tarayıcı profilini ve aynı adresi (ör. `http://localhost:3
 Sağlayıcının günlük ücretsiz kotası 75 dönen profildir; 24 saatlik kayan pencere yerine **00:00 UTC / Türkiye saatiyle 03:00** yenilenir. Ücretli kullanım açıksa ücretsiz kota sonrası kredi harcanabilir. 200 test kredisi bulunması tek başına ücretli API kullanımının açık olduğu anlamına gelmez. Güncel kurallar için [Creator Lookup API dokümanı](https://creatorlookup.com/docs/api).
 
 
+## Feature flag'ler
+
+Tüm flag'ler tek dosyada: [`src/config/feature-flags.ts`](src/config/feature-flags.ts). Değeri `true` / `false` yapıp kaydetmek yeterlidir (canlı ortamda yeniden deploy gerekir).
+
+| Flag | `true` | `false` |
+| --- | --- | --- |
+| `cosnovaPresentation` | Sol üstte Cosnova logosu; marka menüsünde essence, Catrice ve INAO by essence. Üç marka aynı güzellik temasını paylaşır; her birinin kendi hero tasarımı, 4 ürünü ve 4 kampanyası vardır. | dubme logosu ile Aurelia, North Studio ve Cosnova'dan oluşan önceki marka sistemi. |
+
+Her mod verisini ayrı saklar (`dubme-workspace-cosnova-v1` / `dubme-workspace-v3`); geçiş yapmak diğer moddaki düzenlemeleri silmez. Cosnova modunun verisi `src/data/cosnova.ts`, logo ve metinleri `src/lib/brand-kits.ts`, görselleri `public/images/cosnova/` ve `public/brand/cosnova/` içindedir. Logolar ve ürün fotoğrafları markaların kendi sitelerinden alınmıştır (cosnova.com, essence.eu, catrice.eu, inao.eu); fiyat, trend, kampanya ve sonuçlar örnektir. `npm test`, açık olan moda ait testleri çalıştırır.
+
+Aşağıdaki senaryolar `cosnovaPresentation: false` iken geçerlidir.
+
 ## Sunuma hızlı başlangıç
 
 Arayüz İngilizcedir. Başlangıç tarihi, karşılaştırılabilir bir sunum senaryosu için **25 Kasım 2026** olarak sabitlenmiştir. İşlem kayıtları gerçek işlem zamanını kullanır.

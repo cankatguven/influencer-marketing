@@ -50,7 +50,7 @@ export async function callProvider(
       error: {
         status: 503,
         code: "not_configured",
-        error: "Creator Lookup is not configured.",
+        error: "Creator data is not set up yet.",
       },
     };
   try {
@@ -88,10 +88,10 @@ export async function callProvider(
         error:
           messages[response.status] ||
           (response.status === 429
-            ? "Creator Lookup is busy. Please try again shortly."
+            ? "Creator data is busy. Please try again shortly."
             : response.status === 402
-              ? "There are not enough Creator Lookup credits for this."
-              : "Creator Lookup could not complete this request."),
+              ? "There are not enough credits for this."
+              : "This request could not be completed."),
         retryAt:
           retrySeconds > 0 ? Date.now() + retrySeconds * 1000 : undefined,
       },
@@ -102,7 +102,7 @@ export async function callProvider(
       error: {
         status: 502,
         code: "unavailable",
-        error: "Could not reach Creator Lookup.",
+        error: "Creator data could not be reached.",
       },
     };
   }

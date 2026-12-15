@@ -4,10 +4,15 @@ import { Input } from "@/components/ui";
 
 import { Avatar,Badge,Button,Icon,Modal } from "@/components/ui";
 import { BrandMark } from "@/components/brand/brand-mark";
+import { BrandWordmark } from "@/components/brand/brand-wordmark";
+import { ClientMark } from "@/components/brand/client-mark";
+import { featureFlags } from "@/config/feature-flags";
+import { brandKit } from "@/lib/brand-kits";
 import { TenantLogo } from "@/components/brand/tenant-logo";
 import { memberPhoto } from "@/lib/avatars";
 import { useResolvedScheme } from "@/design-system/use-color-scheme";
 import { creatorDirectory } from "@/features/creators/creator-directory";
+import type { Tenant } from "@/domain/types";
 import { useStore } from "@/lib/store";
 import Link from "next/link";
 import { usePathname,useRouter } from "next/navigation";
@@ -23,9 +28,28 @@ const navigation = [
   { path: "/payments", label: "Payments", icon: "Wallet" },
   { path: "/agents", label: "AI studio", icon: "ChartNoAxesCombined" },
 ];
+/** A row in the workspace menu: the brand's own logo when it has one, otherwise icon and name. */
+function WorkspaceOption({ tenant }: { tenant: Tenant }) {
+  const kit = brandKit(tenant.id);
+  if (kit)
+    return (
+      <span className="brand-label">
+        <BrandWordmark wordmark={kit.wordmark} name={tenant.name} />
+        <small>{kit.tagline}</small>
+      </span>
+    );
+  return (
+    <>
+      <TenantLogo tenant={tenant} className={`theme-${tenant.theme}`} />
+      <span>{tenant.name}</span>
+    </>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const { state, tenant, campaigns, ready, transact, notice, reset, busy } =
     useStore();
+  const kit = brandKit(tenant.id);
   const creators = creatorDirectory(tenant);
   const path = usePathname();
   const router = useRouter();
@@ -113,26 +137,40 @@ export function AppShell({ children }: { children: ReactNode }) {
             />
           )}
           <aside className={`sidebar ${mobile ? "mobile-open" : ""}`}>
-            <BrandMark />
+            {featureFlags.cosnovaPresentation ? <ClientMark /> : <BrandMark />}
             <div className="workspace-switch-wrap">
               <button
-                className="workspace-switch"
+                className={`workspace-switch ${kit ? "brand-switch" : ""}`}
                 onClick={() => setWorkspaceMenu(!workspaceMenu)}
                 aria-expanded={workspaceMenu}
               >
-                <TenantLogo tenant={tenant} />
-                <span>
-                  <strong>{tenant.name}</strong>
-                  <small>Brand workspace</small>
-                </span>
+                {kit ? (
+                  <span className="brand-label">
+                    <BrandWordmark wordmark={kit.wordmark} name={tenant.name} />
+                    <small>{kit.tagline}</small>
+                  </span>
+                ) : (
+                  <>
+                    <TenantLogo tenant={tenant} />
+                    <span>
+                      <strong>{tenant.name}</strong>
+                      <small>Brand workspace</small>
+                    </span>
+                  </>
+                )}
                 <Icon name="ChevronsUpDown" size={15} />
               </button>
               {workspaceMenu && (
-                <div className="popover workspace-popover">
-                  <span className="popover-label">YOUR WORKSPACES</span>
+                <div
+                  className={`popover workspace-popover ${kit ? "brand-menu" : ""}`}
+                >
+                  <span className="popover-label">
+                    {kit ? "COSNOVA BRANDS" : "YOUR WORKSPACES"}
+                  </span>
                   {state.tenants.map((t) => (
                     <button
                       key={t.id}
+                      aria-current={tenant.id === t.id}
                       disabled={!!busy}
                       onClick={() => {
                         transact((s) => {
@@ -143,14 +181,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                         router.push("/");
                       }}
                     >
-                      <TenantLogo tenant={t} className={`theme-${t.theme}`} />
-                      <span>{t.name}</span>
+                      <WorkspaceOption tenant={t} />
                       {tenant.id === t.id && <Icon name="Check" size={16} />}
                     </button>
                   ))}
-                  <Link href="/onboarding">
-                    <Icon name="Plus" size={17} /> Create a workspace
-                  </Link>
+                  {!featureFlags.cosnovaPresentation && (
+                    <Link href="/onboarding">
+                      <Icon name="Plus" size={17} /> Create a workspace
+                    </Link>
+                  )}
                 </div>
               )}
             </div>
@@ -508,7 +547,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="demo-note">
           <Icon name="Info" size={17} />
           <p>
-            Demo profiles and AI outputs are illustrative. Creator Lookup profiles use saved or live provider data.
+            Demo profiles and AI outputs are illustrative. Profiles marked “Real creator” are based on public profile information.
             Messages, signatures, subscriptions and payouts stay inside this
             demo. Use the workspace and team menus to preview tenant isolation
             and permissions.
@@ -532,7 +571,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         open={resetConfirm}
         onClose={() => setResetConfirm(false)}
         title="Start with a clean workspace?"
-        description="This removes demo edits, new campaigns and workspaces in this browser. The original sample scenario will be restored. Saved discovery results remain available for your presentation."
+        description="This removes demo edits, new campaigns and workspaces in this browser. The original sample scenario will be restored. Creators you have already discovered remain available for your presentation."
       >
         <div className="dialog-actions">
           <Button variant="secondary" onClick={() => setResetConfirm(false)}>

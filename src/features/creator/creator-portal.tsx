@@ -1,4 +1,5 @@
 "use client";
+import { featureFlags } from "@/config/feature-flags";
 import { useQueryState, updateQuery } from "@/hooks/use-navigation-state";
 import { Card,Input,TabBar } from "@/components/ui";
 
@@ -13,6 +14,8 @@ import Link from "next/link";
 import { usePathname,useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CreatorTask } from "./creator-task";
+
+const cosnova = featureFlags.cosnovaPresentation;
 
 export function CreatorPortal() {
   const { state, transact, toast } = useStore();
@@ -69,10 +72,13 @@ export function CreatorPortal() {
       <header className="creator-header">
         <Link
           href="/creator"
-          className="brand brand-md creator-brand"
-          aria-label="dubme for creators"
+          className={`brand brand-md creator-brand ${cosnova ? "client-brand" : ""}`}
+          aria-label={cosnova ? "Cosnova for creators" : "dubme for creators"}
         >
-          <span className="brand-mark" aria-hidden="true" />
+          <span
+            className={cosnova ? "client-mark" : "brand-mark"}
+            aria-hidden="true"
+          />
           <span className="creator-brand-divider" />
           <small>For creators</small>
         </Link>

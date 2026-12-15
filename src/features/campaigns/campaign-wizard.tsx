@@ -36,6 +36,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useFlowNavigation } from "@/hooks/use-flow-navigation";
 import { useSessionState } from "@/hooks/use-session-state";
+import { brandProductImage } from "@/lib/brand-kits";
 import { updateQuery } from "@/hooks/use-navigation-state";
 
 export function CampaignWizard() {
@@ -166,7 +167,7 @@ export function CampaignWizard() {
       setError(
         !selected.length
           ? "Choose at least one creator."
-          : needsFee ? "Enter an agreed fee for each live creator." : "The estimated creator fees exceed your budget. Remove a creator or increase the budget.",
+          : needsFee ? "Enter an agreed fee for each real creator." : "The estimated creator fees exceed your budget. Remove a creator or increase the budget.",
       );
       return;
     }
@@ -204,7 +205,7 @@ export function CampaignWizard() {
       opportunity,
       selected,
       participants: [],
-      cover: "campaign-serum",
+      cover: brandProductImage(product.id) ? product.id : "campaign-serum",
       reach: 0,
       engagement: 0,
       briefApproved: !draft,
@@ -551,14 +552,14 @@ export function CampaignWizard() {
                       <div>
                         <strong>
                           {c.name}
-                          {c.source === "lookup" ? <Badge tone="green">Live</Badge> : <Badge tone="green">{c.match}% fit</Badge>}
+                          {c.source === "lookup" ? <Badge tone="green">Real creator</Badge> : <Badge tone="green">{c.match}% fit</Badge>}
                         </strong>
                         <span>
                           {c.country} · {compact(c.followers)} followers ·{" "}
                           {c.source === "lookup" ? c.lookupEngagement === null ? "Engagement unavailable" : `${c.lookupEngagement}% engagement` : `${c.engagement}% engagement`}
                         </span>
                         <small>
-                          {c.source === "lookup" ? "Audience quality and fee are not provided by search." : `${c.quality}% real audience. ${c.category} storytelling with a personal point of view.`}
+                          {c.source === "lookup" ? "Audience quality and fee are confirmed with the creator." : `${c.quality}% real audience. ${c.category} storytelling with a personal point of view.`}
                         </small>
                       </div>
                       {c.source === "lookup" ? <span className="lookup-fee">Agreed fee (EUR)<Input aria-label={`Agreed fee for ${c.name}`} type="number" min="1" step="1" value={c.fee || ""} onClick={(event) => event.stopPropagation()} onChange={(event) => { const fee = Number(event.target.value); updateTenant({ lookupCreators: (tenant.lookupCreators ?? []).map((item) => item.id === c.id ? { ...item, fee: Number.isFinite(fee) && fee > 0 ? fee : 0 } : item) }, "campaigns"); }} /></span> : <b>{money(c.fee)}</b>}
@@ -606,7 +607,7 @@ export function CampaignWizard() {
                     <div key={c.id}>
                       <Avatar id={c.source === "lookup" ? undefined : c.id} name={c.name} photo={c.photoUrl ?? undefined} size={38} />
                       <span>{c.name}</span>
-                      {c.source === "lookup" ? <Badge tone="green">Live</Badge> : <Badge tone="green">{c.match}% fit</Badge>}
+                      {c.source === "lookup" ? <Badge tone="green">Real creator</Badge> : <Badge tone="green">{c.match}% fit</Badge>}
                     </div>
                   ))}
               </div>

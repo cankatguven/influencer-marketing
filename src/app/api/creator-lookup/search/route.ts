@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     return json(
       {
         error:
-          "Live discovery is not configured. You can explore demo creators.",
+          "Creator search is not set up yet. You can explore demo creators.",
         code: "not_configured",
       },
       503,
@@ -111,13 +111,13 @@ export async function POST(request: Request) {
               (Number.isFinite(retrySeconds) ? retrySeconds : 60) * 1000
             : undefined;
       const errors: Record<number, string> = {
-        401: "Creator Lookup rejected the API key.",
+        401: "Creator search is not set up correctly.",
         402:
           code === "insufficient_credits"
-            ? "Live discovery is paused because the account has no remaining credits. Saved and demo profiles are available."
-            : "Today's live discovery allowance has been reached. Saved and demo profiles are available.",
-        403: "Creator Lookup API access is not enabled for this account.",
-        429: "Creator Lookup rate limit reached. Please try again shortly.",
+            ? "There are no search credits left. You can keep exploring the profiles shown."
+            : "Today's search limit has been reached. You can keep exploring the profiles shown.",
+        403: "Creator search is not enabled for this account.",
+        429: "Creator search is busy. Please try again shortly.",
       };
       return json(
         {
@@ -125,7 +125,7 @@ export async function POST(request: Request) {
           retryAt,
           error:
             errors[response.status] ||
-            "Live discovery is temporarily unavailable. Saved and demo profiles are available.",
+            "Creator search is temporarily unavailable. You can keep exploring the profiles shown.",
         },
         response.status >= 500 ? 502 : response.status,
       );
@@ -137,7 +137,7 @@ export async function POST(request: Request) {
       !Array.isArray((data as Record<string, unknown>).preview_creators)
     )
       return json(
-        { error: "Creator Lookup returned an unexpected response." },
+        { error: "Creator search returned an unexpected response." },
         502,
       );
     const result = data as Record<string, unknown>;
@@ -161,7 +161,7 @@ export async function POST(request: Request) {
     return json(
       {
         error:
-          "Could not reach live discovery. Saved and demo profiles are available.",
+          "Creator search could not be reached. You can keep exploring the profiles shown.",
         code: "unavailable",
       },
       502,

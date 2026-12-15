@@ -187,7 +187,7 @@ test("demo creators open a full profile without provider calls", async ({ page }
   });
   await page.goto("/creators/maya");
   await expect(page.getByRole("heading", { name: "Maya Chen", level: 1 })).toBeVisible();
-  await expect(page.getByText("Post insights are available for live Creator Lookup profiles.")).toBeVisible();
+  await expect(page.getByText("Post insights are available for real creators.")).toBeVisible();
   await expect(page.getByText("Demo creators are contacted through campaign invitations.")).toBeVisible();
   expect(calls).toBe(0);
 });

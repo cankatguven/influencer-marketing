@@ -2,6 +2,10 @@ import type { Creator, Tenant } from "@/domain/types";
 import type { LookupCreator } from "./creator-lookup-types";
 import { creators as demoCreators } from "@/lib/model";
 
+/** The one label that tells real people from the demo cast. Never name the data source in the UI. */
+export const creatorOrigin = (creator?: Pick<Creator, "source"> | null) =>
+  creator?.source === "lookup" ? "Real creator" : "Demo profile";
+
 export function creatorDirectory(tenant: Tenant): Creator[] {
   return [
     ...new Map(

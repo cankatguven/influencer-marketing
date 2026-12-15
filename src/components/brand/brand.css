@@ -1,0 +1,61 @@
+@reference "tailwindcss/theme.css";
+@reference "../../design-system/tailwind.css";
+/* Cosnova presentation: client logo, brand wordmarks and the brand menu. */
+.client-brand {
+  --client-color: #ac003e;
+  color: var(--client-color);
+}
+.scheme-dark .client-brand {
+  --client-color: var(--ink);
+}
+.client-mark {
+  @apply block shrink-0;
+  width: 135px;
+  height: 30px;
+  background-color: currentColor;
+  -webkit-mask: url("/brand/cosnova/cosnova.svg") left center / contain no-repeat;
+  mask: url("/brand/cosnova/cosnova.svg") left center / contain no-repeat;
+}
+.sidebar > .client-brand {
+  --sidebar-inset: 12px;
+}
+.creator-header .client-brand {
+  color: var(--client-color);
+  @apply gap-[16px];
+}
+.brand-wordmark {
+  @apply block shrink-0;
+  background-color: currentColor;
+  -webkit-mask: var(--wordmark) left center / contain no-repeat;
+  mask: var(--wordmark) left center / contain no-repeat;
+}
+
+/* Brand menu */
+.brand-switch {
+  /* Fixed height: switching brands must not move the navigation. */
+  @apply h-[68px] px-[13px] py-0;
+}
+.brand-switch .brand-label,
+.brand-menu .brand-label {
+  @apply flex min-w-0 flex-1 flex-col items-start justify-center gap-[5px] text-ink;
+}
+.brand-switch small,
+.brand-menu small {
+  @apply m-0 text-[10px] leading-[1.2] text-muted;
+}
+.brand-menu {
+  @apply right-0 min-w-0;
+  top: calc(100% + 6px);
+}
+.brand-menu button {
+  @apply h-[60px] px-[11px] py-0;
+}
+.brand-menu button + button {
+  @apply mt-[2px];
+}
+.brand-menu button[aria-current="true"] {
+  @apply bg-accent-light;
+}
+.brand-menu button > svg {
+  @apply shrink-0 text-accent-text;
+}

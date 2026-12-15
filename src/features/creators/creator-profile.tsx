@@ -452,7 +452,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
         <div className="profile-hero-body">
           <div className="profile-hero-badges">
             <Badge tone={isLive ? "green" : "neutral"}>
-              {isLive ? "Creator Lookup profile" : "Demo profile"}
+              {isLive ? "Real creator" : "Demo profile"}
             </Badge>
             {creator?.lookupVerified && (
               <Badge tone="neutral">
@@ -533,7 +533,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
             </header>
             {!ref ? (
               <p className="profile-muted">
-                Post insights are available for live Creator Lookup profiles.
+                Post insights are available for real creators.
               </p>
             ) : posts.state === "loading" || posts.state === "idle" ? (
               <div className="profile-posts">
@@ -610,7 +610,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
                 <summary>
                   <span>
                     <strong>Full stored profile</strong>
-                    <small>Every field Creator Lookup keeps for this creator</small>
+                    <small>Every detail available for this creator</small>
                   </span>
                   <Icon name="ChevronDown" size={16} />
                 </summary>
@@ -706,7 +706,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
               </>
             ) : (
               <>
-                <p className="profile-muted">Unlocking adds everything Creator Lookup knows:</p>
+                <p className="profile-muted">Unlocking adds the full profile:</p>
                 <ul className="profile-locked">
                   {lockedFields.map(([icon, label]) => (
                     <li key={label}>
@@ -717,8 +717,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
                   ))}
                 </ul>
                 <p className="profile-muted">
-                  Uses 1 credit, or none if this creator is already in your account. Unlocked
-                  details stay saved here.
+                  Uses 1 credit, or none if this creator is already unlocked.
                 </p>
                 {contact.state === "error" && (
                   <p className="profile-error" role="alert">
@@ -787,7 +786,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
             </dl>
             <p className="profile-muted profile-source">
               {isLive
-                ? "Public profile data from Creator Lookup. Collaboration fees are agreed with the creator."
+                ? "Based on public profile information. Collaboration fees are agreed with the creator."
                 : "An illustrative creator profile for this demo."}
             </p>
           </section>

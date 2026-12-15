@@ -1,5 +1,8 @@
+import { featureFlags } from "@/config/feature-flags";
 import { uid } from "@/lib/format";
-export const MEDIA_DATABASE = "dubme-media";
+export const MEDIA_DATABASE = featureFlags.cosnovaPresentation
+  ? "dubme-media-cosnova"
+  : "dubme-media";
 // Files uploaded before the dubme rename stay readable from the previous database.
 const LEGACY_MEDIA_DATABASE = "forma-media";
 export async function saveFile(file: File) {
@@ -57,5 +60,6 @@ export async function getFile(id: string): Promise<Blob | undefined> {
 
 export function clearMedia() {
   indexedDB.deleteDatabase(MEDIA_DATABASE);
-  indexedDB.deleteDatabase(LEGACY_MEDIA_DATABASE);
+  if (!featureFlags.cosnovaPresentation)
+    indexedDB.deleteDatabase(LEGACY_MEDIA_DATABASE);
 }
