@@ -7,6 +7,7 @@ import { money, stageLabel } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { matchingRequest, type MatchingResult } from "./creator-matching";
 import { useCreatorMatching } from "./use-creator-matching";
+import { CreatorFeedback } from "./creator-feedback";
 import { explainMatch, matchEvidence, matchPoints } from "./match-summary";
 
 /** Adds a suggestion and keeps its score with the campaign, so the reason stays visible later. */
@@ -82,6 +83,7 @@ export function CampaignCreatorDrawer({
           )
         )
       }
+      footer={creator && <CreatorFeedback key={creator.id} campaign={campaign} creator={creator} />}
     >
       {shortlisted && (
         <dl className="match-facts">

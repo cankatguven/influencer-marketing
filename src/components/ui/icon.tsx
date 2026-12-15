@@ -83,6 +83,8 @@ UsersRound,
 Wallet,
 X,
 Youtube,
+ThumbsDown,
+ThumbsUp,
 } from "lucide-react";
 const icons = {
   Hash,
@@ -156,6 +158,8 @@ const icons = {
   ImageIcon,
   LoaderCircle,
   AlertCircle,
+  ThumbsDown,
+  ThumbsUp,
   ArrowUp,
   Circle,
   BookOpen,

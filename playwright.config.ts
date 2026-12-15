@@ -8,6 +8,7 @@ export default defineConfig({
   testMatch: featureFlags.cosnovaPresentation
     ? [
         "access-gate.spec.ts",
+        "campaign-feedback.spec.ts",
         "cosnova.spec.ts",
         "creator-lookup-details.spec.ts",
         "creator-matching.spec.ts",

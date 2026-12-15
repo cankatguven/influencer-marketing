@@ -42,6 +42,7 @@ import { BriefDocument } from "./brief-document";
 import { CampaignOutreach } from "./campaign-outreach";
 import { PublicCampaign } from "./public-campaign";
 import { CampaignCreatorDrawer } from "./campaign-creator-drawer";
+import { CampaignWhy } from "./campaign-why";
 import { CampaignCreatorSuggestions } from "./campaign-creator-suggestions";
 
 export function CampaignDetail({ id }: { id: string }) {
@@ -696,10 +697,6 @@ export function CampaignDetail({ id }: { id: string }) {
                   : "The first results will appear once creators deliver their content. Product and market tags already connect each collaboration to this campaign."}
               </p>
               <div className="inline-group">
-                <Link href="/intelligence" className="text-link">
-                  Ask why it worked
-                  <Icon name="ArrowUpRight" size={15} />
-                </Link>
                 <Link href="/payments" className="text-link">
                   Review payments
                   <Icon name="ArrowUpRight" size={15} />
@@ -707,6 +704,7 @@ export function CampaignDetail({ id }: { id: string }) {
               </div>
             </AIResult>
           </Card>
+          <CampaignWhy campaign={c} />
         </>
       )}
       <CampaignCreatorDrawer

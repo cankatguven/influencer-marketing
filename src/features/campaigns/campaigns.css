@@ -622,6 +622,97 @@
   @apply m-0 text-right text-ink;
 }
 
+/* The team's own note at the end of the creator panel. */
+.creator-feedback-form {
+  @apply mt-[22px] pt-[22px];
+  border-top: 1px solid var(--line);
+}
+.creator-feedback-form h3 {
+  @apply text-[14px] text-ink;
+}
+.creator-feedback-form > p {
+  @apply mt-[5px] text-[12px] text-text;
+}
+.feedback-fit {
+  @apply flex flex-wrap gap-[8px] my-[13px];
+}
+.feedback-fit button {
+  @apply flex items-center gap-[7px] px-[13px] py-[8px] rounded-control text-[12px] text-text bg-surface;
+  border: 1px solid var(--line);
+}
+.feedback-fit button:hover:not(:disabled) {
+  @apply bg-surface-soft;
+}
+.feedback-fit button[aria-pressed="true"] {
+  @apply text-accent-text bg-accent-light;
+  border-color: var(--accent-border);
+}
+.creator-feedback-form textarea {
+  @apply w-full;
+}
+.creator-feedback-actions {
+  @apply flex items-center justify-between gap-[16px] mt-[11px];
+}
+.creator-feedback-actions small {
+  @apply text-[11px] text-text;
+}
+
+/* Questions about a campaign, below its results. */
+.why-panel {
+  @apply mt-[22px];
+}
+.why-panel .suggestion-chips button {
+  @apply text-[12px];
+}
+.why-panel .ask-input input {
+  @apply text-[13px];
+}
+.why-thread {
+  @apply grid gap-[26px] px-[23px] pb-[22px];
+}
+.why-thread article {
+  @apply grid gap-[13px];
+}
+.why-question {
+  @apply justify-self-end max-w-[80%] px-[14px] py-[9px] rounded-md text-[13px] leading-[1.5] text-ink bg-surface-soft;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.why-answer {
+  @apply max-w-[760px];
+}
+.why-answer > p {
+  @apply text-[14px] font-medium leading-[1.6] text-ink;
+  text-wrap: pretty;
+}
+.why-answer ul {
+  @apply grid gap-[12px] mt-[15px] mb-0 p-0 list-none;
+}
+.why-answer li {
+  @apply flex gap-[11px] text-[13px] leading-[1.6];
+}
+.why-answer li > svg {
+  @apply shrink-0 mt-[4px] text-muted;
+}
+.why-answer li.why-good > svg {
+  @apply text-success;
+}
+.why-answer li.why-bad > svg {
+  @apply text-amber;
+}
+.why-answer li strong {
+  @apply block font-semibold text-ink;
+}
+.why-answer li span {
+  @apply text-text;
+}
+.why-answer small {
+  @apply block mt-[15px] text-[11px] leading-[1.6] text-text;
+}
+.why-loading {
+  @apply flex items-center gap-[9px] text-[13px] text-text;
+}
+
 /* AI matching in progress: the product reaches out to anonymous creators. */
 .matching-progress {
   --cycle: 6.4s;

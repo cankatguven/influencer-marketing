@@ -149,6 +149,13 @@ export type Campaign = {
   briefFile?: { name: string; fileId: string };
   /** Matching scores of shortlisted creators, as they were when each one was added. */
   matches?: Record<string, MatchDetails>;
+  /** The team's notes on single creators for this campaign, by creator id. */
+  creatorFeedback?: Record<string, CreatorFeedback>;
+};
+export type CreatorFeedback = {
+  note: string;
+  fit?: "good" | "poor";
+  savedAt: string;
 };
 /** How the matching service scored a creator. All scores and weights run from 0 to 1. */
 export type MatchDetails = {
