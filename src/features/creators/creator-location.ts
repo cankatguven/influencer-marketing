@@ -13,8 +13,14 @@ function bioCountry(bio: string) {
   );
   const [code] = codes;
   if (codes.size !== 1 || code === "EU" || code === "UN") return "";
-  const name = new Intl.DisplayNames("en", { type: "region" }).of(code);
-  return name && name !== code ? name : "";
+  const name = countryName(code);
+  return name !== code ? name : "";
+}
+
+/** Providers send "DE" for some creators and "Germany" for others. */
+export function countryName(value: string) {
+  if (!/^[A-Z]{2}$/.test(value)) return value;
+  return new Intl.DisplayNames("en", { type: "region" }).of(value) ?? value;
 }
 
 /**

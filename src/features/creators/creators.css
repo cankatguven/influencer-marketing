@@ -516,7 +516,8 @@ a.profile-post:hover { @apply border-accent-border; }
 .profile-stack { @apply grid gap-[4px] justify-items-end; }
 .profile-enriching { @apply flex items-center gap-[8px] mt-[14px] rounded-control bg-surface-soft px-[12px] py-[9px] text-[11px] text-text; }
 .profile-spin { animation: spin 1.2s linear infinite; }
-.profile-inline-action { @apply inline-flex items-center gap-[5px] mt-[14px] text-[11px]; }
+.profile-linked { @apply mt-[16px] pt-[14px]; border-top: 1px solid var(--line); }
+.profile-linked h3 { @apply mb-[4px] text-[11px] font-[550] text-ink; }
 .profile-locked { @apply grid gap-[2px] my-[12px]; }
 .profile-locked li { @apply flex items-center gap-[9px] py-[6px] text-[11px] text-text; }
 .profile-locked li svg:first-child { @apply text-muted; }

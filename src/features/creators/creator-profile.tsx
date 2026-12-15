@@ -1,6 +1,6 @@
 "use client";
 
-import { creatorLocation } from "@/features/creators/creator-location";
+import { countryName, creatorLocation } from "@/features/creators/creator-location";
 import { Badge, Button, Empty, Icon } from "@/components/ui";
 import { compact, type Creator } from "@/lib/model";
 import { useStore } from "@/lib/store";
@@ -146,16 +146,22 @@ function linkLabel(url: string) {
   }
 }
 
-/** What an unlock adds, shown before spending a credit. */
-const lockedFields: [string, string][] = [
-  ["Mail", "Email addresses"],
-  ["Phone", "Phone number"],
-  ["UserRound", "Full name and gender"],
-  ["MapPin", "City and region"],
-  ["Sparkles", "Niche and language"],
-  ["UsersRound", "Audience across platforms"],
-  ["Link2", "Linked accounts and links"],
-];
+/** The provider keeps adding details for about a minute after an unlock. */
+const RECHECK_AFTER = 60_000;
+/** Already shown as accounts, links and emails, or internal ids. */
+const REPEATED_FIELD = /^All (usernames|platform ids|profile links|profile emails)\b/i;
+
+/** Reads what an unlocked creator's record holds. Free; null when it is not ready. */
+const loadDetails = (id: string, ref: Ref, historyId: string) =>
+  once("details:" + id, () =>
+    post<LookupProfileDetails>("/api/creator-lookup/details", { ...ref, historyId }).then(
+      (data) => {
+        if (data.status !== "complete") return null;
+        saveDetails(id, data);
+        return data;
+      },
+    ),
+  ).catch(() => null);
 
 function PostCard({ item }: { item: LookupPost }) {
   const [broken, setBroken] = useState(false);
@@ -246,9 +252,9 @@ export function CreatorProfilePage({ id }: { id: string }) {
   const [posts, setPosts] = useState<Load<LookupPostsResult>>({ state: "idle" });
   const [analysis, setAnalysis] = useState<Load<LookupContentAnalysis>>({ state: "idle" });
   const [contact, setContact] = useState<Load<LookupContactResult>>({ state: "idle" });
-  const [details, setDetails] = useState<Load<Details>>({ state: "idle" });
+  const [full, setFull] = useState<Details | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const detailsTimer = useRef<number | undefined>(undefined);
+  const recheckTimer = useRef<number | undefined>(undefined);
   const mounted = useRef(true);
 
   const known = creatorDirectory(tenant).find((c) => c.id === id) ?? null;
@@ -256,33 +262,19 @@ export function CreatorProfilePage({ id }: { id: string }) {
   const isLive = !!ref && (creator?.source === "lookup" || !creator);
 
   /**
-   * Reads the enriched profile (free once unlocked). Enrichment can still be running
-   * right after an unlock, so a "processing" answer is retried a few times.
+   * One quiet second look once the provider has finished with a new unlock. It only
+   * adds what is new; nothing on the page waits for it.
    */
-  function requestDetails(historyId: string, delay = 0, attempt = 0) {
+  function recheckDetails(historyId: string, unlockedAt: number) {
     if (!ref) return;
-    window.clearTimeout(detailsTimer.current);
-    setDetails({ state: "loading" });
-    detailsTimer.current = window.setTimeout(() => {
-      post<LookupProfileDetails>("/api/creator-lookup/details", { ...ref, historyId })
-        .then((data) => {
-          if (!mounted.current) return;
-          if (data.status === "processing") {
-            if (attempt < 5) requestDetails(historyId, 30000, attempt + 1);
-            else
-              setDetails({
-                state: "error",
-                error: "The full profile is still being prepared. Please try again in a few minutes.",
-              });
-            return;
-          }
-          saveDetails(id, data);
-          setDetails({ state: "ready", data, savedAt: Date.now() });
-        })
-        .catch((cause: Failure) => {
-          if (mounted.current) setDetails({ state: "error", error: cause.error, code: cause.code });
-        });
-    }, delay);
+    window.clearTimeout(recheckTimer.current);
+    recheckTimer.current = window.setTimeout(
+      () =>
+        loadDetails(id, ref, historyId).then((data) => {
+          if (data && mounted.current) setFull(data);
+        }),
+      Math.max(0, unlockedAt + RECHECK_AFTER - Date.now()),
+    );
   }
 
   // Browser-only sources: saved discovery results and previously loaded profile data.
@@ -294,12 +286,19 @@ export function CreatorProfilePage({ id }: { id: string }) {
     if (cachedContact)
       setContact({ state: "ready", data: cachedContact, savedAt: cachedContact.savedAt });
     const cachedDetails = savedDetails(id);
-    if (cachedDetails?.data.status === "complete")
-      setDetails({ state: "ready", data: cachedDetails.data, savedAt: cachedDetails.savedAt });
-    else if (cachedContact?.historyId) requestDetails(cachedContact.historyId);
+    setFull(cachedDetails?.data.status === "complete" ? cachedDetails.data : null);
+    if (ref && cachedContact?.historyId) {
+      const { historyId, savedAt, enrichmentRunning } = cachedContact;
+      if (!cachedDetails)
+        loadDetails(id, ref, historyId).then((data) => {
+          if (data && mounted.current) setFull(data);
+        });
+      if (enrichmentRunning && (cachedDetails?.savedAt ?? 0) < savedAt + RECHECK_AFTER)
+        recheckDetails(historyId, savedAt);
+    }
     return () => {
       mounted.current = false;
-      window.clearTimeout(detailsTimer.current);
+      window.clearTimeout(recheckTimer.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
@@ -349,28 +348,31 @@ export function CreatorProfilePage({ id }: { id: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, postsSettled]);
 
-  function unlockContact() {
+  async function unlockContact() {
     if (!ref) return;
-    // Owned creators are looked up again for free, to recover the enrichment job id.
-    const owned = contact.state === "ready";
     setConfirming(false);
-    if (owned) setDetails({ state: "loading" });
-    else setContact({ state: "loading" });
-    post<LookupContactResult>("/api/creator-lookup/contact", ref)
-      .then((data) => {
-        saveContact(id, data);
-        setContact({ state: "ready", data, savedAt: Date.now() });
-        if (data.historyId) requestDetails(data.historyId, data.enrichmentRunning ? 40000 : 0);
-        if (!owned)
-          toast(
-            data.charged
-              ? "Contact details unlocked. 1 credit used."
-              : "Contact details unlocked. No credit was needed.",
-          );
-      })
-      .catch((cause: Failure) =>
-        (owned ? setDetails : setContact)({ state: "error", error: cause.error, code: cause.code }),
+    setContact({ state: "loading" });
+    try {
+      const data = await post<LookupContactResult>("/api/creator-lookup/contact", ref);
+      // Saved first: it is paid for, even if the page closes before the rest arrives.
+      saveContact(id, data);
+      const unlockedAt = Date.now();
+      // Everything appears at once, instead of rows changing after the unlock.
+      const record = data.historyId ? await loadDetails(id, ref, data.historyId) : null;
+      if (!mounted.current) return;
+      setFull(record);
+      setContact({ state: "ready", data, savedAt: unlockedAt });
+      if (data.historyId && data.enrichmentRunning) recheckDetails(data.historyId, unlockedAt);
+      toast(
+        data.charged
+          ? "Contact details unlocked. 1 credit used."
+          : "Contact details unlocked. No credit was needed.",
       );
+    } catch (cause) {
+      const failure = cause as Failure;
+      if (mounted.current)
+        setContact({ state: "error", error: failure.error, code: failure.code });
+    }
   }
 
   function keep(next: Partial<typeof tenant>) {
@@ -399,7 +401,6 @@ export function CreatorProfilePage({ id }: { id: string }) {
 
   const insight = analysis.state === "ready" ? analysis.data : null;
   const contactData = contact.state === "ready" ? contact.data : null;
-  const full = details.state === "ready" ? details.data : null;
   const metrics = posts.state === "ready" ? posts.data.metrics : null;
 
   const handle = creator?.handle ?? ref!.handle;
@@ -407,21 +408,23 @@ export function CreatorProfilePage({ id }: { id: string }) {
   const platform =
     creator?.platform ??
     { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube" }[ref!.platform];
-  const fullLocation = full
-    ? [full.city, full.state, full.country].filter(Boolean).join(", ")
+  const country = full?.country ?? contactData?.country;
+  const unlockedLocation = contactData
+    ? [full?.city, full?.state, country && countryName(country)].filter(Boolean).join(", ")
     : "";
   const location =
-    fullLocation ||
-    (creator ? [creator.city, creator.country].filter(Boolean).join(", ") : "") ||
-    insight?.profile?.location ||
-    contactData?.country ||
+    unlockedLocation ||
     (creator && creatorLocation(creator)) ||
+    insight?.profile?.location ||
     "";
   const bio = creator?.bio || insight?.profile?.bio;
   const followers = creator?.followers ?? insight?.profile?.followers ?? null;
   const fullName = full?.fullName ?? contactData?.fullName;
   const emails = full?.emails.length ? full.emails : contactData?.email ? [contactData.email] : [];
-  const totalAudience = full?.totalAudience ?? contactData?.totalAudience ?? null;
+  const audience = full?.totalAudience ?? contactData?.totalAudience ?? null;
+  // With one account this only repeats the followers above.
+  const totalAudience = audience != null && audience > (followers ?? 0) * 1.02 ? audience : null;
+  const extraFields = full?.fields.filter((field) => !REPEATED_FIELD.test(field.label)) ?? [];
   const band = insight?.followerBand;
   const shortlisted = tenant.shortlist.includes(id);
   const stats: [string, string][] = [
@@ -606,7 +609,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
             </section>
           )}
 
-          {full && full.fields.length > 0 && (
+          {extraFields.length > 0 && (
             <section className="profile-panel">
               <details className="profile-raw">
                 <summary>
@@ -617,7 +620,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
                   <Icon name="ChevronDown" size={16} />
                 </summary>
                 <dl className="profile-raw-grid">
-                  {full.fields.map((field, index) => (
+                  {extraFields.map((field, index) => (
                     <div key={field.label + index}>
                       <dt>{field.label}</dt>
                       <dd>{field.value}</dd>
@@ -644,7 +647,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
             ) : contactData ? (
               <>
                 <dl className="profile-facts">
-                  {fullName && <Fact label="Full name">{fullName}</Fact>}
+                  {fullName && fullName !== name && <Fact label="Full name">{fullName}</Fact>}
                   <Fact label={emails.length > 1 ? "Emails" : "Email"}>
                     {emails.length ? (
                       <span className="profile-stack">
@@ -663,70 +666,73 @@ export function CreatorProfilePage({ id }: { id: string }) {
                       <a href={`tel:${full.phone.replace(/[^\d+]/g, "")}`}>{full.phone}</a>
                     </Fact>
                   )}
+                  {unlockedLocation && <Fact label="Location">{unlockedLocation}</Fact>}
+                  {full?.niche && <Fact label="Niche">{full.niche}</Fact>}
+                  {full?.gender && <Fact label="Gender">{sentenceCase(full.gender)}</Fact>}
+                  {full?.language && <Fact label="Language">{languageName(full.language)}</Fact>}
+                  {totalAudience != null && (
+                    <Fact label="Audience, all platforms">{compact(totalAudience)}</Fact>
+                  )}
+                  {full?.totalReach != null && (
+                    <Fact label="Total reach">{compact(full.totalReach)}</Fact>
+                  )}
                 </dl>
-                {details.state === "loading" ? (
-                  <p className="profile-enriching" role="status">
-                    <Icon name="LoaderCircle" size={14} className="profile-spin" />
-                    Gathering the full profile. This usually takes under a minute.
-                  </p>
-                ) : details.state === "error" ? (
-                  <>
-                    <p className="profile-error" role="alert">
-                      {details.error}
-                    </p>
-                    <button
-                      type="button"
-                      className="text-link profile-inline-action"
-                      onClick={() =>
-                        contactData.historyId
-                          ? requestDetails(contactData.historyId)
-                          : unlockContact()
-                      }
-                    >
-                      <Icon name="RotateCcw" size={13} /> Try again
-                    </button>
-                  </>
-                ) : !full ? (
-                  <button
-                    type="button"
-                    className="text-link profile-inline-action"
-                    onClick={() =>
-                      contactData.historyId ? requestDetails(contactData.historyId) : unlockContact()
-                    }
-                  >
-                    <Icon name="RotateCcw" size={13} /> Load the full profile (no credit)
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="text-link profile-inline-action"
-                    onClick={() => contactData.historyId && requestDetails(contactData.historyId)}
-                  >
-                    <Icon name="RotateCcw" size={13} /> Refresh details
-                  </button>
+                {(otherAccounts.length > 0 || (full?.links.length ?? 0) > 0) && (
+                  <div className="profile-linked">
+                    <h3>Linked accounts</h3>
+                    <ul className="profile-links">
+                      {otherAccounts.map((account) => (
+                        <li key={account.platform + account.handle}>
+                          <Icon name={platformIcons[account.platform] ?? "Globe"} size={14} />
+                          <span>{platformName(account.platform)}</span>
+                          {account.url ? (
+                            <a href={account.url} target="_blank" rel="noopener noreferrer">
+                              @{account.handle}
+                            </a>
+                          ) : (
+                            <strong>@{account.handle}</strong>
+                          )}
+                        </li>
+                      ))}
+                      {full?.links.map((url) => (
+                        <li key={url}>
+                          <Icon name="Link2" size={14} />
+                          <a href={url} target="_blank" rel="noopener noreferrer">
+                            {linkLabel(url)}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
+                <p className="profile-muted profile-source">
+                  Everything public we found for this creator.
+                </p>
               </>
             ) : (
               <>
-                <p className="profile-muted">Unlocking adds the full profile:</p>
                 <ul className="profile-locked">
-                  {lockedFields.map(([icon, label]) => (
-                    <li key={label}>
-                      <Icon name={icon} size={14} />
-                      {label}
-                      <Icon name="Lock" size={12} />
-                    </li>
-                  ))}
+                  <li>
+                    <Icon name="Mail" size={14} />
+                    Email address
+                    <Icon name="Lock" size={12} />
+                  </li>
                 </ul>
                 <p className="profile-muted">
-                  Uses 1 credit, or none if this creator is already unlocked.
+                  Plus the country, phone and linked accounts when they are public. Uses 1
+                  credit, or none if this creator is already unlocked.
                 </p>
                 {contact.state === "error" && (
                   <p className="profile-error" role="alert">
                     {contact.error}
                   </p>
                 )}
-                {confirming ? (
+                {contact.state === "loading" ? (
+                  <p className="profile-enriching" role="status">
+                    <Icon name="LoaderCircle" size={14} className="profile-spin" />
+                    Getting the contact details. This takes a few seconds.
+                  </p>
+                ) : confirming ? (
                   <div className="profile-confirm">
                     <span>Use 1 credit?</span>
                     <Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>
@@ -741,13 +747,10 @@ export function CreatorProfilePage({ id }: { id: string }) {
                     variant="secondary"
                     className="full-width"
                     icon="Lock"
-                    disabled={
-                      contact.state === "loading" ||
-                      (contact.state === "error" && contact.code === "no_email")
-                    }
+                    disabled={contact.state === "error" && contact.code === "no_email"}
                     onClick={() => setConfirming(true)}
                   >
-                    {contact.state === "loading" ? "Unlocking…" : "Unlock full profile"}
+                    Unlock contact details
                   </Button>
                 )}
               </>
@@ -760,22 +763,13 @@ export function CreatorProfilePage({ id }: { id: string }) {
             </header>
             <dl className="profile-facts">
               <Fact label="Platform">{platform}</Fact>
-              {location && <Fact label="Location">{location}</Fact>}
-              {full?.niche && <Fact label="Niche">{full.niche}</Fact>}
-              {full?.gender && <Fact label="Gender">{sentenceCase(full.gender)}</Fact>}
-              {full?.language && <Fact label="Language">{languageName(full.language)}</Fact>}
+              {location && !unlockedLocation && <Fact label="Location">{location}</Fact>}
               {band && (
                 <Fact label="Size band">
                   {compact(band.min)}–{compact(band.max)}
                 </Fact>
               )}
               <Fact label="Platform verified">{creator ? verifiedLabel(creator) : "—"}</Fact>
-              {totalAudience != null && (
-                <Fact label="Audience, all platforms">{compact(totalAudience)}</Fact>
-              )}
-              {full?.totalReach != null && (
-                <Fact label="Total reach">{compact(full.totalReach)}</Fact>
-              )}
               {metrics?.medianViews != null && (
                 <Fact label="Median views">{compact(metrics.medianViews)}</Fact>
               )}
@@ -792,37 +786,6 @@ export function CreatorProfilePage({ id }: { id: string }) {
                 : "An illustrative creator profile for this demo."}
             </p>
           </section>
-
-          {full && (otherAccounts.length > 0 || full.links.length > 0) && (
-            <section className="profile-panel">
-              <header>
-                <h2>Linked accounts</h2>
-              </header>
-              <ul className="profile-links">
-                {otherAccounts.map((account) => (
-                  <li key={account.platform + account.handle}>
-                    <Icon name={platformIcons[account.platform] ?? "Globe"} size={14} />
-                    <span>{platformName(account.platform)}</span>
-                    {account.url ? (
-                      <a href={account.url} target="_blank" rel="noopener noreferrer">
-                        @{account.handle}
-                      </a>
-                    ) : (
-                      <strong>@{account.handle}</strong>
-                    )}
-                  </li>
-                ))}
-                {full.links.map((url) => (
-                  <li key={url}>
-                    <Icon name="Link2" size={14} />
-                    <a href={url} target="_blank" rel="noopener noreferrer">
-                      {linkLabel(url)}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
         </aside>
       </div>
     </div>

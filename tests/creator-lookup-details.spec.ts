@@ -103,3 +103,22 @@ test("missing or partial records degrade to empty values", () => {
     fields: [],
   });
 });
+
+test("links without a scheme are kept once, and account pages are not repeated", () => {
+  const details = profileDetails(
+    {
+      profile_url: "facebook.com/example",
+      raw_metadata: {
+        all_usernames: { youtube: "example" },
+        all_profile_links: [
+          "facebook.com/example",
+          "https://youtube.com/@example?si=abc",
+          "twitter.com/example",
+          "example.handle",
+        ],
+      },
+    },
+    null,
+  );
+  expect(details.links).toEqual(["https://facebook.com/example", "https://twitter.com/example"]);
+});

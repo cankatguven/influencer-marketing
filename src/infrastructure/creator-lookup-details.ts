@@ -57,10 +57,21 @@ function flatten(value: unknown, path: string[] = [], out: { label: string; valu
   return out;
 }
 
+/** Stored links often have no scheme: "facebook.com/example". */
+function withScheme(value: string) {
+  return /^([a-z0-9-]+\.)+[a-z]{2,}\//i.test(value) ? `https://${value}` : value;
+}
+
+/** The same page, whatever its "www", query or trailing slash. */
+function page(url: string) {
+  const { hostname, pathname } = new URL(url);
+  return (hostname.replace(/^www\./, "") + pathname.replace(/\/$/, "")).toLowerCase();
+}
+
 function collectLinks(value: unknown, out = new Set<string>(), depth = 0) {
   if (depth > 5 || out.size >= 8 || value == null) return out;
   if (typeof value === "string") {
-    const url = safeUrl(value.trim());
+    const url = safeUrl(withScheme(value.trim()));
     if (url && !/cdn|\.(jpe?g|png|webp|gif|mp4|heic)(\?|$)/i.test(url)) out.add(url);
   } else if (Array.isArray(value)) value.forEach((item) => collectLinks(item, out, depth + 1));
   else if (typeof value === "object")
@@ -118,7 +129,7 @@ export function profileDetails(
     ...(Array.isArray(row?.all_emails) ? row.all_emails.map(text) : []),
     text(entry?.primary_email),
   ].filter((email): email is string => !!email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
-  const accountUrls = new Set(accounts.map((account) => account.url));
+  const known = new Set(accounts.flatMap(({ url }) => (url ? [page(url)] : [])));
 
   return {
     status: "complete",
@@ -134,9 +145,11 @@ export function profileDetails(
     totalAudience: number(entry?.total_audience),
     totalReach: number(entry?.total_reach),
     accounts,
-    links: [...collectLinks(metadata)].filter(
-      (url) => !accountUrls.has(url) && !SOURCE_NAME.test(url),
-    ),
+    links: [...collectLinks([row?.profile_url, metadata])].filter((url) => {
+      const repeated = known.has(page(url)) || SOURCE_NAME.test(url);
+      known.add(page(url));
+      return !repeated;
+    }),
     fields: flatten(metadata).filter(
       (field) => !SOURCE_NAME.test(field.label) && !SOURCE_NAME.test(field.value),
     ),

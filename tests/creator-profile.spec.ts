@@ -63,6 +63,7 @@ const details = {
   fields: [
     { label: "Stats · Tiktok · Followers", value: "21000" },
     { label: "Bio link", value: "https://sample.example/shop" },
+    { label: "All platform ids · Tiktok", value: "6943656953722782725" },
   ],
 };
 
@@ -128,15 +129,15 @@ test("full profile: posts, content signals, and a paid unlock that fills in the 
   await expect(signals.getByText("barrier repair")).toBeVisible();
   await expect(page.locator(".profile-facts")).toContainText("20K–100K");
 
-  // Locked view lists what an unlock adds, and asks before spending a credit.
-  await expect(page.locator(".profile-locked li")).toHaveCount(7);
-  await page.getByRole("button", { name: "Unlock full profile" }).click();
+  // Locked view promises only what is certain, and asks before spending a credit.
+  await expect(page.locator(".profile-locked li")).toHaveText(["Email address"]);
+  await page.getByRole("button", { name: "Unlock contact details" }).click();
   expect(calls.contact).toBe(0);
   await expect(page.getByText("Use 1 credit?")).toBeVisible();
   await page.screenshot({ path: "/private/tmp/dubme-profile-locked.png", fullPage: true });
   await page.getByRole("button", { name: "Unlock", exact: true }).click();
 
-  // The unlock is followed by the free enriched profile.
+  // Everything the unlock brought appears together.
   await expect(page.getByRole("link", { name: "collabs@example.com" })).toBeVisible();
   await expect(page.getByRole("link", { name: "sam@example.com" })).toBeVisible();
   await expect(page.getByRole("link", { name: "+44 20 7946 0000" })).toHaveAttribute("href", "tel:+442079460000");
@@ -154,6 +155,7 @@ test("full profile: posts, content signals, and a paid unlock that fills in the 
   await expect(page.locator(".profile-links")).not.toContainText("@sample.0");
   await page.getByText("Full stored profile").click();
   await expect(page.locator(".profile-raw-grid")).toContainText("Stats · Tiktok · Followers");
+  await expect(page.locator(".profile-raw-grid")).not.toContainText("platform ids");
   await page.screenshot({ path: "/private/tmp/dubme-profile-full.png", fullPage: true });
   expect(calls).toMatchObject({ contact: 1, details: 1 });
 
@@ -190,4 +192,52 @@ test("demo creators open a full profile without provider calls", async ({ page }
   await expect(page.getByText("Post insights are available for real creators.")).toBeVisible();
   await expect(page.getByText("Demo creators are contacted through campaign invitations.")).toBeVisible();
   expect(calls).toBe(0);
+});
+
+test("an unlock with little public data opens at once, without empty promises", async ({ page }) => {
+  await page.clock.install();
+  let checks = 0;
+  const sparse = {
+    ...details,
+    fullName: "Sample Creator",
+    emails: ["sam@example.com"],
+    phone: null, gender: null, language: null, city: null, state: null, niche: null,
+    country: "DE",
+    totalAudience: null, totalReach: null,
+    accounts: [details.accounts[0]],
+    links: [],
+    fields: [{ label: "All usernames · Instagram", value: "sample.0" }],
+  };
+  await page.route("**/api/creator-lookup/posts", (route) => route.fulfill({ json: posts }));
+  await page.route("**/api/creator-lookup/analysis", (route) => route.fulfill({ json: analysis }));
+  await page.route("**/api/creator-lookup/contact", (route) =>
+    route.fulfill({
+      json: {
+        fullName: "Sample Creator", email: "sam@example.com", totalAudience: 42000, country: "DE",
+        charged: true, alreadyOwned: false, historyId, enrichmentRunning: true,
+      },
+    }),
+  );
+  await page.route("**/api/creator-lookup/details", (route) => {
+    checks++;
+    return route.fulfill({ json: checks === 1 ? sparse : { ...sparse, phone: "+49 30 000000" } });
+  });
+  await page.goto("/creators/instagram%3Asample.0");
+  await page.getByRole("button", { name: "Unlock contact details" }).click();
+  await page.getByRole("button", { name: "Unlock", exact: true }).click();
+
+  const side = page.locator(".profile-side");
+  await expect(side.getByRole("link", { name: "sam@example.com" })).toBeVisible();
+  await expect(side).toContainText("Germany");
+  await expect(side.getByText(/Gathering|Getting the contact/)).toHaveCount(0);
+  await expect(side.getByText(/Phone|Niche|Linked accounts/)).toHaveCount(0);
+  await expect(page.getByText("Full stored profile")).toHaveCount(0);
+  expect(checks).toBe(1);
+
+  // One quiet second look adds what the provider found in the meantime.
+  await page.clock.fastForward(61_000);
+  await expect(side.getByRole("link", { name: "+49 30 000000" })).toBeVisible();
+  expect(checks).toBe(2);
+  await page.clock.fastForward(300_000);
+  expect(checks).toBe(2);
 });

@@ -16,6 +16,7 @@ import {
 /** Unlocked creators are also collected in this Creator Lookup list. */
 const LIST_NAME = "dubme unlocked creators";
 const LIST_PAGES = 5;
+const LIST_WAIT = 3000;
 
 /** Finds this creator in the dubme list, which carries phone, gender and language. */
 async function listEntry(historyId: string, platform: string, handle: string) {
@@ -58,7 +59,11 @@ export async function POST(request: Request) {
     return json({ status: "processing" });
 
   const row = historyRow(history.data.creators, ref);
-  const entry = await listEntry(historyId, ref.platform, ref.handle).catch(() => null);
+  // The list is an extra; a slow or failing one must not hold back the details.
+  const entry = await Promise.race([
+    listEntry(historyId, ref.platform, ref.handle).catch(() => null),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), LIST_WAIT)),
+  ]);
 
   return json(profileDetails(row, entry));
 }
