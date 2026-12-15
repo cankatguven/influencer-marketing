@@ -10,14 +10,11 @@
 }
 .client-mark {
   @apply block shrink-0;
-  width: 135px;
-  height: 30px;
+  width: 122px;
+  height: 27px;
   background-color: currentColor;
   -webkit-mask: url("/brand/cosnova/cosnova.svg") left center / contain no-repeat;
   mask: url("/brand/cosnova/cosnova.svg") left center / contain no-repeat;
-}
-.sidebar > .client-brand {
-  --sidebar-inset: 12px;
 }
 .creator-header .client-brand {
   color: var(--client-color);
@@ -30,32 +27,143 @@
   mask: var(--wordmark) left center / contain no-repeat;
 }
 
-/* Brand menu */
+/* Sidebar header: one band with the top bar, and one left edge (logo, brand icon, nav icons). */
+.client-sidebar {
+  --header-height: 68px; /* same as .topbar */
+  --nav-inset: 14px; /* same as .nav-item padding */
+}
+.sidebar.client-sidebar {
+  @apply pt-0;
+}
+.client-sidebar::before {
+  @apply box-border;
+  height: var(--header-height);
+  background: none;
+  border-bottom: 1px solid var(--line);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.client-sidebar > .client-brand {
+  @apply mx-0 mt-0 mb-[14px] rounded-none;
+  height: var(--header-height);
+  padding-inline: var(--nav-inset);
+  transition: opacity 160ms ease;
+}
+.client-sidebar > .client-brand:hover {
+  @apply bg-transparent;
+  opacity: 0.78;
+}
+.client-sidebar > .client-brand:focus-visible {
+  outline-offset: -6px;
+}
+.client-sidebar .workspace-switch-wrap {
+  @apply mx-0 mb-[20px];
+}
+
+/* Brand switch and menu */
+.brand-option {
+  @apply flex min-w-0 flex-1 items-center gap-[11px];
+}
+.brand-tile {
+  @apply relative block h-[32px] w-[32px] shrink-0 overflow-hidden rounded-[9px];
+}
+.brand-tile img {
+  @apply block h-full w-full object-cover;
+}
+/* Hairline so the white tile holds on light surfaces and the black one on dark. */
+.brand-tile::after {
+  content: "";
+  @apply absolute inset-0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 14%, transparent);
+}
+.brand-label {
+  @apply block min-w-0 flex-1;
+}
+.brand-option strong,
+.brand-option small {
+  @apply block overflow-hidden text-ellipsis whitespace-nowrap;
+}
+.brand-option strong {
+  @apply text-[12.5px] leading-[1.3] font-[600] text-ink;
+}
+.brand-option small {
+  @apply mt-[2px] text-[10px] leading-[1.3] text-muted;
+}
 .brand-switch {
-  /* Fixed height: switching brands must not move the navigation. */
-  @apply h-[68px] px-[13px] py-0;
+  @apply h-[54px] gap-[8px] bg-surface py-0;
+  padding-inline: calc(var(--nav-inset) - 1px) 10px;
+  transition: background-color 160ms ease, border-color 160ms ease;
 }
-.brand-switch .brand-label,
-.brand-menu .brand-label {
-  @apply flex min-w-0 flex-1 flex-col items-start justify-center gap-[5px] text-ink;
+.brand-switch:hover {
+  @apply bg-surface-soft;
 }
-.brand-switch small,
-.brand-menu small {
-  @apply m-0 text-[10px] leading-[1.2] text-muted;
+.brand-switch[aria-expanded="true"] {
+  @apply border-line-strong bg-surface-soft;
+}
+.brand-switch > svg {
+  @apply shrink-0 text-muted;
 }
 .brand-menu {
-  @apply right-0 min-w-0;
+  @apply right-0 min-w-0 p-[5px];
   top: calc(100% + 6px);
+  transform-origin: top;
+  animation: brand-menu-in 140ms ease-out;
+}
+@keyframes brand-menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+.brand-menu .popover-label {
+  @apply pt-[9px] pb-[7px];
+  padding-inline: calc(var(--nav-inset) - 6px);
 }
 .brand-menu button {
-  @apply h-[60px] px-[11px] py-0;
+  @apply h-[48px] gap-[8px] py-0;
+  padding-inline: calc(var(--nav-inset) - 6px) 8px;
 }
 .brand-menu button + button {
   @apply mt-[2px];
+}
+.brand-menu button:hover {
+  @apply bg-surface-muted;
 }
 .brand-menu button[aria-current="true"] {
   @apply bg-accent-light;
 }
 .brand-menu button > svg {
   @apply shrink-0 text-accent-text;
+}
+
+/* Skeleton takes the same places, so nothing moves when the workspace appears. */
+.client-sidebar .sk-brand {
+  @apply mb-[20px] h-[27px] w-[122px] rounded-xs;
+  margin-top: calc((var(--header-height) - 27px) / 2);
+  margin-inline: var(--nav-inset);
+}
+.client-sidebar .sk-switch {
+  @apply mb-[8px] h-[54px] rounded-sm;
+}
+
+@media (max-width: 1050px) {
+  .client-sidebar {
+    --nav-inset: 11px;
+  }
+  .client-sidebar .brand-option {
+    @apply gap-[9px];
+  }
+}
+@media (max-width: 800px) {
+  .client-sidebar {
+    --header-height: 62px;
+  }
+}
+@media (max-width: 600px) {
+  .client-sidebar {
+    --header-height: 59px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-menu {
+    animation: none;
+  }
 }

@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test";
 
 // Runs while featureFlags.cosnovaPresentation is true (see playwright.config.ts).
 const brands = [
-  { id: "essence", name: "essence", title: "Make beauty fun." },
-  { id: "catrice", name: "Catrice", title: "Own your magic." },
-  { id: "inao", name: "INAO by essence", title: "Feel good first." },
+  { id: "essence", option: "essence Make beauty fun", title: "Make beauty fun." },
+  { id: "catrice", option: "Catrice Own your magic", title: "Own your magic." },
+  { id: "inao", option: "INAO by essence", title: "Feel good first." },
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -26,8 +26,9 @@ test("each brand has its own hero, products and campaigns in one shared theme", 
     await menu.click();
     const options = page.locator(".workspace-popover button");
     await expect(options).toHaveCount(3);
-    await options
-      .filter({ has: page.getByRole("img", { name: brand.name, exact: true }) })
+    await page
+      .locator(".workspace-popover")
+      .getByRole("button", { name: brand.option, exact: true })
       .click();
     await expect(page.locator(".app")).toHaveClass(/theme-ritual/);
     await expect(
@@ -165,4 +166,21 @@ test("found creators are labelled as real without naming the data source or the 
   await page.goto("/creators/" + encodeURIComponent("instagram:sample.one"));
   await expect(main.getByText("Real creator", { exact: true })).toBeVisible();
   await clean();
+});
+
+test("the brand menu closes with Escape and with a click outside", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const brandSwitch = page.locator(".workspace-switch");
+  const menu = page.locator(".workspace-popover");
+  await brandSwitch.click();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(brandSwitch).toBeFocused();
+  await brandSwitch.click();
+  await expect(menu).toBeVisible();
+  await page.locator(".topbar").click({ position: { x: 300, y: 5 } });
+  await expect(menu).toHaveCount(0);
 });

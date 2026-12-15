@@ -4,7 +4,8 @@ import { featureFlags } from "@/config/feature-flags";
 export type BrandKit = {
   /** Single-colour artwork used as a mask, so it follows the text colour in light and dark. */
   wordmark: { src: string; width: number; height: number };
-  tagline: string;
+  /** Short name and line for the sidebar; both must fit its narrowest width. */
+  label: { name: string; line: string };
   hero: {
     alt: string;
     title: [string, string];
@@ -22,7 +23,7 @@ export type BrandKit = {
 const kits: Record<string, BrandKit> = {
   essence: {
     wordmark: { src: "/brand/cosnova/essence.svg", width: 103, height: 19 },
-    tagline: "Make beauty fun",
+    label: { name: "essence", line: "Make beauty fun" },
     hero: {
       alt: "Two friends blowing kisses in front of a pink wall",
       title: ["Make beauty fun.", "Make it together."],
@@ -37,7 +38,7 @@ const kits: Record<string, BrandKit> = {
   },
   catrice: {
     wordmark: { src: "/brand/cosnova/catrice.png", width: 104, height: 16 },
-    tagline: "Own your magic",
+    label: { name: "Catrice", line: "Own your magic" },
     hero: {
       alt: "Three models with statement makeup against a stone wall",
       title: ["Own your magic.", "Every facet of it."],
@@ -53,7 +54,7 @@ const kits: Record<string, BrandKit> = {
   },
   inao: {
     wordmark: { src: "/brand/cosnova/inao.png", width: 52, height: 29 },
-    tagline: "Inner & outer beauty",
+    label: { name: "INAO", line: "by essence" },
     hero: {
       alt: "Colourful INAO serums and a cream on lilac steps",
       title: ["Feel good first.", "Glow from within."],

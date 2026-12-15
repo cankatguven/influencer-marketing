@@ -4,7 +4,7 @@ import { Input } from "@/components/ui";
 
 import { Avatar,Badge,Button,Icon,Modal } from "@/components/ui";
 import { BrandMark } from "@/components/brand/brand-mark";
-import { BrandWordmark } from "@/components/brand/brand-wordmark";
+import { BrandOption } from "@/components/brand/brand-option";
 import { ClientMark } from "@/components/brand/client-mark";
 import { featureFlags } from "@/config/feature-flags";
 import { brandKit } from "@/lib/brand-kits";
@@ -16,7 +16,7 @@ import type { Tenant } from "@/domain/types";
 import { useStore } from "@/lib/store";
 import Link from "next/link";
 import { usePathname,useRouter } from "next/navigation";
-import { useEffect,useState,type ReactNode } from "react";
+import { useEffect,useRef,useState,type ReactNode } from "react";
 const navigation = [
   { path: "/", label: "Overview", icon: "LayoutDashboard" },
   { path: "/intelligence", label: "Intelligence", icon: "Sparkles" },
@@ -28,16 +28,10 @@ const navigation = [
   { path: "/payments", label: "Payments", icon: "Wallet" },
   { path: "/agents", label: "AI studio", icon: "ChartNoAxesCombined" },
 ];
-/** A row in the workspace menu: the brand's own logo when it has one, otherwise icon and name. */
+/** A row in the workspace menu. */
 function WorkspaceOption({ tenant }: { tenant: Tenant }) {
   const kit = brandKit(tenant.id);
-  if (kit)
-    return (
-      <span className="brand-label">
-        <BrandWordmark wordmark={kit.wordmark} name={tenant.name} />
-        <small>{kit.tagline}</small>
-      </span>
-    );
+  if (kit) return <BrandOption id={tenant.id} label={kit.label} />;
   return (
     <>
       <TenantLogo tenant={tenant} className={`theme-${tenant.theme}`} />
@@ -54,6 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   const [workspaceMenu, setWorkspaceMenu] = useState(false);
+  const workspaceSwitch = useRef<HTMLDivElement>(null);
   const [mobile, setMobile] = useState(false);
   const [guide, setGuide] = useState(false);
   const [search, setSearch] = useState(false);
@@ -84,6 +79,24 @@ export function AppShell({ children }: { children: ReactNode }) {
     window.addEventListener("keydown", listener);
     return () => window.removeEventListener("keydown", listener);
   }, []);
+  useEffect(() => {
+    if (!workspaceMenu) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!workspaceSwitch.current?.contains(e.target as Node))
+        setWorkspaceMenu(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setWorkspaceMenu(false);
+      workspaceSwitch.current?.querySelector("button")?.focus();
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [workspaceMenu]);
   useEffect(() => {
     if (!ready) return;
     if (
@@ -136,19 +149,18 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => setMobile(false)}
             />
           )}
-          <aside className={`sidebar ${mobile ? "mobile-open" : ""}`}>
+          <aside
+            className={`sidebar ${featureFlags.cosnovaPresentation ? "client-sidebar" : ""} ${mobile ? "mobile-open" : ""}`}
+          >
             {featureFlags.cosnovaPresentation ? <ClientMark /> : <BrandMark />}
-            <div className="workspace-switch-wrap">
+            <div className="workspace-switch-wrap" ref={workspaceSwitch}>
               <button
                 className={`workspace-switch ${kit ? "brand-switch" : ""}`}
                 onClick={() => setWorkspaceMenu(!workspaceMenu)}
                 aria-expanded={workspaceMenu}
               >
                 {kit ? (
-                  <span className="brand-label">
-                    <BrandWordmark wordmark={kit.wordmark} name={tenant.name} />
-                    <small>{kit.tagline}</small>
-                  </span>
+                  <BrandOption id={tenant.id} label={kit.label} />
                 ) : (
                   <>
                     <TenantLogo tenant={tenant} />
