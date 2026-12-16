@@ -898,6 +898,9 @@
 .creator-assistant-answer .is-avoid svg {
   color: var(--danger);
 }
+.creator-assistant-answer .is-look svg {
+  color: var(--ai);
+}
 .creator-assistant-answer ol {
   counter-reset: step;
 }
@@ -907,6 +910,43 @@
 .creator-assistant-answer ol li::before {
   @apply grid place-items-center shrink-0 w-[21px] h-[21px] rounded-full bg-ai-soft text-ai text-[11px] font-[600];
   content: counter(step);
+}
+.creator-assistant-answer .creator-assistant-points li {
+  @apply gap-[12px] py-[9px];
+}
+.creator-assistant-answer .creator-assistant-points li + li {
+  border-top: 1px solid var(--line);
+}
+.creator-assistant-points .is-fix svg {
+  color: var(--amber);
+}
+.creator-assistant-points .is-idea svg {
+  color: var(--ai);
+}
+.creator-assistant-points b {
+  @apply block text-[13px] font-[600] text-ink;
+}
+.creator-assistant-points span {
+  @apply text-[13px] leading-[1.55] text-text;
+}
+/* The same question field as on the brand's results page. */
+.creator-assistant-ask {
+  @apply flex items-center gap-[9px] mt-[12px] py-[5px] pr-[6px] pl-[14px] border border-solid border-ai-border rounded-control;
+}
+.creator-assistant-ask:focus-within {
+  border-color: var(--ai);
+}
+.creator-assistant-ask input {
+  @apply flex-1 min-w-0 w-full py-[6px] px-0 border-0 bg-transparent text-[13px];
+  box-shadow: none;
+  outline: none;
+}
+.creator-assistant-ask button {
+  @apply grid place-items-center shrink-0 w-[32px] h-[32px] border-0 rounded-sm bg-ai text-on-ai cursor-pointer;
+  transition: opacity 0.15s ease;
+}
+.creator-assistant-ask button:disabled {
+  @apply opacity-40 cursor-default;
 }
 .creator-assistant-line {
   @apply flex items-center justify-between gap-[16px] mt-[10px] py-[11px] px-[14px] rounded-sm bg-ai-light;

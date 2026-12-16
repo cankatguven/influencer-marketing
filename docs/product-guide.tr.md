@@ -261,7 +261,7 @@ Alternatif olarak **Not this time** ile davet reddedilebilir. Ana sunumu tamamla
 
 **Help me get started** ile örnek senaryo üretin. Metni inceleyin; **Check my script** ile kontrol çalıştırın. Ürün adı, reklam açıklaması, yönlendirme ve iddialarla ilgili sonuçları gösterin. Taslak, kampanyanın brief’inden üretilir.
 
-Altta duran **AI assistant**, davetten ödemeye kadar her adımda o adıma uygun sorular sunar. Örneğin **Give me an opening line** seçip **Use this** ile açılışı senaryoya ekleyin. Cevaplar kampanyanın brief’inden ve koşullarından gelir; canlı bir dil modeli kullanılmaz. Gönderilen senaryo, marka incelerken sayfanın ortasında okunabilir.
+Altta duran **AI assistant**, davetten ödemeye kadar her adımda o adıma uygun sorular sunar. Örneğin **Give me an opening line** seçip **Use this** ile açılışı senaryoya ekleyin. **Give me feedback on my script** açılışı, reklam etiketini, ürün adını, dili ve süreyi tek tek değerlendirir; **Give me feedback on my content** yüklenen dosyanın ölçüsünü ve süresini brief ile karşılaştırır, görüntünün içeriğini değerlendirmez. Alttaki kutuya serbest soru da yazılabilir. Cevaplar kampanyanın brief’inden ve koşullarından gelir; canlı bir dil modeli kullanılmaz. Gönderilen senaryo, marka incelerken sayfanın ortasında okunabilir.
 
 **Send for brand review** ile markaya gönderin.
 

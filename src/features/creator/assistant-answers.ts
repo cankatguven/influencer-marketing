@@ -2,6 +2,7 @@ import type { Campaign, Participation, Stage } from "@/domain/types";
 import { reviewScript } from "@/domain/workflow";
 import { money } from "@/lib/format";
 import { briefDay, creatorBriefFor } from "./creator-brief";
+import { contentFeedback, scriptFeedback, type ContentFile } from "./creator-feedback";
 
 /**
  * What the assistant can say at each step. Every answer is put together from this
@@ -11,13 +12,16 @@ import { briefDay, creatorBriefFor } from "./creator-brief";
 export type AssistantAnswer = {
   text?: string;
   rows?: [label: string, value: string][];
-  list?: { items: string[]; tone: "do" | "avoid" | "step" };
+  /** "look" is for the creator to check; a tick would say it has been checked. */
+  list?: { items: string[]; tone: "do" | "avoid" | "step" | "look" };
+  /** What works and what to improve, most important first. */
+  points?: { tone: "good" | "fix" | "idea"; title: string; text: string }[];
   /** Ready wording. `use` puts it into the script, `copy` on the clipboard. */
   lines?: { items: string[]; action: "use" | "copy" };
   note?: string;
 };
 export type AssistantQuestion = { id: string; label: string; answer: AssistantAnswer };
-type Context = { c: Campaign; p: Participation; brand: string; script: string; strict?: boolean };
+type Context = { c: Campaign; p: Participation; brand: string; script: string; strict?: boolean; file?: ContentFile | null };
 type Brief = ReturnType<typeof creatorBriefFor>;
 
 const DISCLOSURE = /#ad\b|disclos|paid.partnership|label|anzeige|werbung/i;
@@ -93,9 +97,17 @@ const usage = (brand: string): AssistantAnswer => ({
   note: `If ${brand} would like more, agree it with them first, including the fee.`,
 });
 
-/** The three questions that help most at this step; none once an invitation is declined. */
-export function assistantFor(context: Context): { greeting: string; questions: AssistantQuestion[] } | null {
-  const { c, p, brand, script, strict } = context;
+type Assistant = {
+  greeting: string;
+  /** The questions that help most at this step. */
+  questions: AssistantQuestion[];
+  /** Finds the answer to a question in the creator's own words. */
+  answer: (question: string) => AssistantAnswer;
+};
+
+/** The creator's assistant for one step; none once an invitation is declined. */
+export function assistantFor(context: Context): Assistant | null {
+  const { c, p, brand, script, strict, file = null } = context;
   const brief = creatorBriefFor(c);
   const ugc = c.type === "UGC";
   const musts = brief.musts.length ? brief.musts : [`Show ${c.product} and say its name.`, "Label the paid partnership clearly."];
@@ -118,6 +130,11 @@ export function assistantFor(context: Context): { greeting: string; questions: A
   const label = q("label", "How do I label the ad?", disclosure(brief, brand));
   const paid = q("payment", "When do I get paid?", payment(context));
   const rights = q("usage", `How may ${brand} use it?`, usage(brand));
+
+  const writing = p.stage === "script" || p.stage === "script_revision";
+  const scripted = !["invited", "contract"].includes(p.stage);
+  const onScript = q("script-feedback", "Give me feedback on my script", scriptFeedback({ c, brand, script, strict, editable: writing }, brief, openingLines(c), musts));
+  const onContent = q("content-feedback", "Give me feedback on my content", contentFeedback({ c, p, brand }, brief, file, musts));
 
   const steps: Partial<Record<Stage, { greeting: string; questions: AssistantQuestion[] }>> = {
     invited: {
@@ -143,8 +160,9 @@ export function assistantFor(context: Context): { greeting: string; questions: A
       ],
     },
     script: {
-      greeting: "Let’s find a way in that sounds like you.",
+      greeting: script.trim() ? "I can read your script before your brand does." : "Let’s find a way in that sounds like you.",
       questions: [
+        ...(script.trim() ? [onScript] : []),
         q("opening", "Give me an opening line", {
           lines: { items: openingLines(c), action: "use" },
           note: "Change the words until they sound like you.",
@@ -156,6 +174,7 @@ export function assistantFor(context: Context): { greeting: string; questions: A
     script_review: {
       greeting: `Your script is with ${brand}. Here’s how to use the time.`,
       questions: [
+        onScript,
         q("next", "What happens next?", {
           list: {
             tone: "step",
@@ -177,17 +196,19 @@ export function assistantFor(context: Context): { greeting: string; questions: A
       greeting: "One round of changes, and you’re nearly there.",
       questions: [
         q("revision", "Help me plan the changes", planChanges(p, reviewScript(script, c, strict), brand)),
+        onScript,
         q("opening", "Give me a new opening line", { lines: { items: openingLines(c), action: "use" } }),
         include,
       ],
     },
     content: {
-      greeting: "Your script is approved. Ready when you are.",
-      questions: [q("shots", "Give me a shot list", shotList(brief, musts)), careful, label],
+      greeting: p.fileName ? "Your content is attached. Shall we look at it before your brand does?" : "Your script is approved. Ready when you are.",
+      questions: [...(p.fileName ? [onContent] : []), q("shots", "Give me a shot list", shotList(brief, musts)), careful, label],
     },
     content_review: {
       greeting: `Your content is with ${brand}. The hard part is done.`,
       questions: [
+        onContent,
         q("next", "What happens next?", {
           list: {
             tone: "step",
@@ -206,6 +227,7 @@ export function assistantFor(context: Context): { greeting: string; questions: A
       greeting: "A few changes, then it’s ready.",
       questions: [
         q("revision", "Help me plan the changes", planChanges(p, [], brand)),
+        onContent,
         q("shots", "Show me the shot list again", shotList(brief, musts)),
         careful,
       ],
@@ -259,7 +281,46 @@ export function assistantFor(context: Context): { greeting: string; questions: A
       ],
     },
   };
-  return steps[p.stage] ?? null;
+  const step = steps[p.stage];
+  if (!step) return null;
+
+  // Only the steps still ahead: agree, script, create, publish, get paid.
+  const ahead = ["invited"].includes(p.stage) ? 0 : !scripted ? 1 : writing ? 2 : p.stage === "publish" ? 4 : 3;
+  const next = step.questions.find((item) => item.id === "next")?.answer ?? {
+    list: { tone: "step" as const, items: brief.steps.slice(ahead).map((item) => `${item.title}: ${item.text}`) },
+  };
+  const filming = ["content", "content_review", "content_revision", "publish", "published", "paid"].includes(p.stage);
+  // The first match wins, so narrow topics come before wide ones.
+  const topics: [RegExp, () => AssistantAnswer][] = [
+    [/invoice|rechnung|tax|\bvat\b/i, () => steps.published!.questions[0].answer],
+    [/paid ads?\b|usage|rights|how long.*use|reuse|repost|whitelist|nutzungsrecht/i, () => usage(brand)],
+    [/#ad\b|\bads?\b|\blabel|disclos|paid partnership|anzeige|werbung|kennzeichn/i, () => disclosure(brief, brand)],
+    [/\bpa(y|id|yment|yout)\b|\bfees?\b|money|\bearn|honorar|bezahl/i, () => payment(context)],
+    [/caption|hashtag|post text|bildunterschrift/i, () => caption(c, brief)],
+    [/shot ?list|\bshots?\b|\bfilm|angle|light|camera|scene|drehen/i, () => shotList(brief, musts)],
+    [/(new|another|better|give|write|idea|suggest|help).*(hook|opening|first line|intro)|how (do|should|can|could) i (start|open|begin)/i, () => ({ lines: { items: openingLines(c), action: writing ? "use" : "copy" } })],
+    [/change|revis|brand.*(note|want|mean)|their (note|feedback)/i, () => (p.feedback ? planChanges(p, writing ? reviewScript(script, c, strict) : [], brand) : { text: `${brand} hasn’t asked for any changes. One round is included if they do.` })],
+    [/\b(video|photo|picture|image|content|file|clip|reel|upload)\b.*\b(good|ok|okay|ready|right|fit|feedback|think|improve|better|check|review|work|too long|too short)|\b(feedback|check|review|improve|think)\b.*\b(video|photo|picture|image|content|file|clip|reel)\b/i, () => (filming ? onContent.answer : scripted ? onScript.answer : summary.answer)],
+    [/script|hook|opening|intro|skript|sales|natural|sound|boring|authentic|cringe/i, () => (scripted ? onScript.answer : summary.answer)],
+    [/feedback|improve|better|good enough|\bready\b|too long|too short|\bcheck\b|verbesser/i, () => (filming ? onContent.answer : scripted ? onScript.answer : summary.answer)],
+    [/avoid|not allowed|don.?t|should i not|forbidden|never|vermeid/i, () => careful.answer],
+    [/next|after (that|this)|how does (it|this) work|process|approv|wait|how long.*(take|brand)/i, () => next],
+    [/when|deadline|\bdue\b|date|deliver by|late|abgabe|bis wann|more time|extend|extension/i, () => ({ text: `You deliver by ${due(c)}.`, ...(brief.dates?.length && { rows: brief.dates }), note: `Need more time? Tell ${brand} early, in a message.` })],
+    [/how long|wie lang|length|format|seconds|vertical|size|language|stories|deliverable|create|länge/i, () => ({ rows: [["You create", c.deliverable], ...(brief.deliverables ?? []).filter(([key]) => key !== "Content")], note: "Where the brief sets no exact length or format, keep it vertical and short." })],
+    [/must|include|need to (show|say|mention)|have to|mention|\btag\b|muss/i, () => include.answer],
+    [/product|ingredient|\bfacts?\b|produkt|what is it/i, () => (brief.product ? { text: brief.product, note: "Keep to these facts. Anything beyond them needs the brand’s approval." } : include.answer)],
+    [/audience|\bwho\b|\btone\b|voice|zielgruppe/i, () => (brief.audience || brief.tone ? { rows: [...(brief.audience ? [["For", brief.audience] as [string, string]] : []), ...(brief.tone ? [["Tone", brief.tone] as [string, string]] : [])] } : summary.answer)],
+    [/idea|concept|inspir|idee/i, () => (brief.ideas.length ? { rows: brief.ideas.map((idea) => [idea.title, idea.text]) } : { lines: { items: openingLines(c), action: writing ? "use" : "copy" } })],
+    [/brief|summar|sum up|about|campaign|goal|message|kampagne/i, () => summary.answer],
+  ];
+  return {
+    ...step,
+    answer: (question) =>
+      topics.find(([pattern]) => pattern.test(question))?.[1]() ?? {
+        text: `I can’t find that in your brief or terms, so I’d rather not guess. ${brand} can tell you in a message.`,
+        note: "I can help with your script, your content, the ad label, dates, usage rights and payment.",
+      },
+  };
 }
 
 function planChanges(p: Participation, checks: ReturnType<typeof reviewScript>, brand: string): AssistantAnswer {

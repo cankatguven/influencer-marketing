@@ -2,6 +2,7 @@ import { stageLabel } from "../src/domain/config";
 import type { Stage } from "../src/domain/types";
 import { reviewScript } from "../src/domain/workflow";
 import { assistantFor, draftScript } from "../src/features/creator/assistant-answers";
+import type { ContentFile } from "../src/features/creator/creator-feedback";
 import { creatorBriefFor } from "../src/features/creator/creator-brief";
 import { initialState } from "../src/data/seed";
 import { summarizeBrief } from "../src/features/campaigns/brief-summary";
@@ -341,6 +342,52 @@ test("the assistant helps a creator at every step, and the sent script stays rea
   await expect(assistant).toContainText("wait for the approval");
   await expect(assistant).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("the assistant gives feedback on a script and on content, and answers typed questions", async ({ page }) => {
+  const assistant = page.getByRole("region", { name: "AI assistant" });
+  const suggested = (question: string) => assistant.getByRole("button", { name: question, exact: true }).click();
+  const type = async (question: string) => {
+    await assistant.getByLabel("Ask the assistant").fill(question);
+    await assistant.getByRole("button", { name: "Ask", exact: true }).click();
+  };
+  // A script that is with the brand can still be discussed.
+  await page.goto("/creator?as=sofia&campaign=catrice-soft-glam");
+  await suggested("Give me feedback on my script");
+  await expect(assistant).toContainText("Opening");
+  await expect(assistant).toContainText("Catrice has this version now.");
+  await type("Can they use it in paid ads?");
+  await expect(assistant).toContainText("30 days on its own organic channels");
+  await type("What colour should I wear?");
+  await expect(assistant).toContainText("I’d rather not guess");
+
+  // Feedback on content starts with what the file itself shows.
+  await page.goto("/creator?as=nora&campaign=essence-big-lash-energy");
+  await type("Is my video ready?");
+  await expect(assistant).toContainText("Attach your video or photo");
+  await page.locator(".upload-zone input[type=file]").setInputFiles("public/images/creator-sofia.jpg");
+  await suggested("Give me feedback on my content");
+  await expect(assistant).toContainText(/\(\d+ × \d+\)/);
+  await expect(assistant).toContainText("Show the product and packaging clearly.");
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("script and content feedback name what to improve", () => {
+  const campaign = initialState().campaigns.find((item) => item.id === "essence-big-lash-energy")!;
+  const person = campaign.participants[0];
+  const feedback = (stage: Stage, script: string, file: ContentFile | null = null) => {
+    const found = assistantFor({ c: campaign, p: { ...person, stage, fileName: "look.mp4" }, brand: "essence", script, strict: true, file })!;
+    const points = found.answer(stage === "script" ? "Is my script good?" : "Is my video good?").points ?? [];
+    return points.filter((point) => point.tone === "fix").map((point) => point.title);
+  };
+  expect(feedback("script", draftScript(campaign, "essence"))).toEqual([]);
+  expect(
+    feedback("script", "Hey everyone, today I am going to show you a mascara that I have been using for many weeks now. Guaranteed flawless lashes."),
+  ).toEqual(["Opening", "Ad label", "Product", "Your voice", "Ending"]);
+  expect(feedback("script", `${draftScript(campaign, "essence")} ${"one more word ".repeat(60)}`)).toEqual(["Length"]);
+  expect(feedback("content", "", { kind: "video", width: 1080, height: 1920, seconds: 30 })).toEqual([]);
+  expect(feedback("content", "", { kind: "video", width: 640, height: 360, seconds: 70 })).toEqual(["Format", "Sharpness", "Length"]);
 });
 
 test("the assistant has an answer for every step of every sample campaign", () => {

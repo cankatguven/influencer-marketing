@@ -36,6 +36,7 @@ import { saveFile,useStore } from "@/lib/store";
 import { useEffect, useState } from "react";
 import { assistantFor, draftScript } from "./assistant-answers";
 import { CreatorAssistant } from "./creator-assistant";
+import { useContentFile } from "./use-content-file";
 import { briefDay, collaborationTerms } from "./creator-brief";
 import { CreatorBriefView, Rows } from "./creator-brief-view";
 
@@ -84,8 +85,9 @@ export function CreatorTask({
       : ["content", "content_review", "content_revision"].includes(stage)
         ? 2
         : 3;
+  const contentFile = useContentFile(p.fileId);
   const assistant = brand.agents.assistant
-    ? assistantFor({ c, p, brand: brand.name, script, strict: brand.ruleVersion >= 2 })
+    ? assistantFor({ c, p, brand: brand.name, script, strict: brand.ruleVersion >= 2, file: contentFile })
     : null;
   /** An opening line takes the place of the current hook, or goes first. */
   function useOpening(line: string) {

@@ -261,7 +261,7 @@ Alternatively, **Not this time** declines the invitation. Accept it in this scen
 
 Use **Help me get started** to generate a sample script. Read it, then run **Check my script**. Show the checks concerning the product name, advertising disclosure, call to action and claims. The draft is built from the campaign’s brief.
 
-The **AI assistant** below the task offers questions that fit each step, from the invitation to payment. For example, choose **Give me an opening line**, then **Use this** to place it in the script. Answers come from the campaign’s brief and terms; no live language model is used. While the brand reviews it, the sent script stays readable in the middle of the page.
+The **AI assistant** below the task offers questions that fit each step, from the invitation to payment. For example, choose **Give me an opening line**, then **Use this** to place it in the script. **Give me feedback on my script** looks at the opening, ad label, product name, wording and length; **Give me feedback on my content** compares the attached file’s size and length with the brief, and does not judge the picture itself. Creators can also type their own question. Answers come from the campaign’s brief and terms; no live language model is used. While the brand reviews it, the sent script stays readable in the middle of the page.
 
 Choose **Send for brand review**.
 

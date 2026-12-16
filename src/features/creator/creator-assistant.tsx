@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { Icon } from "@/components/ui";
+import { Icon, Input } from "@/components/ui";
 import type { AssistantAnswer, AssistantQuestion } from "./assistant-answers";
 
 /** Long enough to read as an answer to the question, short enough not to wait for. */
 const THINKING = 450;
+/** The question the creator typed, as opposed to a suggested one. */
+const OWN = "own";
 
 /**
  * The creator's assistant, below the task at every step. It stays in view at the bottom of
@@ -13,6 +15,7 @@ const THINKING = 450;
 export function CreatorAssistant({
   greeting,
   questions,
+  answer,
   brand,
   onUse,
   onCopied,
@@ -20,16 +23,20 @@ export function CreatorAssistant({
 }: {
   greeting: string;
   questions: AssistantQuestion[];
+  answer: (question: string) => AssistantAnswer;
   brand: string;
   onUse: (line: string) => void;
   onCopied: () => void;
   onAskBrand: () => void;
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const [question, setQuestion] = useState("");
+  const [asked, setAsked] = useState("");
   const [thinking, setThinking] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const answerId = useId();
-  const open = questions.find((item) => item.id === openId);
+  // Looked up on every render, so feedback follows the script while it is being changed.
+  const open = openId === OWN ? { id: `${OWN}:${asked}`, label: asked, answer: answer(asked) } : questions.find((item) => item.id === openId);
   const panel = useRef<HTMLElement>(null);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   // Near the top of a page there is no room to open upwards, so the page moves instead.
@@ -37,11 +44,11 @@ export function CreatorAssistant({
     if (!openId || thinking) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     panel.current?.scrollIntoView({ block: "nearest", behavior: calm ? "instant" : "smooth" });
-  }, [openId, thinking]);
+  }, [openId, asked, thinking]);
 
   function ask(id: string) {
     window.clearTimeout(timer.current);
-    if (id === openId) return setOpenId(null);
+    if (id === openId && id !== OWN) return setOpenId(null);
     setOpenId(id);
     setThinking(true);
     timer.current = window.setTimeout(() => setThinking(false), THINKING);
@@ -99,14 +106,36 @@ export function CreatorAssistant({
           </button>
         ))}
       </div>
+      <form
+        className="creator-assistant-ask"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!question.trim()) return;
+          setAsked(question.trim());
+          setQuestion("");
+          ask(OWN);
+        }}
+      >
+        <Input
+          value={question}
+          maxLength={300}
+          onChange={(event) => setQuestion(event.target.value)}
+          placeholder="Ask about your script, content or brief…"
+          aria-label="Ask the assistant"
+        />
+        <button aria-label="Ask" disabled={!question.trim()}>
+          <Icon name="ArrowUp" size={18} />
+        </button>
+      </form>
     </section>
   );
 }
 
-const marks = { do: "Check", avoid: "X" } as const;
+const pointIcons = { good: "CheckCircle2", fix: "AlertCircle", idea: "Lightbulb" } as const;
+const marks = { do: "Check", avoid: "X", look: "Eye" } as const;
 
 function Answer({
-  answer: { text, rows, list, lines, note },
+  answer: { text, rows, points, list, lines, note },
   onUse,
   onCopied,
 }: {
@@ -128,6 +157,19 @@ function Answer({
           ))}
         </dl>
       )}
+      {points && (
+        <ul className="creator-assistant-points">
+          {points.map((point) => (
+            <li key={point.title} className={`is-${point.tone}`}>
+              <Icon name={pointIcons[point.tone]} size={16} />
+              <div>
+                <b>{point.title}</b>
+                <span>{point.text}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
       {list &&
         (tone === "step" ? (
           <ol>
@@ -138,10 +180,10 @@ function Answer({
             ))}
           </ol>
         ) : (
-          <ul className={tone === "avoid" ? "is-avoid" : ""}>
+          <ul className={tone === "do" ? "" : `is-${tone}`}>
             {list.items.map((item) => (
               <li key={item}>
-                <Icon name={marks[tone as "do" | "avoid"]} size={14} />
+                <Icon name={marks[tone as keyof typeof marks]} size={14} />
                 <span>{item}</span>
               </li>
             ))}
