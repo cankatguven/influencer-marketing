@@ -210,7 +210,10 @@ export function CampaignWizard() {
     const matches = Object.fromEntries(
       selected.flatMap((creatorId) => {
         const match = matchOf(creatorId);
-        return match ? [[creatorId, matchRecord(match, matching.result?.search?.targets)]] : [];
+        const creator = creators.find((item) => item.id === creatorId);
+        return match && creator
+          ? [[creatorId, matchRecord(match, creator, { market, product, targets: matching.result?.search?.targets })]]
+          : [];
       }),
     );
     const c: Campaign = {

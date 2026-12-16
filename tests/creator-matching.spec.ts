@@ -99,7 +99,7 @@ test("match commentary speaks about content, product and audience instead of sco
   expect(reason.commentary).toContain("mascara and lash looks, makeup tutorials and beauty tips and hacks");
   expect(reason.commentary).not.toMatch(/berlin|travel/i);
   expect(reason.commentary).toContain("97K followers and a 2.79% engagement rate");
-  expect(reason.commentary).toContain("highly relevant to the brief");
+  expect(reason.commentary).toContain("makes them a highly relevant candidate to consider.");
   expect(reason.commentary + reason.check).not.toMatch(/\/100|points|scored/);
   // An unknown location is not reported as a wrong one.
   expect(reason.check).toContain("does not state a location, so confirm the link to Germany before inviting.");
@@ -122,7 +122,7 @@ test("match commentary speaks about content, product and audience instead of sco
 test("match commentary says only what is known", () => {
   // Without recent captions the bio is the source, and it is named as such.
   expect(explain(scored)!.commentary).toContain("Their bio points to makeup and beauty");
-  expect(explain(scored, { bio: "" })!.commentary).toContain("their bio and recent captions say little about the topic");
+  expect(explain(scored, { bio: "" })!.commentary).toContain("Their bio and recent captions say little about what they create");
   expect(explain(scored, { lookupEngagement: null })!.commentary).toContain("no engagement rate is available");
   expect(explain(scored, { bio: "" }, { content: captions({ workout: 6, gym: 4 }) })!.commentary).toContain("some distance from the product");
   expect(explain(scored, {}, { product: undefined })!.commentary).toContain("a strong candidate for this campaign");
@@ -137,7 +137,6 @@ test("match commentary does not praise weak matches", () => {
   expect(weak.headline).toBe("Limited fit overall");
   expect(weak.commentary).toContain("This creator is a weaker match for Lash Princess Mascara.");
   expect(weak.commentary).toContain("a quieter audience than this campaign is looking for");
-  expect(weak.commentary).toContain("only a loose link");
   // One strength alone also names its biggest trade-off.
   expect(explain({
     fitScore: 0.424,
@@ -145,6 +144,36 @@ test("match commentary does not praise weak matches", () => {
     weights: { engagement: 0.375, followers: 0.3125, location: 0.1875, bio_relevance: 0.0625, provider_quality: 0.0625 },
   }, { followers: 173000, lookupEngagement: 1.1 })!.headline).toBe("A well-sized audience, but weaker engagement");
   expect(explain({ fitScore: 0.55, scores: { engagement: 0.55 }, weights: { engagement: 1 } })!.headline).toBe("A mixed fit with no clear standout");
+});
+
+test("match commentary never argues against the ranking", () => {
+  const weights = { engagement: 0.286, followers: 0.238, llm_relevance: 0.238, location: 0.143, bio_relevance: 0.048, provider_quality: 0.048 };
+  const total = (scores: Record<string, number>) =>
+    Object.entries(weights).reduce((sum, [key, weight]) => sum + weight * scores[key], 0);
+  const read = (scores: Record<string, number>, handle = "a", fitScore = total(scores)) =>
+    explain({ fitScore, scores, weights }, { handle }, { targets })!;
+  // The AI score alone changes neither the verdict nor the text.
+  const base = { engagement: 1, followers: 1, location: 1, bio_relevance: 0.7, provider_quality: 1 };
+  const texts = [0.1, 0.35, 0.65, 0.98].map((llm_relevance) => read({ ...base, llm_relevance }, "a", 0.8).commentary);
+  expect(new Set(texts).size).toBe(1);
+
+  const verdicts = ["a weaker match", "a possible candidate", "a promising candidate", "a strong candidate"];
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const seen = Array.from({ length: 3000 }, (_, index) => {
+    const scores = Object.fromEntries(Object.keys(weights).map((key) => [key, random()]));
+    const { commentary, headline, checkTopics } = read(scores, `creator${index}`);
+    expect(`${headline} ${checkTopics}`).not.toMatch(/relevan/);
+    expect(commentary).not.toMatch(/AI review|first choice/);
+    const level = verdicts.findIndex((verdict) => commentary.startsWith(`This creator is ${verdict} `));
+    expect(level).toBeGreaterThan(-1);
+    if (commentary.includes("candidate to consider.")) expect(level).toBeGreaterThan(1);
+    return { total: total(scores), level };
+  }).sort((a, b) => a.total - b.total);
+  seen.reduce((previous, next) => {
+    expect(next.level).toBeGreaterThanOrEqual(previous.level);
+    return next;
+  });
 });
 
 test("request contains selected brand/product and deliverables, excludes workspace records", () => {
@@ -443,6 +472,52 @@ test("the panel reads recent captions once and goes on without them", async ({ p
   await open();
   await expect(text).toContainText("skincare routines");
   expect(calls).toBe(1);
+
+  // Added after reading: the text is kept with the campaign, also when the saved analysis is gone.
+  const first = await text.innerText();
+  await page.getByRole("dialog").getByRole("button", { name: "Add to shortlist" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Not invited yet");
+  const forget = () =>
+    page.evaluate(() => {
+      localStorage.removeItem("dubme-creator-profiles-v1");
+      localStorage.removeItem("dubme-matching-v1");
+    });
+  await forget();
+  await page.reload();
+  // The open panel is part of the address.
+  await expect(text).toBeVisible();
+  expect(await text.innerText()).toBe(first);
+  expect(calls).toBe(1);
+});
+
+test("a creator added unopened is read once, and a failed read is tried again", async ({ page }) => {
+  let calls = 0;
+  await page.route("**/api/creator-lookup/**", (route) =>
+    route.fulfill({ status: 503, json: { code: "unavailable", error: "Offline" } }),
+  );
+  await page.route("**/api/creator-lookup/analysis", (route) => {
+    calls++;
+    return calls === 1
+      ? route.fulfill({ status: 503, json: { error: "Offline" } })
+      : route.fulfill({ json: captions(calls === 2 ? { grwm: 4 } : { travel: 9 }) });
+  });
+  await page.route("**/api/creator-matching", (route) => route.fulfill({ json: result }));
+  await goToCreators(page);
+  await page.getByRole("button", { name: "Suggest creators", exact: true }).click();
+  await page.locator(".campaign-suggestion", { hasText: "First Matched Creator" }).getByRole("button", { name: "Add to shortlist" }).click();
+  await page.locator(".shortlist-row").getByRole("button", { name: "View First Matched Creator" }).click();
+  const text = page.getByRole("dialog").locator(".match-text");
+  await expect(text).toContainText("Their bio points to beauty");
+  await page.reload();
+  await expect(text).toContainText("get-ready-with-me videos");
+  const written = await text.innerText();
+  for (let visit = 0; visit < 2; visit++) {
+    await page.evaluate(() => localStorage.removeItem("dubme-creator-profiles-v1"));
+    await page.reload();
+    await expect(text).toBeVisible();
+    expect(await text.innerText()).toBe(written);
+  }
+  expect(calls).toBe(2);
 });
 
 test("campaign creation opens creators in the side panel and keeps the reason for the match", async ({
@@ -609,7 +684,7 @@ test("suggestions and shortlisted creators open in a side panel with the full sc
   await expect(page.getByRole("dialog").getByRole("region", { name: "Match score" })).toHaveCount(0);
 });
 
-test("suggestions survive a closed tab for 72 hours and are cleared by a demo reset", async ({
+test("suggestions stay until a demo reset, however old they are", async ({
   page,
   context,
 }) => {
@@ -639,7 +714,7 @@ test("suggestions survive a closed tab for 72 hours and are cleared by a demo re
   await expect(next.locator(".campaign-suggestion")).toHaveCount(0);
   await goToCreators(other);
 
-  // Older than 72 hours: not shown.
+  // A campaign prepared weeks ahead still shows the same suggestions.
   await other
     .getByRole("button", { name: "Suggest creators", exact: true })
     .click();
@@ -647,12 +722,65 @@ test("suggestions survive a closed tab for 72 hours and are cleared by a demo re
   await other.evaluate(() => {
     const saved = JSON.parse(localStorage.getItem("dubme-matching-v1")!);
     for (const entry of Object.values<{ savedAt: number }>(saved))
-      entry.savedAt -= 73 * 60 * 60 * 1000;
+      entry.savedAt -= 30 * 24 * 60 * 60 * 1000;
     localStorage.setItem("dubme-matching-v1", JSON.stringify(saved));
   });
   await other.reload();
-  await goToCreators(other);
+  await expect(other.locator(".campaign-suggestion")).toHaveCount(2);
   expect(calls).toBe(2);
+});
+
+test("a demo reset clears every saved flow and keeps paid contact details", async ({ page }) => {
+  const person = { id: "instagram:reset.one", name: "Reset One", handle: "reset.one", platform: "instagram", followers: 42000, engagement: 3.7, verified: true, bio: "Skincare", location: null, profileUrl: null, photoUrl: null };
+  await page.route("**/api/creator-lookup/**", (route) =>
+    route.fulfill({ status: 503, json: { code: "unavailable", error: "Offline" } }),
+  );
+  await page.route("**/api/creator-lookup/search", (route) =>
+    route.fulfill({ json: { creators: [person], total: 1, nextOffset: null, usage: { freeCreatorsLeft: 60, creditsCharged: 0 } } }),
+  );
+  await page.route("**/api/creator-lookup/posts", (route) =>
+    route.fulfill({ json: { metrics: null, posts: [], source: "db" } }),
+  );
+  await page.route("**/api/creator-lookup/analysis", (route) => route.fulfill({ json: captions({ grwm: 4 }) }));
+  await page.route("**/api/creator-matching", (route) => route.fulfill({ json: result }));
+  const stored = () =>
+    page.evaluate(() => {
+      const read = (key: string) => JSON.parse(localStorage.getItem(key) ?? "{}");
+      const profiles = read("dubme-creator-profiles-v1");
+      const size = (value?: object) => Object.keys(value ?? {}).length;
+      return {
+        searches: size(read("dubme-discovery-v1").snapshots),
+        suggestions: size(read("dubme-matching-v1")),
+        posts: size(profiles.posts),
+        analyses: size(profiles.analyses),
+        contacts: size(profiles.contacts),
+        drafts: Object.keys(sessionStorage).filter((key) => key.startsWith("dubme-draft-v1:") && key.includes("last-search")).length,
+      };
+    });
+  await page.goto("/creators");
+  await page.getByRole("textbox", { name: "Search creators" }).fill("skincare");
+  await page.getByRole("button", { name: "Search creators", exact: true }).click();
+  await expect(page.locator(".creator-card", { hasText: "Reset One" })).toBeVisible();
+  await page.goto("/creators/" + encodeURIComponent(person.id));
+  await expect.poll(async () => (await stored()).analyses).toBe(1);
+  await page.evaluate(() => {
+    const store = JSON.parse(localStorage.getItem("dubme-creator-profiles-v1")!);
+    store.contacts["instagram:reset.one"] = { fullName: "Reset One", email: "one@example.com", savedAt: Date.now() };
+    localStorage.setItem("dubme-creator-profiles-v1", JSON.stringify(store));
+  });
+  await goToCreators(page);
+  await page.getByRole("button", { name: "Suggest creators", exact: true }).click();
+  await expect(page.locator(".campaign-suggestion")).toHaveCount(2);
+  expect(await stored()).toEqual({ searches: 1, suggestions: 1, posts: 1, analyses: 1, contacts: 1, drafts: 1 });
+
+  await page.getByRole("button", { name: "Presentation guide" }).click();
+  await page.getByRole("button", { name: "Reset presentation data" }).click();
+  await page.getByRole("button", { name: "Reset demo" }).click();
+  await expect(page).toHaveURL("/");
+  expect(await stored()).toEqual({ searches: 0, suggestions: 0, posts: 0, analyses: 0, contacts: 1, drafts: 0 });
+  await page.goto("/creators");
+  await expect(page.locator(".creator-card").first()).toBeVisible();
+  await expect(page.locator(".creator-card", { hasText: "Reset One" })).toHaveCount(0);
 });
 
 test("a missing location comes from a single flag in the bio, or is left out", async ({

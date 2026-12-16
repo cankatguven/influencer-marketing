@@ -1,13 +1,12 @@
 import type { MatchingResult } from "@/features/campaigns/creator-matching";
 
 /**
- * Creator suggestions, kept in this browser for 72 hours so closing a tab does not
- * cost another search. Resetting the demo clears them.
+ * Creator suggestions, kept in this browser until they are refreshed or the demo is
+ * reset, so a prepared campaign looks the same on the day it is presented.
  */
 type SavedMatching = { signature: string; result: MatchingResult; savedAt: number };
 
 const STORAGE_KEY = "dubme-matching-v1";
-const MAX_AGE = 72 * 60 * 60 * 1000;
 const MAX_ENTRIES = 20;
 let entries: Record<string, SavedMatching> | null = null;
 let watching = false;
@@ -21,8 +20,6 @@ function valid(value: unknown): value is SavedMatching {
     Array.isArray(entry.result?.creators)
   );
 }
-
-const fresh = (entry: SavedMatching) => Date.now() - entry.savedAt < MAX_AGE;
 
 function read() {
   if (entries) return entries;
@@ -60,8 +57,7 @@ export function subscribeMatching(listener: () => void) {
 }
 
 export function savedMatching(key: string) {
-  const entry = read()[key];
-  return entry && fresh(entry) ? entry : null;
+  return read()[key] ?? null;
 }
 
 export function saveMatching(
@@ -74,7 +70,6 @@ export function saveMatching(
       ...read(),
       [key]: { signature, result, savedAt: Date.now() },
     })
-      .filter(([, entry]) => fresh(entry))
       .sort(([, a], [, b]) => b.savedAt - a.savedAt)
       .slice(0, MAX_ENTRIES),
   );

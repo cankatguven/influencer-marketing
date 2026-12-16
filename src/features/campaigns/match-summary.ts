@@ -9,6 +9,8 @@ import { contentTopics, topicLabels, topicsIn } from "./content-topics";
  * scores and weights, the public profile, recent captions, the product and what the
  * search looked for. No model is called and nothing is re-ranked. The numbers live in
  * the score breakdown, so the text speaks about content, audience and what to confirm.
+ * The verdict follows the total score alone. The AI relevance is one part of that total
+ * and is not judged separately in words, or the text could argue against the ranking.
  * A value that is missing is called missing, because the service also gives a low
  * score when it simply does not know.
  */
@@ -47,6 +49,8 @@ type Part = { key: string; score: number; weight: number };
 const STRONG = 0.6;
 const WEAK = 0.5;
 const MATERIAL_WEIGHT = 0.1;
+const STRONG_FIT = 0.7;
+const PROMISING = 0.55;
 const LIMITED = 0.4;
 
 const strengths: Record<string, (score: number) => string> = {
@@ -59,7 +63,6 @@ const strengths: Record<string, (score: number) => string> = {
 /** Completes a headline that has only one strength; the numbers follow in the text. */
 const tradeoffs: Record<string, string> = {
   engagement: "but weaker engagement",
-  llm_relevance: "but less relevant to the brief",
   followers: "but a lower score for audience size",
   location: "with the location to confirm",
   bio_relevance: "but few matching bio keywords",
@@ -195,7 +198,6 @@ export function explainMatch(
   const posts = contentTopics(content);
   const inBio = topicsIn(creator.bio);
   const focus = [...new Set([...posts, ...inBio])];
-  const relevance = known.find((part) => part.key === "llm_relevance")?.score ?? 0;
   const direct = focus.some((topic) => specific.some((item) => item.id === topic.id));
   const related = focus.some((topic) => productTopics.some((item) => item.field === topic.field));
   const distant = focus.length > 0 && productTopics.length > 0 && !related;
@@ -203,32 +205,26 @@ export function explainMatch(
   const role =
     fit === null
       ? "a candidate to consider"
-      : fit >= 0.7
+      : fit >= STRONG_FIT
         ? "a strong candidate"
-        : fit >= 0.55
+        : fit >= PROMISING
           ? "a promising candidate"
           : fit >= LIMITED
             ? "a possible candidate"
             : "a weaker match";
-  const because = isWeak("llm_relevance")
-    ? isStrong("engagement")
-      ? ", mainly because of their active audience"
-      : ""
-    : direct
+  const because = direct
+    ? say(
+        " because what they already create is close to what the product is for",
+        ", thanks to the close link between their content and the product",
+      )
+    : related
       ? say(
-          " because what they already create is close to what the product is for",
-          ", thanks to the close link between their content and the product",
+          " because their content sits in the same world as the product",
+          ", as the product belongs to the topics they already cover",
         )
-      : related
-        ? say(
-            " because their content sits in the same world as the product",
-            ", as the product belongs to the topics they already cover",
-          )
-        : isStrong("llm_relevance")
-          ? " because their profile suits the brief"
-          : isStrong("engagement")
-            ? ", mainly because of their active audience"
-            : "";
+      : isStrong("engagement")
+        ? ", mainly because of their active audience"
+        : "";
   const sentences = [
     `This creator is ${role} for ${product?.name ?? "this campaign"}${fit !== null && fit < LIMITED ? "" : because}.`,
   ];
@@ -260,11 +256,7 @@ export function explainMatch(
               : "."),
     );
   } else
-    sentences.push(
-      relevance >= STRONG
-        ? "The AI review rated their profile as relevant to the brief, but their bio and recent captions say little about the topic, so look through their posts before you decide."
-        : "Their bio and recent captions say little about what they create, so look through their posts before you decide.",
-    );
+    sentences.push("Their bio and recent captions say little about what they create, so look through their posts before you decide.");
 
   const rate = engagementOf(creator);
   const size = creator.followers ? `${compact(creator.followers)} followers` : "";
@@ -291,16 +283,8 @@ export function explainMatch(
   const place = locationOf(creator, targets, market);
   if (place.fits) sentences.push(`They are based in ${place.stated}, inside the target market.`);
 
-  if (isWeak("llm_relevance"))
-    sentences.push("The AI review found only a loose link between their profile and the brief, so treat this as an option rather than a first choice.");
-  else if (relevance >= STRONG && focus.length && !distant)
-    sentences.push(
-      `The AI review also found their profile ${relevance >= 0.8 ? "highly relevant" : "relevant"} to the brief, ` +
-        say(
-          "which suggests the product can be integrated naturally into their existing style.",
-          "a good sign that the collaboration would feel authentic to their audience.",
-        ),
-    );
+  if (fit !== null && fit >= PROMISING && related)
+    sentences.push(`Taken together, this makes them a ${fit >= STRONG_FIT ? "highly relevant" : "relevant"} candidate to consider.`);
 
   const checks = weak.flatMap(({ key }) => {
     if (key === "location") {
@@ -327,22 +311,26 @@ export function explainMatch(
       ];
     }
     if (key === "bio_relevance") return ["Few of the search keywords appear in their bio."];
-    // Engagement and relevance are already part of the commentary.
+    // Engagement is part of the commentary; the AI score stays in the breakdown.
     return [];
   });
 
-  const names = list(strong.slice(0, 2).map((part) => strengths[part.key](part.score)));
+  // Below a promising total, one strength is shown with its trade-off instead of two strengths.
+  const weakest = weak.find((part) => tradeoffs[part.key]);
+  const modest = fit !== null && fit < PROMISING;
+  const names = list(strong.slice(0, modest && weakest ? 1 : 2).map((part) => strengths[part.key](part.score)));
+  const tradeoff = (strong.length === 1 || modest) && weakest ? `, ${tradeoffs[weakest.key]}` : "";
   const headline =
     fit !== null && fit < LIMITED
       ? `Limited fit overall${names && `, despite ${names}`}`
       : names
-        ? capital(names) + (strong.length === 1 && weak.length ? `, ${tradeoffs[weak[0].key]}` : "")
+        ? capital(names) + tradeoff
         : "A mixed fit with no clear standout";
   return {
     headline,
     commentary: sentences.join(" "),
     check: checks.join(" "),
-    checkTopics: weak.map((part) => topics[part.key]),
+    checkTopics: weak.filter((part) => part.key !== "llm_relevance").map((part) => topics[part.key]),
   };
 }
 

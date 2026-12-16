@@ -61,7 +61,7 @@ async function searchInMarket(page: Page, market: string) {
   await panel.getByRole("button", { name: "Show creators", exact: true }).click();
 }
 
-test("saved live profiles survive migration, reload and presentation reset; shortlist and campaign still work", async ({
+test("saved live profiles survive migration and reload, a presentation reset clears them; shortlist and campaign still work", async ({
   page,
 }) => {
   let requests = 0;
@@ -151,8 +151,13 @@ test("saved live profiles survive migration, reload and presentation reset; shor
   await expect(card).toHaveCount(0);
   await input.fill("skincare");
   await searchInMarket(page, "United Kingdom");
+  // The saved search is gone with the reset, so the same search asks again.
+  await expect.poll(() => requests).toBe(1);
+  await expect(card).toHaveCount(0);
+  // Without any discovery record the sample is seeded again, for the handoff below.
+  await page.evaluate(() => localStorage.removeItem("dubme-discovery-v1"));
+  await page.goto("/creators");
   await expect(card).toBeVisible();
-  expect(requests).toBe(0);
   await page.getByRole("button", { name: /Your shortlist/ }).click();
   await expect(card).toHaveCount(0);
   await page.getByRole("button", { name: /Discover creators/ }).click();
@@ -192,7 +197,7 @@ test("saved live profiles survive migration, reload and presentation reset; shor
   await expect(
     page.getByRole("combobox", { name: "Preview as creator" }),
   ).toContainText("Sample Creator");
-  expect(requests).toBe(0);
+  expect(requests).toBe(1);
 });
 
 test("explicit search uses buffered 12-card batches; quota fallback stays in one grid", async ({

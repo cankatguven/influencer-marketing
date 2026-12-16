@@ -165,6 +165,8 @@ export type MatchDetails = {
   weights?: Record<string, number>;
   /** What the search looked for, kept with a shortlisted creator to explain the score. */
   targets?: MatchTargets;
+  /** Written once from the posts known at the time, then kept with the campaign as it is. */
+  explanation?: { headline: string; commentary: string; check: string };
 };
 /** Ranges are [from, to]; null leaves that side open. */
 export type MatchTargets = {

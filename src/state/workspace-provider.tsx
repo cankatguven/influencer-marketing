@@ -2,6 +2,8 @@
 import { hasPermission } from "@/domain/selectors";
 import { transitionError } from "@/domain/transition-policy";
 import { useNotice } from "@/hooks/use-notice";
+import { clearDiscovery } from "@/infrastructure/creator-discovery-cache";
+import { clearCreatorInsights } from "@/infrastructure/creator-profile-cache";
 import { clearMatching } from "@/infrastructure/matching-cache";
 import { clearSessionDrafts } from "@/infrastructure/session-drafts";
 import { clearMedia } from "@/infrastructure/media-storage";
@@ -165,6 +167,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     reset: () => {
       clearSessionDrafts();
       clearMatching();
+      clearDiscovery();
+      clearCreatorInsights();
       setState(initialState());
       clearMedia();
       setNotice("Demo restored. Your presentation is ready to start again.");

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
 import { Icon } from "@/components/ui";
-import type { MatchExplanation } from "./match-summary";
+import type { MatchDetails } from "@/domain/types";
 
 /** Word widths per line, so the placeholder reads as text and not as a loading bar. */
 const LINES = [
@@ -63,7 +63,7 @@ export function MatchReading({ product }: { product?: string }) {
 }
 
 /** The finished text, written in word by word. The whole text is in the page from the start. */
-export function MatchCommentary({ reason }: { reason: MatchExplanation }) {
+export function MatchCommentary({ reason }: { reason: NonNullable<MatchDetails["explanation"]> }) {
   const text = reason.commentary.split(" ");
   const check = reason.check ? reason.check.split(" ") : [];
   // The same total time for a short and a long text.

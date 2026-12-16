@@ -102,6 +102,11 @@ export function restoreDiscovery(
   );
 }
 
+/** Demo reset. A running quota pause stays, because the provider still applies it. */
+export function clearDiscovery() {
+  write({ ...read(), snapshots: [] });
+}
+
 export function discoveryCooldown() {
   const cooldown = read().cooldown;
   return cooldown?.retryAt && cooldown.retryAt > Date.now() ? cooldown : null;

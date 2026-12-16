@@ -1,33 +1,53 @@
 "use client";
+import { useEffect } from "react";
 import { Badge, Button } from "@/components/ui";
 import type { Campaign, Creator, MatchDetails, MatchTargets, Product, Stage } from "@/domain/types";
 import { creatorDirectory } from "@/features/creators/creator-directory";
 import { CreatorDrawer } from "@/features/creators/creator-drawer";
 import { useCreatorContent } from "@/features/creators/use-creator-content";
+import { savedAnalysis } from "@/infrastructure/creator-profile-cache";
 import { money, stageLabel } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { matchingRequest, type MatchingResult } from "./creator-matching";
 import { useCreatorMatching } from "./use-creator-matching";
 import { CreatorFeedback } from "./creator-feedback";
 import { MatchCommentary, MatchReading } from "./match-commentary";
-import { explainMatch, matchEvidence, matchPoints } from "./match-summary";
+import { explainMatch, matchEvidence, matchPoints, type MatchContext } from "./match-summary";
 
 /** The brand's fee is a suggestion until the creator has signed. */
 export const feeLabel = (stage?: Stage) =>
   !stage || ["invited", "declined", "contract"].includes(stage) ? "Suggested fee" : "Agreed fee";
 
-/** The part of a suggestion that is kept with the campaign. */
-export const matchRecord = (match: MatchDetails, targets?: MatchTargets): MatchDetails => ({
-  fitScore: match.fitScore,
-  rank: match.rank,
-  scores: match.scores,
-  weights: match.weights,
-  ...(targets && { targets }),
-});
+/** The explanation to keep with a campaign, once the creator's recent posts have been read. */
+function writtenExplanation(match: MatchDetails, creator: Creator, context: MatchContext) {
+  const reason = context.content && explainMatch(match, creator, context);
+  return reason
+    ? { headline: reason.headline, commentary: reason.commentary, check: reason.check }
+    : undefined;
+}
+
+/** The part of a suggestion that is kept with the campaign, with its text if it was opened before. */
+export function matchRecord(
+  match: MatchDetails,
+  creator: Creator,
+  { market, product, targets }: MatchContext,
+): MatchDetails {
+  const content = savedAnalysis(creator.id)?.data;
+  const explanation = writtenExplanation(match, creator, { market, product, targets, content });
+  return {
+    fitScore: match.fitScore,
+    rank: match.rank,
+    scores: match.scores,
+    weights: match.weights,
+    ...(targets && { targets }),
+    ...(explanation && { explanation }),
+  };
+}
 
 /** Adds a suggestion and keeps its score with the campaign, so the reason stays visible later. */
 export function useAddToShortlist(campaign: Campaign) {
-  const { updateCampaign, toast } = useStore();
+  const { tenant, updateCampaign, toast } = useStore();
+  const product = tenant.products.find((item) => item.id === campaign.productId);
   return (creator: Creator, match?: MatchDetails, targets?: MatchTargets) => {
     updateCampaign(campaign.id, {
       selected: [...new Set([...campaign.selected, creator.id])],
@@ -35,7 +55,7 @@ export function useAddToShortlist(campaign: Campaign) {
       ...(match && {
         matches: {
           ...campaign.matches,
-          [creator.id]: matchRecord(match, targets),
+          [creator.id]: matchRecord(match, creator, { market: campaign.market, product, targets }),
         },
       }),
     });
@@ -55,7 +75,7 @@ export function CampaignCreatorDrawer({
   creatorId: string;
   onClose: () => void;
 }) {
-  const { tenant, has } = useStore();
+  const { tenant, has, updateCampaign } = useStore();
   const add = useAddToShortlist(campaign);
   const { result } = useCreatorMatching(
     `campaign:${campaign.id}`,
@@ -114,6 +134,14 @@ export function CampaignCreatorDrawer({
           product={product}
           targets={match.targets ?? (suggested && result?.search?.targets)}
           total={suggested && !saved ? result?.creators.length : undefined}
+          onWritten={
+            saved && has("campaigns")
+              ? (explanation) =>
+                  updateCampaign(campaign.id, {
+                    matches: { ...campaign.matches, [creator.id]: { ...saved, explanation } },
+                  })
+              : undefined
+          }
         />
       )}
       {suggested && result?.search && <MatchSearch search={result.search} />}
@@ -198,6 +226,7 @@ function MatchReason({
   product,
   targets,
   total,
+  onWritten,
 }: {
   match: MatchDetails;
   creator: Creator;
@@ -205,9 +234,19 @@ function MatchReason({
   product?: Product;
   targets?: MatchTargets;
   total?: number;
+  /** Receives a new text once, to keep it with the campaign. */
+  onWritten?: (explanation: NonNullable<MatchDetails["explanation"]>) => void;
 }) {
-  const content = useCreatorContent(creator.id);
-  const reason = explainMatch(match, creator, { market, targets, product, content });
+  // A kept text stays as it was written; the posts are not read again.
+  const content = useCreatorContent(match.explanation ? null : creator.id);
+  const context = { market, targets, product, content };
+  const reason = match.explanation ?? explainMatch(match, creator, context);
+  const written = match.explanation ? undefined : writtenExplanation(match, creator, context);
+  useEffect(() => {
+    if (written) onWritten?.(written);
+    // Once per finished text; afterwards it comes back as match.explanation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [written?.commentary, !onWritten]);
   const parts = Object.entries(match.scores ?? {})
     .map(([key, score]) => ({ key, score, weight: match.weights?.[key] ?? 0 }))
     .sort((a, b) => b.weight - a.weight || b.score - a.score);
@@ -232,7 +271,7 @@ function MatchReason({
         </div>
       </header>
       {reason &&
-        (content === undefined ? (
+        (!match.explanation && content === undefined ? (
           <MatchReading product={product?.name} />
         ) : (
           <MatchCommentary key={creator.id} reason={reason} />

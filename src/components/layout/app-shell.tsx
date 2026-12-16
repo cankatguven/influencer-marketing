@@ -593,7 +593,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         open={resetConfirm}
         onClose={() => setResetConfirm(false)}
         title="Start with a clean workspace?"
-        description="This removes demo edits, new campaigns and workspaces in this browser. The original sample scenario will be restored. Creators you have already discovered remain available for your presentation."
+        description="This removes demo edits, new campaigns, creator searches, suggestions and match explanations in this browser, and restores the original sample scenario. Contact details you have already unlocked are kept."
       >
         <div className="dialog-actions">
           <Button variant="secondary" onClick={() => setResetConfirm(false)}>

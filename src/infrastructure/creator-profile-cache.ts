@@ -6,12 +6,13 @@ import type {
 } from "@/features/creators/creator-lookup-types";
 
 /**
- * Browser storage for full-profile data. Posts and content insights expire after 72
- * hours. Unlocked contact details and the enriched profile are kept, because they
+ * Browser storage for full-profile data. Recent posts expire after 72 hours; content
+ * insights stay until the demo is reset, so a match keeps its explanation. Unlocked contact details and the enriched profile are kept, because they
  * were paid for and unlocking again could spend a credit.
  */
 const STORAGE_KEY = "dubme-creator-profiles-v1";
 const MAX_AGE = 72 * 60 * 60 * 1000;
+const MAX_ANALYSES = 200;
 type Entry<T> = { savedAt: number; data: T };
 type Store = {
   posts: Record<string, Entry<LookupPostsResult>>;
@@ -66,16 +67,24 @@ export function savePosts(id: string, data: LookupPostsResult) {
 }
 
 export function savedAnalysis(id: string) {
-  const entry = read().analyses[id];
-  return entry && Date.now() - entry.savedAt < MAX_AGE ? entry : null;
+  return read().analyses[id] ?? null;
 }
 
 export function saveAnalysis(id: string, data: LookupContentAnalysis) {
   const store = read();
   write({
     ...store,
-    analyses: { ...fresh(store.analyses), [id]: { savedAt: Date.now(), data } },
+    analyses: Object.fromEntries(
+      Object.entries({ ...store.analyses, [id]: { savedAt: Date.now(), data } })
+        .sort(([, a], [, b]) => b.savedAt - a.savedAt)
+        .slice(0, MAX_ANALYSES),
+    ),
   });
+}
+
+/** Demo reset: what can be read again for free goes; what was paid for stays. */
+export function clearCreatorInsights() {
+  write({ ...read(), posts: {}, analyses: {} });
 }
 
 export function savedContact(id: string) {
