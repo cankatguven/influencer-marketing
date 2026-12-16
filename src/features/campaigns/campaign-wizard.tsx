@@ -34,7 +34,7 @@ type Opportunity,
 import { useStore } from "@/lib/store";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useFlowNavigation } from "@/hooks/use-flow-navigation";
 import { useSessionState } from "@/hooks/use-session-state";
 import { brandProductImage } from "@/lib/brand-kits";
@@ -53,10 +53,11 @@ export function CampaignWizard() {
   const router = useRouter();
   const flow = useFlowNavigation(`campaign:${tenant.id}`, ["essentials", "brief", "creators", "review"]);
   const { key: draftKey } = flow;
-  // Each step starts at its top, however far down the last one was.
+  const panel = useRef<HTMLDivElement>(null);
+  const changingStep = useRef(false);
   const setStep = (target: number) => {
+    changingStep.current = target !== flow.step;
     flow.setStep(target);
-    window.scrollTo({ top: 0, behavior: "instant" });
   };
   const [initialized, setInitialized] = useSessionState(`${draftKey}:initialized`, false);
   const [title, setTitle] = useSessionState(`${draftKey}:title`, "");
@@ -182,6 +183,16 @@ export function CampaignWizard() {
   const maxStep = !title.trim() || !product || !tenant.types.includes(type) || !Number.isFinite(Number(budget)) || Number(budget) <= 0 || !start || !end || end < start
     ? 0 : brief.trim().length < 80 ? 1 : !selected.length || needsFee || fees > Number(budget) ? 2 : 3;
   const step = Math.min(flow.step, maxStep);
+  // Each step starts at its top. Scrolling together with the new content, not before it,
+  // keeps the previous step from flashing by. Browser Back keeps its own scroll position.
+  useLayoutEffect(() => {
+    if (!changingStep.current) return;
+    changingStep.current = false;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (const part of panel.current?.children ?? [])
+      if (!part.matches(".wizard-actions, dialog")) part.animate({ opacity: [0, 1] }, { duration: 180, easing: "ease-out" });
+  }, [step]);
   useEffect(() => {
     if (flow.step > maxStep) updateQuery({ step: ["essentials", "brief", "creators", "review"][maxStep] }, "replace");
   }, [flow.step, maxStep]);
@@ -375,7 +386,7 @@ export function CampaignWizard() {
         ))}
       </div>
       <div className="wizard-layout">
-        <Card as="section" className="wizard-panel">
+        <Card as="section" className="wizard-panel" ref={panel}>
           {step === 0 ? (
             <>
               <h2>First, a little context.</h2>
