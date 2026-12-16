@@ -40,7 +40,7 @@ export function PublicCampaign({
           <div className="detail-meta">
             <span>
               <Icon name="Megaphone" size={14} />
-              Public campaign
+              {c.type} campaign
             </span>
             <span>
               <Icon name="MapPin" size={14} />

@@ -207,14 +207,134 @@
   @apply font-[500] text-ink text-right max-w-[65%];
   overflow-wrap: anywhere;
 }
-.selected-people {
-  @apply flex gap-[12px] flex-wrap;
+.campaign-review {
+  @apply mt-[24px];
 }
-.selected-people > div {
-  @apply flex items-center gap-[8px] border border-solid border-line rounded-sm p-[10px] text-[10px] text-text;
+.review-section {
+  @apply py-[22px] px-0;
+  border-top: 1px solid var(--line);
 }
-.selected-people .badge {
-  @apply text-[10px];
+.review-section > header {
+  @apply flex items-center justify-between gap-[12px] mb-[14px];
+}
+.review-section > header > div {
+  @apply flex items-center gap-[4px];
+}
+.review-section h3 {
+  @apply text-[15px] text-ink;
+}
+.review-section h4 {
+  @apply mb-[10px] text-[11px] font-[600] text-text;
+}
+.review-facts {
+  @apply grid gap-x-[24px] gap-y-[16px] m-0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.review-section dt {
+  @apply text-[11px] text-text;
+}
+.review-section dd {
+  @apply m-0 text-[12px] leading-[1.6] text-ink;
+  overflow-wrap: anywhere;
+}
+.review-facts dd {
+  @apply mt-[3px];
+}
+.review-targets {
+  @apply grid gap-[10px] list-none m-0 p-0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.review-targets li {
+  @apply p-[14px] rounded-md bg-accent-light;
+}
+.review-targets strong {
+  @apply block text-[19px] leading-[1.2] font-[600] text-ink;
+  overflow-wrap: anywhere;
+}
+.review-targets span {
+  @apply block mt-[4px] text-[11px] text-text;
+}
+.review-brief {
+  @apply mt-[18px] mb-0;
+}
+.review-brief > div {
+  @apply grid gap-[16px] py-[11px] px-0;
+  grid-template-columns: 130px minmax(0, 1fr);
+}
+.review-brief ul {
+  @apply m-0 pl-[16px];
+  list-style: disc;
+}
+.review-brief dd > small {
+  @apply text-[11px] text-text;
+}
+.review-excerpt {
+  @apply mt-[16px] text-[12px] leading-[1.7] text-ink;
+}
+.review-note {
+  @apply flex items-start gap-[8px] p-[12px] rounded-sm bg-surface-muted text-[11px] leading-[1.6] text-text;
+}
+.review-note svg {
+  @apply shrink-0 mt-[2px];
+}
+.review-missing,
+.review-total {
+  @apply mt-[12px] text-[11px] leading-[1.6] text-text;
+}
+.review-creators {
+  @apply flex flex-col gap-[10px] list-none m-0 p-0;
+}
+.review-creator {
+  @apply relative flex items-center gap-[13px] p-[14px] border border-solid border-line rounded-md;
+}
+.review-creator .creator-open::after {
+  @apply rounded-md;
+}
+.review-creator:has(.creator-open:hover) {
+  @apply bg-accent-light;
+}
+.review-creator > div:not(.avatar, .review-fee) {
+  flex: 1;
+  min-width: 0;
+}
+.review-creator > div > strong {
+  @apply flex flex-wrap items-center gap-x-[9px] gap-y-[4px] text-[12px] text-ink;
+}
+.review-creator > div > span {
+  @apply block my-[5px] mx-0 text-[11px] text-text;
+}
+.review-creator small {
+  @apply text-[11px] leading-[1.6] text-text;
+}
+.review-fee {
+  @apply shrink-0 text-right;
+}
+.review-fee b {
+  @apply block text-[13px] text-ink;
+}
+.review-budget {
+  @apply m-0;
+}
+.review-budget > div {
+  @apply flex justify-between gap-[20px] py-[8px] px-0;
+}
+.review-budget > div:last-child {
+  @apply mt-[4px] pt-[12px];
+  border-top: 1px solid var(--line);
+}
+.review-budget > div:last-child dd {
+  @apply font-[600];
+}
+.review-budget + .review-note {
+  @apply mt-[12px];
+}
+.review-pdf {
+  @apply mb-[16px];
+}
+.review-full-brief {
+  @apply text-[12px] leading-[1.75] text-ink;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .approval-checkbox {
   @apply p-[18px] rounded-sm bg-surface-muted border border-solid border-line mt-[24px] text-text text-[11px];

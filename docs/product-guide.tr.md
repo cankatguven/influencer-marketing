@@ -231,7 +231,7 @@ Yaklaşık **20–25 dakika** ayırın. Bu senaryoda tek bir yeni **Fixed** kamp
 
 **The right creators → Find matches**, yapılandırılan matching servisine kampanya, marka ve ürün bağlamını gönderir. Dönen gerçek profilleri inceleyip kendiniz seçin ve önerdiğiniz ücretleri girin. Canlı servis doğrulama durumu README’de açıklanmıştır. Bu rehberdeki Maya senaryosunu sürdürmek için matching çalıştırmadan mevcut demo listesinden **Maya Chen** seçin.
 
-**Approve shortlist** ile ilerleyin. Son özeti okuyun, onay kutusunu işaretleyin ve **Create campaign** seçin.
+**Approve shortlist** ile ilerleyin. Son ekranda kampanya bilgilerini, brief’teki hedefleri ve kuralları, seçilen creator’ları ve bütçeyi kontrol edin. **View full brief** metnin tamamını, **Edit** ilgili adımı açar. Hedefler yalnızca brief’te yazıyorsa görünür. Onay kutusunu işaretleyip **Create campaign** seçin; onaydan sonra bir şey değişirse onay yeniden istenir.
 
 **Beklenen sonuç:** Kampanya oluşur. Creator listesi hazırdır; outreach bir sonraki ayrı adımdır.
 
@@ -334,7 +334,7 @@ Aşağıdaki durumlar **başlangıç/sıfırlama verisi** içindir. Sunumda işl
 **Fixed:** Onaylı içerik → creator yayın bağlantısı → fatura → ödeme.  
 **UGC:** Onaylı içerik teslimi → fatura → ödeme.
 
-Performance/affiliate komisyon kampanyaları mevcut demoda bulunmaz.
+**Performance** kampanya listesindeki tip filtresinde yer alır, ancak akışı (kod, satış ve komisyon) mevcut demoda bulunmaz.
 
 <a id="registration"></a>
 ## 8. Yeni marka ve creator kaydı

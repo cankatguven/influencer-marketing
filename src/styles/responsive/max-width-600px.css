@@ -923,18 +923,21 @@
   .approval-checkbox {
     @apply text-[10px] p-[15px];
   }
-  .selected-people > div {
-    @apply text-[10px] p-[9px] gap-[6px];
-    flex: 1;
+  .review-targets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .selected-people .avatar {
-    @apply w-[30px] h-[30px];
+  .review-brief > div {
+    @apply gap-[4px];
+    grid-template-columns: minmax(0, 1fr);
   }
-  .selected-people .badge {
-    @apply text-[10px] ml-auto;
+  .review-creator {
+    @apply items-start flex-wrap;
   }
-  .selected-people {
-    @apply gap-[9px];
+  .review-creator > div:not(.avatar, .review-fee) {
+    flex-basis: calc(100% - 60px);
+  }
+  .review-fee {
+    @apply flex items-baseline gap-[7px] ml-[55px] text-left;
   }
   .campaign-detail-head {
     @apply gap-[13px] mb-[22px] items-start;

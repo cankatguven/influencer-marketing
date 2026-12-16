@@ -41,6 +41,7 @@ import { brandProductImage } from "@/lib/brand-kits";
 import { updateQuery, useQueryState } from "@/hooks/use-navigation-state";
 import { matchRecord, WizardCreatorDrawer } from "./campaign-creator-drawer";
 import { matchingRequest } from "./creator-matching";
+import { CampaignReview } from "./campaign-review";
 import { BriefUpload, type UploadedBrief } from "./brief-upload";
 import { MatchHighlights } from "./match-highlights";
 import { MatchingProgress } from "./matching-progress";
@@ -72,7 +73,7 @@ export function CampaignWizard() {
     useSessionState<Opportunity | null>(`${draftKey}:sourceOpportunity`, null);
   const [sourceNotice, setSourceNotice] = useSessionState(`${draftKey}:sourceNotice`, "");
   const [selected, setSelected] = useSessionState<string[]>(`${draftKey}:selected`, []);
-  const [accepted, setAccepted] = useSessionState(`${draftKey}:accepted`, false);
+  const [approved, setApproved] = useSessionState(`${draftKey}:approved`, "");
   const [error, setError] = useState("");
   const [profileId, setProfileId] = useQueryState("profile", "");
   const product = tenant.products.find((p) => p.id === productId)!;
@@ -91,6 +92,9 @@ export function CampaignWizard() {
     .filter((c) => selected.includes(c.id))
     .reduce((s, c) => s + c.fee, 0);
   const needsFee = creators.some((c) => selected.includes(c.id) && c.source === "lookup" && c.fee <= 0);
+  // The approval covers exactly what was on screen; any later change asks for it again.
+  const approval = JSON.stringify([title, productId, type, market, budget, start, end, objective, deliverable, brief, briefFile?.fileId, [...selected].sort(), fees]);
+  const accepted = approved === approval;
   const opportunity =
     sourceOpportunity?.productId === productId &&
     sourceOpportunity.market === market
@@ -607,16 +611,6 @@ export function CampaignWizard() {
                     </div>
                   ))}
               </div>
-              <WizardCreatorDrawer
-                creator={visibleCreators.find((creator) => creator.id === profileId) ?? null}
-                market={market}
-                product={product}
-                currency="EUR"
-                result={matching.result}
-                selected={selected.includes(profileId)}
-                onSelect={() => toggleCreator(profileId)}
-                onClose={() => setProfileId("")}
-              />
             </>
           ) : (
             <>
@@ -626,47 +620,39 @@ export function CampaignWizard() {
               </Badge>
               <h2 className="mt">Ready for your first hello.</h2>
               <p className="muted">
-                Review the essentials. You’ll personalize invitations in your
-                campaign workspace.
+                Everything you are approving, in one place. You’ll personalize
+                invitations in your campaign workspace.
               </p>
-              <div className="review-summary">
-                {[
+              <CampaignReview
+                facts={[
                   ["Campaign", title],
                   ["Product", product.name],
-                  [
-                    "Format",
-                    type === "Fixed"
-                      ? "Fixed-fee collaboration"
-                      : "UGC content creation",
-                  ],
+                  ["Objective", objective],
+                  ["Format", type === "Fixed" ? "Fixed-fee collaboration" : "UGC content creation"],
                   ["Market", market],
-                  ["Timeline", `${start} → ${end}`],
-                  ["Deliverables", deliverable],
-                  ...(briefFile ? [["Brief PDF", briefFile.name]] : []),
-                  ["Campaign budget", money(Number(budget))],
-                  ["Estimated creator fees", money(fees)],
-                ].map(([k, v]) => (
-                  <div key={k}>
-                    <span>{k}</span>
-                    <strong>{v}</strong>
-                  </div>
-                ))}
-              </div>
-              <div className="selected-people">
-                {creators
-                  .filter((c) => selected.includes(c.id))
-                  .map((c) => (
-                    <div key={c.id}>
-                      <Avatar id={c.source === "lookup" ? undefined : c.id} name={c.name} photo={c.photoUrl ?? undefined} size={38} />
-                      <span>{c.name}</span>
-                      {c.source !== "lookup" && <Badge tone="green">{c.match}% fit</Badge>}
-                    </div>
-                  ))}
-              </div>
+                  ["Deliverables per creator", deliverable],
+                ]}
+                start={start}
+                end={end}
+                brief={brief}
+                briefFile={briefFile}
+                budget={Number(budget)}
+                fees={fees}
+                creators={creators.filter((c) => selected.includes(c.id))}
+                matchOf={matchOf}
+                market={market}
+                product={product}
+                targets={matching.result?.search?.targets}
+                onEdit={(target) => {
+                  setError("");
+                  setStep(target);
+                }}
+                onOpenCreator={setProfileId}
+              />
               <label className="checkbox-label approval-checkbox">
                 <Checkbox
                   checked={accepted}
-                  onChange={(e) => setAccepted(e.target.checked)}
+                  onChange={(e) => setApproved(e.target.checked ? approval : "")}
                 />
                 <span>
                   I approve this brief, creator shortlist and campaign budget.
@@ -674,6 +660,18 @@ export function CampaignWizard() {
                 </span>
               </label>
             </>
+          )}
+          {step > 1 && (
+            <WizardCreatorDrawer
+              creator={visibleCreators.find((creator) => creator.id === profileId) ?? null}
+              market={market}
+              product={product}
+              currency="EUR"
+              result={matching.result}
+              selected={selected.includes(profileId)}
+              onSelect={() => toggleCreator(profileId)}
+              onClose={() => setProfileId("")}
+            />
           )}
           {error && (
             <p className="form-error" role="alert">
@@ -728,29 +726,31 @@ export function CampaignWizard() {
               them with the storytelling.
             </p>
           </div>
-          <div className="wizard-budget">
-            <span className="eyebrow">BUDGET AT A GLANCE</span>
-            <div>
-              <span>Campaign budget</span>
-              <strong>{money(Number(budget) || 0)}</strong>
+          {step < 3 && (
+            <div className="wizard-budget">
+              <span className="eyebrow">BUDGET AT A GLANCE</span>
+              <div>
+                <span>Campaign budget</span>
+                <strong>{money(Number(budget) || 0)}</strong>
+              </div>
+              <div>
+                <span>Estimated creator fees</span>
+                <strong>{money(fees)}</strong>
+              </div>
+              <div className="progress">
+                <span
+                  style={{
+                    width: `${Math.min(100, (fees / Number(budget)) * 100) || 0}%`,
+                    background:
+                      fees > Number(budget) ? "var(--danger)" : undefined,
+                  }}
+                />
+              </div>
+              <p className={fees > Number(budget) ? "form-error" : "muted"}>
+                {money((Number(budget) || 0) - fees)} available
+              </p>
             </div>
-            <div>
-              <span>Estimated creator fees</span>
-              <strong>{money(fees)}</strong>
-            </div>
-            <div className="progress">
-              <span
-                style={{
-                  width: `${Math.min(100, (fees / Number(budget)) * 100) || 0}%`,
-                  background:
-                    fees > Number(budget) ? "var(--danger)" : undefined,
-                }}
-              />
-            </div>
-            <p className={fees > Number(budget) ? "form-error" : "muted"}>
-              {money((Number(budget) || 0) - fees)} available
-            </p>
-          </div>
+          )}
           <div className="source-note">
             <Icon name="Lock" size={14} />
             Invitations are sent only after your approval.

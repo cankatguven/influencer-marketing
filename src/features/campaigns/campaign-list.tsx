@@ -1,7 +1,7 @@
 "use client";
 import { useQueryState } from "@/hooks/use-navigation-state";
 
-import { ButtonLink,Input,TabBar } from "@/components/ui";
+import { Button,ButtonLink,Input,TabBar } from "@/components/ui";
 
 import { AvatarStack,Badge,Empty,Icon,PageHead } from "@/components/ui";
 import { Select } from "@/components/ui/select";
@@ -16,15 +16,14 @@ export function Campaigns() {
   const imagery = useImagery();
   const [filter, setFilter] = useQueryState("filter", "All campaigns", { values: ["All campaigns", "Draft", "Active", "Paused", "Completed", "Archived"] });
   const [search, setSearch] = useQueryState("q", "", { mode: "replace" });
-  const [type, setType] = useQueryState("type", "All types", { values: ["All types", "Fixed", "UGC", "Public"] });
+  const [type, setType] = useQueryState("type", "All types", { values: ["All types", "Fixed", "Performance", "UGC"] });
   const results = campaigns.filter(
     (c) =>
       (filter === "All campaigns"
         ? c.status !== "Archived"
         : c.status === filter) &&
       c.title.toLowerCase().includes(search.toLowerCase()) &&
-      (type === "All types" ||
-        (type === "Public" ? !!c.publicInfo : !c.publicInfo && c.type === type)),
+      (type === "All types" || c.type === type),
   );
   return (
     <>
@@ -127,8 +126,8 @@ export function Campaigns() {
         >
           <option>All types</option>
           <option>Fixed</option>
+          <option>Performance</option>
           <option>UGC</option>
-          {campaigns.some((c) => c.publicInfo) && <option>Public</option>}
         </Select>
         <span className="toolbar-end muted">{results.length} campaigns</span>
       </div>
@@ -154,7 +153,7 @@ export function Campaigns() {
                 >
                   {c.status}
                 </Badge>
-                <span className="cover-type">{c.publicInfo ? "Public" : c.type} campaign</span>
+                <span className="cover-type">{c.type} campaign</span>
               </div>
               <div className="campaign-card-body">
                 <span className="card-eyebrow">{c.product}</span>
@@ -200,6 +199,17 @@ export function Campaigns() {
             </Link>
           ))}
         </div>
+      ) : type === "Performance" ? (
+        <Empty
+          title="No performance campaigns yet."
+          description="Performance campaigns will appear here. Choose another type to see your current campaigns."
+          icon="TrendingUp"
+          action={
+            <Button variant="secondary" onClick={() => setType("All types")}>
+              Show all types
+            </Button>
+          }
+        />
       ) : (
         <Empty
           title="Room for your next good idea."

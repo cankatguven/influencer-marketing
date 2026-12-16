@@ -1,3 +1,4 @@
+import { summarizeBrief } from "../src/features/campaigns/brief-summary";
 import { expect, test } from "@playwright/test";
 
 // Runs while featureFlags.cosnovaPresentation is true (see playwright.config.ts).
@@ -182,9 +183,17 @@ test("a public campaign shows its sources and never an invented budget or workfl
 }) => {
   await page.goto("/campaigns");
   await page.getByRole("combobox", { name: "Campaign type" }).click();
-  await page.getByRole("option", { name: "Public" }).click();
+  await expect(page.getByRole("option")).toHaveText(["All types", "Fixed", "Performance", "UGC"]);
   const cards = page.locator(".campaign-card");
-  await expect(cards).toHaveCount(3);
+  await page.getByRole("option", { name: "Performance" }).click();
+  await expect(cards).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "No performance campaigns yet." })).toBeVisible();
+  await page.getByRole("button", { name: "Show all types" }).click();
+  await page.getByRole("combobox", { name: "Campaign type" }).click();
+  await page.getByRole("option", { name: "Fixed" }).click();
+  // Campaigns the brand ran itself count as fixed; "public" is not a campaign type.
+  await expect(cards.filter({ hasText: /With / })).toHaveCount(3);
+  await expect(page.locator("main")).not.toContainText(/public campaign/i);
   for (const card of await cards.all()) await expect(card).not.toContainText("€0");
   await cards.filter({ hasText: "JELLY vs. BOUNCY" }).click();
   const main = page.locator("main");
@@ -310,6 +319,89 @@ test("a brief PDF uploaded while creating a campaign fills the text and stays at
   await expect(page.getByRole("heading", { name: "Uploaded brief" })).toBeVisible();
   await page.goto(`${new URL(page.url()).pathname}?tab=Brief`);
   await expect(page.getByRole("region", { name: "Brief document" }).locator("iframe")).toHaveAttribute("title", "brief.pdf");
+});
+
+test("the brief summary only shows targets and sections the brief names", () => {
+  const brief = summarizeBrief(
+    "Goal: Launch the balm\nTarget audience: Women 18-30\nKPIs: 5,000,000 impressions, 2M reach and 4.5% engagement rate\nMust-haves:\n- Show the pack\n\n- Use #ad\nDon'ts:\n- Filters",
+  );
+  expect(brief.targets).toEqual([
+    { value: "5,000,000", label: "Impressions" },
+    { value: "2M", label: "Reach" },
+    { value: "4.5%", label: "Engagement rate" },
+  ]);
+  expect(brief.sections.map((section) => [section.key, section.lines])).toEqual([
+    ["goal", ["Launch the balm"]],
+    ["audience", ["Women 18-30"]],
+    ["musts", ["Show the pack", "Use #ad"]],
+    ["avoid", ["Filters"]],
+  ]);
+  expect(brief.missing).toEqual(["a key message"]);
+  // Creator criteria and past results are not campaign targets.
+  expect(
+    summarizeBrief(
+      "SELECTION GUARDRAILS\nEngagement rate: 3%\nReach: 50K\n\nEVIDENCE & LIMITS\nLast year the product had 70 million impressions on TikTok.",
+    ).targets,
+  ).toEqual([]);
+  const plain = summarizeBrief("A warm film for our new balm, shot at home with friends.");
+  expect(plain.sections).toEqual([]);
+  expect(plain.excerpt).toContain("A warm film");
+});
+
+test("the approval step shows targets, must-haves, creators and budget, and asks again after a change", async ({ page }) => {
+  await page.goto("/campaigns/new");
+  await page.getByRole("textbox", { name: "Campaign name" }).fill("Approval check");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("region", { name: "Upload brief" }).locator("input[type=file]").setInputFiles("content/briefs/essence-big-lash-energy/brief.pdf");
+  const editor = page.getByRole("textbox", { name: "Creative brief" });
+  await expect(editor).toHaveValue(/Proposed planning targets/);
+  await page.getByRole("button", { name: "Approve brief & continue" }).click();
+  const rows = page.locator(".wizard-creator");
+  await rows.nth(0).getByRole("checkbox").check();
+  await rows.nth(1).getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Approve shortlist" }).click();
+
+  const brief = page.getByRole("region", { name: "Creative brief" });
+  await expect(brief.getByRole("list", { name: "Campaign targets" }).getByRole("listitem")).toHaveText([
+    "5M+Impressions", "2M+Unique reach", "4%+Engagement rate", "EUR 10Blended CPM", "25K+Link clicks", "85%+Positive sentiment",
+  ]);
+  await expect(brief).toContainText("Visible packaging, real application, clear results");
+  await expect(brief).toContainText("Secondary: millennials aged 28-35.");
+  await expect(page.getByRole("region", { name: "Budget" })).toContainText("The brief mentions a budget of €50,000, but this campaign is set to €12,000.");
+  await brief.getByRole("button", { name: "View full brief" }).click();
+  const full = page.getByRole("dialog", { name: "The full brief" });
+  await expect(full).toContainText("Agency response: creative approach");
+  await expect(full.getByRole("link", { name: "Open PDF" })).toHaveAttribute("href", /^blob:/);
+  await full.getByRole("button", { name: "Close dialog" }).click();
+
+  const people = page.getByRole("region", { name: "Creators (2)" });
+  await expect(people.getByRole("listitem")).toHaveCount(2);
+  await expect(people).toContainText("Suggested fee");
+  await people.getByRole("button", { name: /^View / }).first().click();
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Selected", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Close dialog" }).click();
+
+  const approve = page.getByRole("checkbox", { name: /I approve this brief/ });
+  const create = page.getByRole("button", { name: "Create campaign", exact: true });
+  await approve.check();
+  await expect(create).toBeEnabled();
+  // Looking at a step and coming back keeps the approval; changing the brief does not.
+  await page.getByRole("button", { name: "Edit creative brief" }).click();
+  await page.getByRole("button", { name: /Ready to go/ }).click();
+  await expect(approve).toBeChecked();
+  await page.getByRole("button", { name: "Edit creative brief" }).click();
+  await editor.fill("Our new brief has no figures at all, only a warm story about friends who get ready together at home.");
+  await page.getByRole("button", { name: /Ready to go/ }).click();
+  await expect(approve).not.toBeChecked();
+  await expect(create).toBeDisabled();
+  await expect(brief).toContainText("We found no target figures in this brief");
+  await expect(brief).toContainText("only a warm story about friends");
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await approve.check();
+  await create.click();
+  await expect(page).toHaveURL(/\/campaigns\/(?!new)[^/?]+$/);
 });
 
 test("content review links to the campaign", async ({ page }) => {
