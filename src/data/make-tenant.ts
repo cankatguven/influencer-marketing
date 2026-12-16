@@ -16,7 +16,8 @@ export function makeTenant(
     theme,
     plan: "Growth",
     credits: 1240,
-    types: ["Fixed", "UGC"],
+    types: ["Fixed", "Performance", "UGC"],
+    formatsRevision: 1,
     members: [
       {
         id: "owner",

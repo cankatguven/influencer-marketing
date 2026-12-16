@@ -18,6 +18,7 @@ import { Select } from "@/components/ui/select";
 import { creatorDirectory } from "@/features/creators/creator-directory";
 import { useImagery } from "@/lib/imagery";
 import { money,now,stageLabel,uid } from "@/lib/model";
+import { earnings } from "@/features/campaigns/campaign-formats";
 import { useStore } from "@/lib/store";
 import { useRouter } from "next/navigation";
 
@@ -234,7 +235,7 @@ export function Inbox() {
                             ?.text.toLowerCase() || "";
                         setDraft(
                           last.includes("fee") || last.includes("pay")
-                            ? `Hi ${current.creator.name.split(" ")[0]}! Your fixed fee is ${money(current.p.fee, current.c.currency)} for ${current.c.deliverable}. Payment is approved after delivery, once your invoice and payment details are ready. Everything is included in your agreement.`
+                            ? `Hi ${current.creator.name.split(" ")[0]}! Your agreed fee is ${earnings(current.c, current.p)} for ${current.c.deliverable}. Payment is approved after delivery, once your invoice and payment details are ready. Everything is included in your agreement.`
                             : last.includes("when") || last.includes("deadline")
                               ? `Hi ${current.creator.name.split(" ")[0]}! The delivery date for ${current.c.title} is ${current.c.end}. Please send your script first so we can align on the direction before you start production.`
                               : `Hi ${current.creator.name.split(" ")[0]}! Thanks for being part of ${current.c.title}. We love your personal take on ${current.c.product}. Your next step is ${stageLabel[current.p.stage].toLowerCase()}. Happy to help with any questions about the brief, deliverables or timing.`,

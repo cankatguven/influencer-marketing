@@ -42,9 +42,9 @@ export function transitionError(
     return "This step belongs to the creator.";
   }
   if (
-    (stage === "publish" && c.type !== "Fixed") ||
+    (stage === "publish" && c.type === "UGC") ||
     (stage === "published" &&
-      c.type === "Fixed" &&
+      c.type !== "UGC" &&
       (s.mode !== "creator" || p.stage !== "publish")) ||
     (stage === "published" &&
       c.type === "UGC" &&
@@ -60,7 +60,7 @@ export function transitionError(
         ? "Add your campaign script before submitting for review."
         : stage === "content_review" && !next.fileName
           ? "Attach your content before submitting for review."
-          : stage === "published" && c.type === "Fixed" && !next.publishedUrl
+          : stage === "published" && c.type !== "UGC" && !next.publishedUrl
             ? "Add your published content link first."
             : stage === "paid" &&
                 (!next.invoice?.trim() || !next.paymentDetails?.trim())

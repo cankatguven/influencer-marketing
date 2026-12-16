@@ -4,6 +4,8 @@ import { Checkbox,Input } from "@/components/ui";
 import { AvatarStack,Button,Field,Icon } from "@/components/ui";
 import { Select } from "@/components/ui/select";
 import { agents,permissions,uid,type Tenant,type Theme } from "@/lib/model";
+import type { CampaignType } from "@/domain/types";
+import { campaignFormats } from "@/features/campaigns/campaign-formats";
 import { useStore } from "@/lib/store";
 import { BrandMark } from "@/components/brand/brand-mark";
 import Link from "next/link";
@@ -25,7 +27,7 @@ export function Onboarding() {
   const [pickedTheme, setTheme] = useSessionState<Theme | null>(`${draftKey}:pickedTheme`, null);
   const theme = pickedTheme ?? recommendedTheme(industry);
   const [plan, setPlan] = useSessionState(`${draftKey}:plan`, "Growth");
-  const [types, setTypes] = useSessionState<("Fixed" | "UGC")[]>(`${draftKey}:types`, ["Fixed"]);
+  const [types, setTypes] = useSessionState<CampaignType[]>(`${draftKey}:types`, ["Fixed"]);
   const [agreed, setAgreed] = useSessionState(`${draftKey}:agreed`, false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -205,7 +207,7 @@ export function Onboarding() {
             </Field>
             <Field label="Your campaign formats">
               <div className="permissions-list flex flex-col gap-[15px] bg-surface-soft border border-solid border-line rounded-sm p-[20px]">
-                {(["Fixed", "UGC"] as const).map((t) => (
+                {campaignFormats.map(({ type: t, title }) => (
                   <label key={t} className="checkbox-label">
                     <Checkbox
                       checked={types.includes(t)}
@@ -218,9 +220,7 @@ export function Onboarding() {
                         )
                       }
                     />
-                    {t === "Fixed"
-                      ? "Fixed-fee collaborations"
-                      : "UGC content creation"}
+                    {title}
                   </label>
                 ))}
               </div>

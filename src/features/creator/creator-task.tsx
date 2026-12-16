@@ -34,6 +34,7 @@ type Participation,
 } from "@/lib/model";
 import { saveFile,useStore } from "@/lib/store";
 import { useEffect, useState } from "react";
+import { commissionOf, earnings } from "@/features/campaigns/campaign-formats";
 import { assistantFor, draftScript } from "./assistant-answers";
 import { CreatorAssistant } from "./creator-assistant";
 import { useContentFile } from "./use-content-file";
@@ -166,7 +167,7 @@ export function CreatorTask({
           </Badge>
         }
       />
-      {!active && (
+      {!active && stage !== "paid" && (
         <div className="readonly-banner">
           <Icon name="Pause" size={16} />
           This campaign is {c.status.toLowerCase()}. Your brand will let you
@@ -206,7 +207,7 @@ export function CreatorTask({
               <div className="invitation-terms">
                 <div>
                   <Icon name="Wallet" size={21} />
-                  <span>Your fixed fee</span>
+                  <span>{commissionOf(c) ? `Your base fee + ${commissionOf(c)}% commission` : "Your fixed fee"}</span>
                   <strong>{money(p.fee, c.currency)}</strong>
                 </div>
                 <div>
@@ -852,7 +853,7 @@ export function CreatorTask({
             )}
             <div className="context-detail">
               <span>Your fee</span>
-              <strong>{money(p.fee, c.currency)}</strong>
+              <strong>{earnings(c, p)}</strong>
             </div>
             <div className="context-detail">
               <span>Delivery date</span>

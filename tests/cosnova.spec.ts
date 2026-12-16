@@ -216,6 +216,55 @@ test("a public campaign shows its sources and never an invented budget or workfl
   await expect(main.getByText("not from cosnova")).toBeVisible();
 });
 
+test("a performance campaign runs from its creation to the creator's agreement", async ({ page }) => {
+  // A workspace saved before Performance existed is offered it as well.
+  await page.goto("/campaigns");
+  await expect(page.locator(".campaign-card").first()).toBeVisible();
+  await page.evaluate(() => {
+    const key = "dubme-workspace-cosnova-v4";
+    const state = JSON.parse(localStorage.getItem(key)!);
+    for (const tenant of state.tenants) {
+      tenant.types = ["Fixed", "UGC"];
+      delete tenant.formatsRevision;
+    }
+    localStorage.setItem(key, JSON.stringify(state));
+  });
+  await page.goto("/campaigns/new");
+  await page.getByLabel("Campaign name").fill("Lash sale");
+  await expect(page.getByLabel("Commission on sales (%)")).toHaveCount(0);
+  await page.getByRole("button", { name: /Performance partnership/ }).click();
+  const commission = page.getByLabel("Commission on sales (%)");
+  await commission.fill("80");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "between 1% and 50%" })).toBeVisible();
+  await commission.fill("12");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Generate brief" }).click();
+  await expect(page.getByLabel("Creative brief")).toHaveValue(/objective is sales/);
+  await page.getByRole("button", { name: /Approve brief/ }).click();
+  await page.getByRole("checkbox", { name: "Select Sofia Laurent" }).check();
+  await page.getByRole("button", { name: "Approve shortlist" }).click();
+  await expect(page.getByRole("region", { name: "Campaign", exact: true })).toContainText("12% of confirmed sales");
+  await page.getByRole("checkbox", { name: /I approve this brief/ }).check();
+  await page.getByRole("button", { name: "Create campaign" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Lash sale" })).toBeVisible();
+  await expect(page.locator(".detail-meta")).toContainText("Performance campaign · 12% commission");
+
+  await page.getByRole("button", { name: "Outreach", exact: true }).click();
+  await page.getByRole("button", { name: /Write with AI|Personalize|Draft|Generate/ }).first().click();
+  await expect(page.locator(".outreach-layout textarea")).toHaveValue(/plus 12% commission/);
+  await page.getByRole("button", { name: /Preview|Review/ }).click();
+  await page.getByRole("button", { name: /Approve terms & send/ }).click();
+  const id = new URL(page.url()).pathname.split("/").pop();
+  await page.goto(`/creator?as=sofia&campaign=${id}`);
+  await expect(page.locator(".invitation-terms")).toContainText("+ 12% commission");
+  await page.getByRole("checkbox", { name: /read the full brief/ }).check();
+  await page.getByRole("button", { name: "Accept invitation" }).click();
+  await expect(page.locator(".agreement-document")).toContainText("12% of confirmed sales you bring");
+  await page.goto("/campaigns?type=Performance");
+  await expect(page.locator(".campaign-card")).toHaveCount(1);
+});
+
 test("every own campaign shows its brief PDF, a brand can replace it, and creators never see it", async ({
   page,
 }) => {

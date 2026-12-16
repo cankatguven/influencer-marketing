@@ -226,7 +226,7 @@ export function Payments() {
               <TableRow>
                 <TableHeader>Creator</TableHeader>
                 <TableHeader>Campaign</TableHeader>
-                <TableHeader>Fixed fee</TableHeader>
+                <TableHeader>Agreed fee</TableHeader>
                 <TableHeader>Invoice</TableHeader>
                 <TableHeader>Status</TableHeader>
                 <TableHeader />

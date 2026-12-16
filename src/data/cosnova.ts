@@ -439,6 +439,7 @@ const campaigns = (): Campaign[] => [
         fileName: "juicy-bomb-swatches.jpg",
       }),
       creator("sofia", 2200, "invited"),
+      creator("lena", 1100, "invited"),
       delivered(
         "emma",
         1200,
@@ -465,12 +466,11 @@ const campaigns = (): Campaign[] => [
     deliverable: "1 TikTok video or Instagram Reel + Stories",
     brief: bigLashBrief,
     participants: [
-      creator("lena", 1100, "script_review", {
-        script: scripts.lashPrincess,
+      creator("lena", 1100, "script", {
         messages: chat(
           "essence-lena",
           "Hi Lena! Your everyday looks are just right for Big Lash Energy. Pick the route that feels most like you. The brief and fee are in your invitation.",
-          "The Lash Challenge, no question. One eye with, one eye without. My script is in!",
+          "The Lash Challenge, no question. One eye with, one eye without. I’m starting on my script!",
         ),
       }),
       creator("nora", 1400, "content", { script: scripts.lashRoutine }),
@@ -512,8 +512,8 @@ const campaigns = (): Campaign[] => [
         "INV-2026-038",
       ),
       delivered(
-        "lena",
-        1100,
+        "emma",
+        1200,
         "paid",
         shortScripts.gelNail,
         "nail-palette-everyday",
@@ -654,6 +654,7 @@ const campaigns = (): Campaign[] => [
       }),
       creator("sofia", 2200, "script_review", { script: scripts.softGlam }),
       creator("amira", 950, "contract", { signedName: undefined }),
+      creator("lena", 1100, "content", { script: scripts.softGlam }),
       delivered(
         "nora",
         1400,
@@ -953,6 +954,7 @@ function brand(id: keyof typeof products, name: string, shortlist: string[]) {
 export function cosnovaState(): AppState {
   return structuredClone<AppState>({
     version: 3,
+    sampleRevision: 1,
     activeTenant: "essence",
     activeCreator: "maya",
     memberId: "owner",

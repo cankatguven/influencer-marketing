@@ -336,7 +336,7 @@ The following statuses describe the **initial/reset data**. They may change afte
 **Fixed:** Approved content → creator’s published link → invoice → payment.  
 **UGC:** Approved content delivery → invoice → payment.
 
-**Performance** is a campaign type in the campaign list filter, but its workflow (codes, sales and commission) is not included in the current demo.
+**Performance:** A base fee plus commission on confirmed sales (10% unless you change it). The steps are the same as for a Fixed campaign, and both the fee and the commission appear in the approval, the invitation and the agreement. Codes, shop sales and commission payouts are not tracked in this demo.
 
 <a id="registration"></a>
 ## 8. Registering a brand or creator
@@ -404,7 +404,7 @@ When custom permissions are assigned, those permissions determine what the perso
 
 ### Campaign preferences — Campaign preferences
 
-Enable or disable Fixed and UGC for each brand. At least one type remains enabled. This changes the options for new campaigns; it does not delete existing campaigns.
+Enable or disable Fixed, Performance and UGC for each brand. At least one type remains enabled. This changes the options for new campaigns; it does not delete existing campaigns.
 
 <a id="management"></a>
 ## 10. AI management, results and statuses

@@ -59,7 +59,9 @@ export type Tenant = {
   theme: Theme;
   plan: string;
   credits: number;
-  types: ("Fixed" | "UGC")[];
+  types: CampaignType[];
+  /** Set once Performance has been offered, so a brand that turns it off keeps it off. */
+  formatsRevision?: number;
   members: Member[];
   products: Product[];
   demoCatalogueRevision?: number;
@@ -121,11 +123,14 @@ export type Participation = {
   invoice?: string;
   paymentDate?: string;
 };
+export type CampaignType = "Fixed" | "Performance" | "UGC";
 export type Campaign = {
   id: string;
   tenantId: string;
   title: string;
-  type: "Fixed" | "UGC";
+  type: CampaignType;
+  /** Performance campaigns: the creator's share of sales, in percent. */
+  commission?: number;
   status: "Draft" | "Active" | "Paused" | "Completed" | "Archived";
   productId: string;
   product: string;
@@ -198,6 +203,8 @@ export type Decision = {
   time: string;
 };
 export type AppState = {
+  /** The newest change to the sample collaborations that this saved workspace has received. */
+  sampleRevision?: number;
   version: 3;
   activeTenant: string;
   activeCreator: string;

@@ -43,6 +43,7 @@ import { CampaignOutreach } from "./campaign-outreach";
 import { PublicCampaign } from "./public-campaign";
 import { MatchHighlights } from "./match-highlights";
 import { CampaignCreatorDrawer, feeLabel } from "./campaign-creator-drawer";
+import { commissionOf, formatOf } from "./campaign-formats";
 import { CampaignWhy } from "./campaign-why";
 import { FEE_METHOD, FeeField } from "./fee-field";
 import { CampaignCreatorSuggestions } from "./campaign-creator-suggestions";
@@ -119,8 +120,9 @@ export function CampaignDetail({ id }: { id: string }) {
           <h1>{c.title}</h1>
           <div className="detail-meta">
             <span>
-              <Icon name="Megaphone" size={14} />
+              <Icon name={formatOf(c.type).icon} size={14} />
               {c.type} campaign
+              {commissionOf(c) && ` · ${commissionOf(c)}% commission`}
             </span>
             <span>
               <Icon name="MapPin" size={14} />
@@ -709,6 +711,15 @@ export function CampaignDetail({ id }: { id: string }) {
                 Export report
               </Button>
             </CardHeader>
+            {commissionOf(c) && (
+              <div className="demo-note">
+                <Icon name="TrendingUp" size={18} />
+                <p>
+                  Creators earn {commissionOf(c)}% of confirmed sales, on top of their base fee. Shop sales are not
+                  connected in this demo, so no sales figures are shown.
+                </p>
+              </div>
+            )}
             <AIResult title="A stronger starting point for the next campaign">
               <p>
                 {finished

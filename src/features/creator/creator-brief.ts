@@ -3,6 +3,7 @@ import { creatorBriefs } from "@/data/creator-briefs";
 import type { CreatorBriefContent } from "@/domain/creator-brief";
 import type { Campaign, Participation } from "@/domain/types";
 import { summarizeBrief } from "@/features/campaigns/brief-summary";
+import { commissionOf } from "@/features/campaigns/campaign-formats";
 import { money } from "@/lib/format";
 
 export const briefDay = (value: string) =>
@@ -10,7 +11,10 @@ export const briefDay = (value: string) =>
 
 /** The terms shown with the invitation and again in the agreement. */
 export const collaborationTerms = (c: Campaign, p: Participation): [string, string][] => [
-  ["Creator fee", money(p.fee, c.currency)],
+  [commissionOf(c) ? "Base fee" : "Creator fee", money(p.fee, c.currency)],
+  ...(commissionOf(c)
+    ? ([["Commission", `${commissionOf(c)}% of confirmed sales you bring, paid separately`]] as [string, string][])
+    : []),
   ["Delivery date", briefDay(c.end)],
   ["Usage rights", "30 days · Brand organic channels"],
   ["Revisions", "1 consolidated revision round"],

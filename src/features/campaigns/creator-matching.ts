@@ -57,7 +57,8 @@ export function matchingRequest(
     campaign: {
       campaign_name: campaign.title,
       campaign_type:
-        campaign.type === "Fixed" ? "Fixed campaign" : "UGC campaign",
+        // The service knows two kinds; a performance campaign is published like a fixed one.
+        campaign.type === "UGC" ? "UGC campaign" : "Fixed campaign",
       country: campaign.market,
       campaign_duration: `${campaign.start} – ${campaign.end}`,
       campaign_budget: `${campaign.currency} ${campaign.budget}`,

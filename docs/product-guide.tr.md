@@ -336,7 +336,7 @@ Aşağıdaki durumlar **başlangıç/sıfırlama verisi** içindir. Sunumda işl
 **Fixed:** Onaylı içerik → creator yayın bağlantısı → fatura → ödeme.  
 **UGC:** Onaylı içerik teslimi → fatura → ödeme.
 
-**Performance** kampanya listesindeki tip filtresinde yer alır, ancak akışı (kod, satış ve komisyon) mevcut demoda bulunmaz.
+**Performance:** Taban ücret ve onaylanan satışlardan komisyon (değiştirmezseniz %10). Adımlar Fixed kampanyayla aynıdır; ücret ve komisyon onay ekranında, davette ve anlaşmada görünür. Kod, mağaza satışı ve komisyon ödemesi bu demoda takip edilmez.
 
 <a id="registration"></a>
 ## 8. Yeni marka ve creator kaydı
@@ -404,7 +404,7 @@ Kişilik; tipografi, şekiller, sayfa zemini, kartlar, grafikler, menüler ve cr
 
 ### Kampanya tercihleri — Campaign preferences
 
-Fixed ve UGC seçeneklerini marka bazında açıp kapatabilirsiniz. En az bir tür açık kalır. Bu tercih yeni kampanya oluşturma seçeneklerini etkiler; mevcut kampanyaları silmez.
+Fixed, Performance ve UGC seçeneklerini marka bazında açıp kapatabilirsiniz. En az bir tür açık kalır. Bu tercih yeni kampanya oluşturma seçeneklerini etkiler; mevcut kampanyaları silmez.
 
 <a id="management"></a>
 ## 10. AI yönetimi, sonuçlar ve durumlar

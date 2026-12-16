@@ -93,7 +93,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const newlyPublished =
           p.stage !== "published" && patch.stage === "published";
         Object.assign(p, patch);
-        if (newlyPublished && c.type === "Fixed") {
+        if (newlyPublished && c.type !== "UGC") {
           c.reach += Math.round((p.fee / 1800) * 42000);
           c.engagement = 5.8;
         }

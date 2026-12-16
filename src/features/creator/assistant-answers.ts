@@ -1,5 +1,6 @@
 import type { Campaign, Participation, Stage } from "@/domain/types";
 import { reviewScript } from "@/domain/workflow";
+import { commissionOf, earnings } from "@/features/campaigns/campaign-formats";
 import { money } from "@/lib/format";
 import { briefDay, creatorBriefFor } from "./creator-brief";
 import { contentFeedback, scriptFeedback, type ContentFile } from "./creator-feedback";
@@ -85,6 +86,7 @@ function payment({ c, p, brand }: Context): AssistantAnswer {
   return {
     text: `Your fee is ${money(p.fee, c.currency)}. You’re paid after approved delivery and your invoice.`,
     list: { tone: "step", items: left },
+    ...(commissionOf(c) && { note: `Your ${commissionOf(c)}% commission on confirmed sales comes on top and is paid separately.` }),
   };
 }
 
@@ -119,7 +121,7 @@ export function assistantFor(context: Context): Assistant | null {
     rows: [
       ["You create", c.deliverable],
       ["You deliver by", due(c)],
-      ["You earn", money(p.fee, c.currency)],
+      ["You earn", earnings(c, p)],
       ...(brief.ideas.length > 1
         ? ([["Ideas to choose from", brief.ideas.map((idea) => idea.title).join(", ")]] as [string, string][])
         : []),
@@ -145,7 +147,7 @@ export function assistantFor(context: Context): Assistant | null {
       greeting: "Before you agree, I can explain the terms in plain words.",
       questions: [
         q("agreement", "Explain the agreement", {
-          text: `You create ${c.deliverable} for ${brand} and deliver by ${due(c)}. In return you get ${money(p.fee, c.currency)}.`,
+          text: `You create ${c.deliverable} for ${brand} and deliver by ${due(c)}. In return you get ${earnings(c, p)}.`,
           list: {
             tone: "step",
             items: [
@@ -295,7 +297,7 @@ export function assistantFor(context: Context): Assistant | null {
     [/invoice|rechnung|tax|\bvat\b/i, () => steps.published!.questions[0].answer],
     [/paid ads?\b|usage|rights|how long.*use|reuse|repost|whitelist|nutzungsrecht/i, () => usage(brand)],
     [/#ad\b|\bads?\b|\blabel|disclos|paid partnership|anzeige|werbung|kennzeichn/i, () => disclosure(brief, brand)],
-    [/\bpa(y|id|yment|yout)\b|\bfees?\b|money|\bearn|honorar|bezahl/i, () => payment(context)],
+    [/commission|provision|\bpa(y|id|yment|yout)\b|\bfees?\b|money|\bearn|honorar|bezahl/i, () => payment(context)],
     [/caption|hashtag|post text|bildunterschrift/i, () => caption(c, brief)],
     [/shot ?list|\bshots?\b|\bfilm|angle|light|camera|scene|drehen/i, () => shotList(brief, musts)],
     [/(new|another|better|give|write|idea|suggest|help).*(hook|opening|first line|intro)|how (do|should|can|could) i (start|open|begin)/i, () => ({ lines: { items: openingLines(c), action: writing ? "use" : "copy" } })],

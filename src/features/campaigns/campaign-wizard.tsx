@@ -32,6 +32,7 @@ type Campaign,
 type MatchDetails,
 type Opportunity,
 } from "@/lib/model";
+import type { CampaignType } from "@/domain/types";
 import { useStore } from "@/lib/store";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -43,6 +44,7 @@ import { updateQuery, useQueryState } from "@/hooks/use-navigation-state";
 import { matchRecord, WizardCreatorDrawer } from "./campaign-creator-drawer";
 import { matchingRequest } from "./creator-matching";
 import { FEE_METHOD, FeeField } from "./fee-field";
+import { campaignFormats, DEFAULT_COMMISSION, formatOf, validCommission } from "./campaign-formats";
 import { CampaignReview } from "./campaign-review";
 import { BriefUpload, type UploadedBrief } from "./brief-upload";
 import { MatchHighlights } from "./match-highlights";
@@ -64,7 +66,9 @@ export function CampaignWizard() {
   const [initialized, setInitialized] = useSessionState(`${draftKey}:initialized`, false);
   const [title, setTitle] = useSessionState(`${draftKey}:title`, "");
   const [productId, setProductId] = useSessionState(`${draftKey}:productId`, tenant.products[0]?.id || "");
-  const [type, setType] = useSessionState<"Fixed" | "UGC">(`${draftKey}:type`, tenant.types[0] || "Fixed");
+  const [type, setType] = useSessionState<CampaignType>(`${draftKey}:type`, tenant.types[0] || "Fixed");
+  const [commission, setCommission] = useSessionState(`${draftKey}:commission`, String(DEFAULT_COMMISSION));
+  const performance = type === "Performance";
   const [market, setMarket] = useSessionState(`${draftKey}:market`, tenant.markets[0] || "United Kingdom");
   const [budget, setBudget] = useSessionState(`${draftKey}:budget`, "12000");
   const [start, setStart] = useSessionState(`${draftKey}:start`, "2026-12-01");
@@ -126,7 +130,7 @@ export function CampaignWizard() {
     .reduce((s, c) => s + c.fee, 0);
   const needsFee = creators.some((c) => selected.includes(c.id) && c.source === "lookup" && c.fee <= 0);
   // The approval covers exactly what was on screen; any later change asks for it again.
-  const approval = JSON.stringify([title, productId, type, market, budget, start, end, objective, deliverable, brief, briefFile?.fileId, [...selected].sort(), fees]);
+  const approval = JSON.stringify([title, productId, type, performance && commission, market, budget, start, end, objective, deliverable, brief, briefFile?.fileId, [...selected].sort(), fees]);
   const accepted = approved === approval;
   const opportunity =
     sourceOpportunity?.productId === productId &&
@@ -200,6 +204,10 @@ export function CampaignWizard() {
       setError("Set a campaign budget greater than zero.");
       return false;
     }
+    if (performance && !validCommission(Number(commission))) {
+      setError("Set a commission between 1% and 50%.");
+      return false;
+    }
     if (!start || !end || end < start) {
       setError("The end date must be on or after the start date.");
       return false;
@@ -207,7 +215,7 @@ export function CampaignWizard() {
     setError("");
     return true;
   }
-  const maxStep = !title.trim() || !product || !tenant.types.includes(type) || !Number.isFinite(Number(budget)) || Number(budget) <= 0 || !start || !end || end < start
+  const maxStep = !title.trim() || !product || !tenant.types.includes(type) || !Number.isFinite(Number(budget)) || Number(budget) <= 0 || !start || !end || end < start || (performance && !validCommission(Number(commission)))
     ? 0 : brief.trim().length < 80 ? 1 : !selected.length || needsFee || fees > Number(budget) ? 2 : 3;
   const step = Math.min(flow.step, maxStep);
   // Each step starts at its top. Scrolling together with the new content, not before it,
@@ -268,6 +276,7 @@ export function CampaignWizard() {
       tenantId: tenant.id,
       title: title.trim(),
       type,
+      ...(performance && { commission: Number(commission) }),
       status: draft ? "Draft" : "Active",
       productId,
       product: product.name,
@@ -454,17 +463,22 @@ export function CampaignWizard() {
                     <option>Product launch</option>
                     <option>Community engagement</option>
                     <option>Content library</option>
+                    <option>Sales</option>
                   </Select>
                 </Field>
               </div>
               <Field label="Campaign format">
                 <div className="format-options">
-                  {tenant.types.map((t) => (
+                  {campaignFormats.filter((item) => tenant.types.includes(item.type)).map(({ type: t, icon, title: name, text }) => (
                     <button
                       key={t}
+                      type="button"
+                      aria-pressed={type === t}
                       className={type === t ? "selected" : ""}
                       onClick={() => {
                         setType(t);
+                        if (t === "Performance") setObjective("Sales");
+                        else if (objective === "Sales") setObjective("Awareness");
                         setDeliverable(
                           t === "UGC"
                             ? "2 UGC videos · 30 seconds each"
@@ -473,19 +487,15 @@ export function CampaignWizard() {
                       }}
                     >
                       <Icon
-                        name={t === "Fixed" ? "Megaphone" : "Clapperboard"}
+                        name={icon}
                         size={22}
                       />
                       <span>
                         <strong>
-                          {t === "Fixed"
-                            ? "Fixed-fee collaboration"
-                            : "UGC content creation"}
+                          {name}
                         </strong>
                         <small>
-                          {t === "Fixed"
-                            ? "A clear fee. Creator-published content."
-                            : "Authentic assets for your own channels."}
+                          {text}
                         </small>
                       </span>
                       <span className="radio-mark" />
@@ -493,6 +503,20 @@ export function CampaignWizard() {
                   ))}
                 </div>
               </Field>
+              {performance && (
+                <Field
+                  label="Commission on sales (%)"
+                  hint="Creators earn this share of each confirmed sale, on top of the base fee you agree with them."
+                >
+                  <Input
+                    type="number"
+                    min="1"
+                    max="50"
+                    value={commission}
+                    onChange={(e) => setCommission(e.target.value)}
+                  />
+                </Field>
+              )}
               <div className="form-grid">
                 <Field label="Target market">
                   <Select
@@ -618,7 +642,7 @@ export function CampaignWizard() {
               {!matching.busy && <p className="muted">{!rankedIds ? "Open a creator to see their profile and tick the box to select them." : rankedIds.length ? "Suggestions are ranked for this brief. Open a creator to see why they match, tick the box to select them, then check the fee." : "No creators were returned for this brief. Adjust the brief or explore creators manually."}</p>}
 
               {!matching.busy && visibleCreators.some((c) => c.source === "lookup" && (selected.includes(c.id) || rankedIds?.includes(c.id))) && (
-                <p className="fee-method">{FEE_METHOD}</p>
+                <p className="fee-method">{FEE_METHOD}{performance && ` Your ${commission}% commission comes on top, so you can offer a lower base fee.`}</p>
               )}
               <div className="wizard-creators flex flex-col gap-[11px]">
                 {visibleCreators.map((c) => (
@@ -684,7 +708,8 @@ export function CampaignWizard() {
                   ["Campaign", title],
                   ["Product", product.name],
                   ["Objective", objective],
-                  ["Format", type === "Fixed" ? "Fixed-fee collaboration" : "UGC content creation"],
+                  ["Format", formatOf(type).title],
+                  ...(performance ? [["Commission", `${commission}% of confirmed sales, on top of the fee`] as [string, string]] : []),
                   ["Market", market],
                   ["Deliverables per creator", deliverable],
                 ]}

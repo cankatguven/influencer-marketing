@@ -30,9 +30,20 @@ export function loadWorkspace(): AppState | null {
     !parsed.tenants.some((t: { id: string }) => t.id === parsed.activeTenant)
   )
     return null;
-  for (const tenant of parsed.tenants) tenant.theme = normalizeTheme(tenant.theme);
+  for (const tenant of parsed.tenants) {
+    tenant.theme = normalizeTheme(tenant.theme);
+    // Offer Performance once to saved workspaces that still use every earlier format.
+    if (tenant.formatsRevision !== 1) {
+      if (["Fixed", "UGC"].every((type) => tenant.types?.includes(type)) && !tenant.types.includes("Performance"))
+        tenant.types = ["Fixed", "Performance", "UGC"];
+      tenant.formatsRevision = 1;
+    }
+  }
   // The migrations below only concern the original demo brands.
-  if (featureFlags.cosnovaPresentation) return parsed as AppState;
+  if (featureFlags.cosnovaPresentation) {
+    if (parsed.sampleRevision !== 1) setUpLena(parsed);
+    return parsed as AppState;
+  }
   // Refresh the original demo catalogues without discarding products added by the user.
   const demo = initialState();
   // Add the new Cosnova demo campaign once to existing local workspaces.
@@ -89,6 +100,32 @@ export function loadWorkspace(): AppState | null {
     }
   }
   return parsed as AppState;
+}
+
+/**
+ * Lena shows one collaboration at each step: invitation, script, content and paid. Saved
+ * workspaces get this once; a collaboration the presenter has already moved on stays as it is.
+ */
+function setUpLena(state: AppState) {
+  const samples = initialState().campaigns;
+  const replace = (id: string, from: string | null, to: string) => {
+    const saved = state.campaigns.find((item) => item.id === id);
+    const fresh = samples.find((item) => item.id === id)?.participants.find((item) => item.creatorId === to);
+    if (!saved || !fresh) return;
+    const at = saved.participants.findIndex((item) => item.creatorId === (from ?? to));
+    if (from === null ? at >= 0 : at < 0) return;
+    if (from === null) saved.participants.push(fresh);
+    else saved.participants[at] = fresh;
+    saved.selected = [...new Set([...saved.selected.filter((item) => item !== from || from === to), to])];
+  };
+  replace("essence-juicy-season", null, "lena");
+  const script = state.campaigns
+    .find((item) => item.id === "essence-big-lash-energy")
+    ?.participants.find((item) => item.creatorId === "lena");
+  if (script?.stage === "script_review" && script.version === 1) replace("essence-big-lash-energy", "lena", "lena");
+  replace("catrice-soft-glam", null, "lena");
+  replace("essence-nail-palette", "lena", "emma");
+  state.sampleRevision = 1;
 }
 
 export function saveWorkspace(state: AppState) {

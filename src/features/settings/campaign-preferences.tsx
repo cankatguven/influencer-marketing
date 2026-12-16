@@ -4,6 +4,7 @@ Card,
 Icon,
 Toggle
 } from "@/components/ui";
+import { campaignFormats } from "@/features/campaigns/campaign-formats";
 import { useStore } from "@/lib/store";
 export function CampaignPreferences() {
 const {tenant,state,updateTenant,has,transact,log,toast,runAI,busy} = useStore();
@@ -21,22 +22,20 @@ return ((
               </p>
             </div>
           </div>
-          {(["Fixed", "UGC"] as const).map((t) => (
+          {campaignFormats.map(({ type: t, icon, setting }) => (
             <div className="preference-row" key={t}>
               <span className="small-icon mint">
                 <Icon
-                  name={t === "Fixed" ? "Megaphone" : "Clapperboard"}
+                  name={icon}
                   size={21}
                 />
               </span>
               <div>
                 <strong>
-                  {t === "Fixed" ? "Fixed-fee campaigns" : "UGC campaigns"}
+                  {setting.title}
                 </strong>
                 <p>
-                  {t === "Fixed"
-                    ? "Creators publish to their own channels. Clear fees and deliverables agreed up front."
-                    : "Creators deliver approved assets for your brand. A public post is not required."}
+                  {setting.text}
                 </p>
               </div>
               <Toggle
@@ -62,8 +61,8 @@ return ((
           <div className="demo-note">
             <Icon name="Info" size={18} />
             <p>
-              At least one campaign format stays enabled. Performance and
-              affiliate campaigns are outside this demo’s primary workflow.
+              At least one campaign format stays enabled. Sales and commission
+              payouts are not tracked in this demo.
             </p>
           </div>
         </Card>

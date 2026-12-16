@@ -1,5 +1,6 @@
 "use client";
 import { useSessionState } from "@/hooks/use-session-state";
+import { commissionOf } from "./campaign-formats";
 import { creatorDirectory } from "@/features/creators/creator-directory";
 
 import { Card,CardHeader,Checkbox,Textarea } from "@/components/ui";
@@ -42,6 +43,8 @@ export function CampaignOutreach({ campaign: c }: { campaign: Campaign }) {
     c.participants
       .filter((p) => p.stage !== "declined")
       .reduce((s, p) => s + p.fee, 0) + targets.reduce((s, p) => s + p.fee, 0);
+  const commission = commissionOf(c);
+  const feeKind = commission ? "Base fee" : "Fixed fee";
   const allowed =
     has("outreach") &&
     c.status === "Active" &&
@@ -50,7 +53,7 @@ export function CampaignOutreach({ campaign: c }: { campaign: Campaign }) {
   function generate() {
     runAI("outreach", () =>
       setDraft(
-        `Hi {{first_name}},\n\nYour thoughtful approach to {{category}} feels like a natural fit for ${tenant.name}. We’d love to create something together.\n\nFor “${c.title}”, we’re bringing ${c.product} into an authentic everyday story. We’re looking for ${c.deliverable.toLowerCase()}, with a fixed creator fee of {{fee}}. The campaign runs until ${c.end}.\n\nIf this sounds like your kind of collaboration, your brief and agreement are ready in your personal invitation. No social account connection needed.\n\nWould love to hear what you think!\nAlex · ${tenant.name}\n\nNot the right fit? You can decline the invitation — no follow-ups after you opt out.`,
+        `Hi {{first_name}},\n\nYour thoughtful approach to {{category}} feels like a natural fit for ${tenant.name}. We’d love to create something together.\n\nFor “${c.title}”, we’re bringing ${c.product} into an authentic everyday story. We’re looking for ${c.deliverable.toLowerCase()}, with a ${commission ? "base" : "fixed creator"} fee of {{fee}}${commission ? ` plus ${commission}% commission on the sales you bring` : ""}. The campaign runs until ${c.end}.\n\nIf this sounds like your kind of collaboration, your brief and agreement are ready in your personal invitation. No social account connection needed.\n\nWould love to hear what you think!\nAlex · ${tenant.name}\n\nNot the right fit? You can decline the invitation — no follow-ups after you opt out.`,
       ),
     );
   }
@@ -83,7 +86,7 @@ export function CampaignOutreach({ campaign: c }: { campaign: Campaign }) {
     log(
       "Outreach messaging",
       "Invitations sent",
-      `${targets.length} invitations via ${channel}; terms ${c.deliverable}; 30-day organic usage; fixed fees approved.`,
+      `${targets.length} invitations via ${channel}; terms ${c.deliverable}; 30-day organic usage; ${commission ? `base fees and ${commission}% commission` : "fixed fees"} approved.`,
       c.id,
     );
     toast(
@@ -173,7 +176,7 @@ export function CampaignOutreach({ campaign: c }: { campaign: Campaign }) {
       <Card as="aside" padding="default">
         <h3>The people on the other side</h3>
         <p className="muted">
-          Everyone receives their own brief, agreement and fixed fee.
+          Everyone receives their own brief, agreement and {feeKind.toLowerCase()}.
         </p>
         <div className="recipient-list">
           {creators
@@ -197,7 +200,7 @@ export function CampaignOutreach({ campaign: c }: { campaign: Campaign }) {
                   <span>
                     <strong>{cr.name}</strong>
                     <small>
-                      {p ? stageLabel[p.stage] : cr.source === "lookup" && cr.fee <= 0 ? "Suggest a fee in the campaign shortlist" : money(cr.fee) + " · Fixed fee"}
+                      {p ? stageLabel[p.stage] : cr.source === "lookup" && cr.fee <= 0 ? "Suggest a fee in the campaign shortlist" : money(cr.fee) + ` · ${feeKind}`}
                     </small>
                   </span>
                 </label>
@@ -214,6 +217,12 @@ export function CampaignOutreach({ campaign: c }: { campaign: Campaign }) {
             <br />1 revision round included
             <br />
             Payment after approved delivery
+            {commission && (
+              <>
+                <br />
+                {commission}% commission on confirmed sales
+              </>
+            )}
           </p>
         </div>
         <div className="budget-total">
@@ -232,7 +241,7 @@ export function CampaignOutreach({ campaign: c }: { campaign: Campaign }) {
         open={preview}
         onClose={() => setPreview(false)}
         title="A final look before the first hello."
-        description={`${channel} · ${targets.length} personalized demo invitations. Confirming also approves the proposed scope and fixed fees.`}
+        description={`${channel} · ${targets.length} personalized demo invitations. Confirming also approves the proposed scope and ${commission ? `base fees, with ${commission}% commission` : "fixed fees"}.`}
         wide
       >
         <div className="invitation-previews">
@@ -241,7 +250,7 @@ export function CampaignOutreach({ campaign: c }: { campaign: Campaign }) {
               <div className="inline-group">
                 <Avatar id={cr.source === "lookup" ? undefined : cr.id} name={cr.name} photo={cr.photoUrl ?? undefined} size={36} />
                 <strong>{cr.name}</strong>
-                <Badge tone="neutral">{cr.fee > 0 ? money(cr.fee) : "Fee TBD"}</Badge>
+                <Badge tone="neutral">{cr.fee > 0 ? `${money(cr.fee)}${commission ? ` + ${commission}%` : ""}` : "Fee TBD"}</Badge>
               </div>
               <pre>{personalize(cr)}</pre>
             </div>
