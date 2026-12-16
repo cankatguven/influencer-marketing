@@ -3,11 +3,13 @@ import { Badge, Button } from "@/components/ui";
 import type { Campaign, Creator, MatchDetails, MatchTargets, Product, Stage } from "@/domain/types";
 import { creatorDirectory } from "@/features/creators/creator-directory";
 import { CreatorDrawer } from "@/features/creators/creator-drawer";
+import { useCreatorContent } from "@/features/creators/use-creator-content";
 import { money, stageLabel } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { matchingRequest, type MatchingResult } from "./creator-matching";
 import { useCreatorMatching } from "./use-creator-matching";
 import { CreatorFeedback } from "./creator-feedback";
+import { MatchCommentary, MatchReading } from "./match-commentary";
 import { explainMatch, matchEvidence, matchPoints } from "./match-summary";
 
 /** The brand's fee is a suggestion until the creator has signed. */
@@ -109,6 +111,7 @@ export function CampaignCreatorDrawer({
           match={match}
           creator={creator}
           market={campaign.market}
+          product={product}
           targets={match.targets ?? (suggested && result?.search?.targets)}
           total={suggested && !saved ? result?.creators.length : undefined}
         />
@@ -122,6 +125,7 @@ export function CampaignCreatorDrawer({
 export function WizardCreatorDrawer({
   creator,
   market,
+  product,
   currency,
   result,
   selected,
@@ -130,6 +134,7 @@ export function WizardCreatorDrawer({
 }: {
   creator: Creator | null;
   market: string;
+  product?: Product;
   currency: string;
   result: MatchingResult | null;
   selected: boolean;
@@ -163,6 +168,7 @@ export function WizardCreatorDrawer({
           match={match}
           creator={creator}
           market={market}
+          product={product}
           targets={result?.search?.targets}
           total={result?.creators.length}
         />
@@ -189,16 +195,19 @@ function MatchReason({
   match,
   creator,
   market,
+  product,
   targets,
   total,
 }: {
   match: MatchDetails;
   creator: Creator;
   market: string;
+  product?: Product;
   targets?: MatchTargets;
   total?: number;
 }) {
-  const reason = explainMatch(match, creator, market, targets);
+  const content = useCreatorContent(creator.id);
+  const reason = explainMatch(match, creator, { market, targets, product, content });
   const parts = Object.entries(match.scores ?? {})
     .map(([key, score]) => ({ key, score, weight: match.weights?.[key] ?? 0 }))
     .sort((a, b) => b.weight - a.weight || b.score - a.score);
@@ -222,16 +231,12 @@ function MatchReason({
           )}
         </div>
       </header>
-      {reason && (
-        <div className="match-text">
-          {reason.reasons.length > 0 && <p>{reason.reasons.join(" ")}</p>}
-          {reason.checks.length > 0 && (
-            <p>
-              <b>Worth checking.</b> {reason.checks.join(" ")}
-            </p>
-          )}
-        </div>
-      )}
+      {reason &&
+        (content === undefined ? (
+          <MatchReading product={product?.name} />
+        ) : (
+          <MatchCommentary key={creator.id} reason={reason} />
+        ))}
       {parts.length ? (
         <>
           <h4>How the score adds up</h4>
@@ -265,7 +270,7 @@ function MatchReason({
         </p>
       )}
       <p className="match-note">
-        Scored by the matching service from public profile data. It does not predict results.
+        Based on the match scores, the public profile and recent captions. It does not predict results.
       </p>
     </section>
   );

@@ -595,7 +595,7 @@ export function CampaignWizard() {
                           {c.source === "lookup" ? c.lookupEngagement === null ? "Engagement unavailable" : `${c.lookupEngagement}% engagement` : `${c.engagement}% engagement`}
                         </span>
                         {c.source === "lookup" ? (
-                          <MatchHighlights match={matchOf(c.id)} creator={c} market={market} targets={matching.result?.search?.targets} />
+                          <MatchHighlights match={matchOf(c.id)} creator={c} market={market} product={product} targets={matching.result?.search?.targets} />
                         ) : (
                           <small>{`${c.quality}% real audience. ${c.category} storytelling with a personal point of view.`}</small>
                         )}
@@ -607,6 +607,7 @@ export function CampaignWizard() {
               <WizardCreatorDrawer
                 creator={visibleCreators.find((creator) => creator.id === profileId) ?? null}
                 market={market}
+                product={product}
                 currency="EUR"
                 result={matching.result}
                 selected={selected.includes(profileId)}

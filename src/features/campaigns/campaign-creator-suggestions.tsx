@@ -115,6 +115,7 @@ export function CampaignCreatorSuggestions({
                     match={matching.result?.creators.find((profile) => profile.id === creator.id)}
                     creator={creator}
                     market={campaign.market}
+                    product={product}
                     targets={matching.result?.search?.targets}
                   />
                   <small>

@@ -583,6 +583,91 @@
   @apply mt-[12px] text-[13px] leading-[1.65] text-ink;
   text-wrap: pretty;
 }
+/* The finished text is written in word by word. */
+.match-text p span {
+  animation: match-word 0.45s ease-out backwards;
+}
+@keyframes match-word {
+  from { opacity: 0; filter: blur(3px); }
+}
+/* While recent captions load: a text being read, with the topics lighting up. */
+.match-reading {
+  /* The delay keeps it from flashing when the answer is already stored. */
+  animation: match-word 0.35s ease-out 0.12s backwards;
+  @apply mt-[14px];
+}
+.match-reading-step {
+  @apply flex items-center gap-[9px] text-[12px] font-medium;
+}
+.match-reading-step > i {
+  @apply relative grid h-[24px] w-[24px] shrink-0 place-items-center rounded-full bg-ai-soft text-ai-text;
+}
+.match-reading-step > i::after {
+  content: "";
+  @apply absolute inset-0 rounded-full border border-solid border-ai;
+  animation: match-ring 1.7s ease-out infinite;
+}
+.match-reading-step > span {
+  @apply min-w-0 truncate;
+  color: transparent;
+  background: linear-gradient(100deg, var(--ai-text) 35%, var(--ai-mid) 50%, var(--ai-text) 65%) 0 0 / 220% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation:
+    match-step 0.4s ease-out,
+    match-sheen 1.7s linear infinite;
+}
+.match-reading-text {
+  @apply relative mt-[14px] grid gap-[12px] overflow-hidden;
+}
+.match-reading-text > div {
+  @apply flex gap-[6px];
+}
+.match-reading-text i {
+  @apply block h-[9px] rounded-full;
+  background: color-mix(in oklab, var(--ai) 11%, var(--surface));
+}
+.match-reading-text .is-found {
+  animation: match-found 5.1s ease-in-out calc(0.5s + var(--order) * 0.85s) infinite;
+}
+.match-reading-text::after {
+  content: "";
+  @apply absolute inset-y-0 left-0 w-[38%];
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--surface) 75%, transparent), transparent);
+  animation: match-scan 1.7s ease-in-out infinite;
+}
+@keyframes match-ring {
+  from { opacity: 0.7; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.7); }
+}
+@keyframes match-step {
+  from { opacity: 0; transform: translateY(5px); }
+}
+@keyframes match-sheen {
+  from { background-position-x: 160%; }
+  to { background-position-x: -60%; }
+}
+@keyframes match-found {
+  0%, 45%, 100% { background: color-mix(in oklab, var(--ai) 11%, var(--surface)); }
+  10%, 28% { background: var(--ai); }
+}
+@keyframes match-scan {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(265%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .match-text p span,
+  .match-reading,
+  .match-reading *,
+  .match-reading *::after,
+  .match-reading-text::after {
+    animation: none;
+  }
+  .match-reading-step > i::after,
+  .match-reading-text::after {
+    display: none;
+  }
+}
 .match-text b {
   @apply font-semibold;
 }

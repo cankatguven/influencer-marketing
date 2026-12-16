@@ -515,7 +515,7 @@ export function CampaignDetail({ id }: { id: string }) {
                   {cr.source === "lookup" ? `${[cr.platform, creatorLocation(cr)].filter(Boolean).join(" · ")} · ${cr.lookupEngagement === null ? "Engagement unavailable" : `${cr.lookupEngagement}% engagement`}` : `${cr.audience}% local audience · ${cr.engagement}% engagement · ${cr.quality}% authentic followers`}
                 </p>
                 {cr.source === "lookup" ? (
-                  <MatchHighlights match={c.matches?.[cr.id]} creator={cr} market={c.market} />
+                  <MatchHighlights match={c.matches?.[cr.id]} creator={cr} market={c.market} product={tenant.products.find((product) => product.id === c.productId)} />
                 ) : (
                   <span>{cr.category} storytelling that aligns with a real-life product routine.</span>
                 )}
