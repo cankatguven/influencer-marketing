@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { suggestFee, workIn } from "../src/features/campaigns/fee-suggestion";
+import { profileFee, suggestFee, workIn } from "../src/features/campaigns/fee-suggestion";
 
 const reel = "1 Instagram Reel";
 
@@ -37,4 +37,11 @@ test("content for the brand's own channels is paid per video", () => {
   const fee = { amount: 450, low: 300, high: 600, basis: "Paid per video, not by reach" };
   expect(suggestFee({ views: 5_000_000, followers: 1 }, "2 UGC videos · 30 seconds each", true)).toEqual(fee);
   expect(suggestFee({ views: null, followers: 0 }, "2 UGC videos")).toEqual(fee);
+});
+
+test("a profile shows a range, and no formula price for the very largest creators", () => {
+  expect(profileFee({ views: 21_000, followers: 90_000 }, "tiktok")?.range).toBe("€530–1,050");
+  expect(profileFee({ views: 800, followers: 9_000 }, "instagram")?.range).toBe("From €150");
+  expect(profileFee({ views: 15_000_000, followers: 50_000_000 }, "instagram")).toEqual({ work: "1 video", range: null });
+  expect(profileFee({ views: null, followers: 0 }, "instagram")).toBeNull();
 });

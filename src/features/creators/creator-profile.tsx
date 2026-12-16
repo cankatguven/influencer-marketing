@@ -16,6 +16,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { profileFee } from "@/features/campaigns/fee-suggestion";
 import { creatorActivity } from "./creator-activity";
 import { creatorDirectory, fromLookup } from "./creator-directory";
 import {
@@ -312,7 +313,8 @@ function Signals({
             ) : (
               prefix + item.label
             )}
-            <span aria-label={`used ${item.count} times`}>{item.count}</span>
+            {/* Only a repeated one says something about the creator's habits. */}
+            {item.count > 1 && <span aria-label={`used ${item.count} times`}>{item.count}</span>}
           </li>
         ))}
       </ul>
@@ -518,6 +520,8 @@ export function CreatorProfilePage({ id }: { id: string }) {
   const metrics = posts.state === "ready" ? posts.data.metrics : null;
   const activity = posts.state === "ready" ? creatorActivity(posts.data.posts) : null;
 
+  const sampled = posts.state === "ready" ? posts.data.posts.length : 0;
+
   const handle = creator?.handle ?? ref!.handle;
   const name = creator?.name ?? insight?.profile?.fullName ?? full?.fullName ?? "@" + handle;
   const platform =
@@ -534,6 +538,11 @@ export function CreatorProfilePage({ id }: { id: string }) {
     "";
   const bio = creator?.bio || insight?.profile?.bio;
   const followers = creator?.followers ?? insight?.profile?.followers ?? null;
+  // Waits for the posts, so the figure does not change while it is being read.
+  const fee =
+    ref && contactData && postsSettled
+      ? profileFee({ views: metrics?.medianViews ?? null, followers: followers ?? 0 }, ref.platform)
+      : null;
   const fullName = full?.fullName ?? contactData?.fullName;
   const emails = full?.emails.length ? full.emails : contactData?.email ? [contactData.email] : [];
   const audience = full?.totalAudience ?? contactData?.totalAudience ?? null;
@@ -677,7 +686,9 @@ export function CreatorProfilePage({ id }: { id: string }) {
             <section className="profile-panel" aria-label="Content signals">
               <header>
                 <h2>Content signals</h2>
-                <span>From the bio and recent captions</span>
+                <span>
+                  {sampled > 1 ? `From the last ${sampled} posts and the bio` : "From the bio and recent captions"}
+                </span>
               </header>
               {!!activity?.mentions.length && (
                 <div className="profile-mentions">
@@ -810,7 +821,15 @@ export function CreatorProfilePage({ id }: { id: string }) {
                   {full?.totalReach != null && (
                     <Fact label="Total reach">{compact(full.totalReach)}</Fact>
                   )}
+                  {fee && <Fact label={`Estimated fee · ${fee.work}`}>{fee.range ?? "On request"}</Fact>}
                 </dl>
+                {fee && (
+                  <p className="profile-muted profile-fee-note">
+                    {fee.range
+                      ? `Our estimate from ${metrics?.medianViews != null ? "typical views" : "the follower count"} at German market prices. The creator sets the final fee.`
+                      : "At this reach, fees are agreed individually."}
+                  </p>
+                )}
                 <div className="profile-linked">
                   <h3>Where to find them</h3>
                   <ul className="profile-links">

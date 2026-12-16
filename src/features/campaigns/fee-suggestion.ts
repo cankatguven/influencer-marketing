@@ -91,3 +91,18 @@ export function suggestFee(
       : `${views == null ? "Rough, from follower count" : `${compactNumber(views)} typical views`}${floored ? ", minimum for this work" : ""}`,
   };
 }
+
+/** Above this, creators negotiate through their management and a formula says little. */
+const INDIVIDUAL = 50_000;
+
+/** The estimate on a creator's profile, for one video; no range when it is far too high to mean much. */
+export function profileFee(reach: { views: number | null; followers: number }, platform: string) {
+  const youtube = platform === "youtube";
+  const fee = suggestFee(reach, youtube ? "1 YouTube video" : "1 video");
+  if (!fee) return null;
+  const euro = (value: number) => value.toLocaleString("en-US");
+  return {
+    work: "1 video",
+    range: fee.high > INDIVIDUAL ? null : fee.low === fee.high ? `From €${euro(fee.low)}` : `€${euro(fee.low)}–${euro(fee.high)}`,
+  };
+}

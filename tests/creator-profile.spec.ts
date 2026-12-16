@@ -150,6 +150,9 @@ test("full profile: posts, content signals, and a paid unlock that fills in the 
 
   // Locked view promises only what is certain, and asks before spending a credit.
   await expect(page.locator(".profile-locked li")).toHaveText(["Email address"]);
+  await expect(page.locator(".profile-side")).not.toContainText("Estimated fee");
+  await expect(page.getByRole("region", { name: "Content signals" })).toContainText(/From the last \d+ posts and the bio/);
+  await expect(page.getByLabel("used 1 times")).toHaveCount(0);
   await page.getByRole("button", { name: "Unlock contact details" }).click();
   expect(calls.contact).toBe(0);
   await expect(page.getByText("Use 1 credit?")).toBeVisible();
@@ -167,6 +170,8 @@ test("full profile: posts, content signals, and a paid unlock that fills in the 
   await expect(facts).toContainText("English");
   await expect(facts).toContainText("63K");
   await expect(facts).toContainText("58K");
+  // 21,000 typical views at €25–50 per 1,000.
+  await expect(facts).toContainText("Estimated fee · 1 video€530–1,050");
   await expect(page.locator(".profile-hero-badges")).toContainText("Beauty");
   await expect(page.getByRole("link", { name: "@sample.tt" })).toHaveAttribute("href", "https://www.tiktok.com/@sample.tt");
   await expect(page.getByRole("link", { name: "sample.example/shop" })).toBeVisible();

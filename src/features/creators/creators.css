@@ -460,6 +460,7 @@
 .profile-panel > header span { @apply text-[10px] text-muted; }
 .profile-muted { @apply text-[11px] text-muted leading-[1.7]; }
 .profile-source { @apply mt-[14px]; }
+.profile-fee-note { @apply mt-[8px]; }
 .profile-error { @apply my-[10px] rounded-control px-[12px] py-[9px] text-[11px] leading-[1.6] text-danger; background: color-mix(in srgb, var(--danger) 9%, transparent); }
 .profile-side .profile-muted + .btn,
 .profile-side .profile-error + .btn { @apply mt-[14px] text-[11px]; }
@@ -548,6 +549,7 @@ a.profile-post:hover { @apply border-accent-border; }
 .profile-unlocked .profile-linked { animation: profile-arrive 0.32s ease-out; }
 @keyframes profile-arrive { from { opacity: 0; } }
 .profile-mentions { @apply mb-[18px]; }
+.profile-signals li:not(:has(span)) { @apply pr-[10px]; }
 .profile-signals li a { @apply text-accent-text; }
 .profile-spin { animation: spin 1.2s linear infinite; }
 .profile-linked { @apply mt-[16px] pt-[14px]; border-top: 1px solid var(--line); }
