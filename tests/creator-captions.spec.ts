@@ -10,6 +10,7 @@ test("ad labels are recognised however they are written", () => {
     "New shade #ad",
     "Paid partnership with Brand",
     "Yeni ürün #işbirliği",
+    "Harika bir gün #reklam",
   ])
     expect(readCaption(caption, "me").ad, caption).toBe(true);
   for (const caption of [
@@ -17,6 +18,8 @@ test("ad labels are recognised however they are written", () => {
     "",
     "Unbezahlte Werbung, selbst gekauft",
     "keine Werbung",
+    "#bebek #pizza #reklam yoktur",
+    "Bu bir işbirliği değildir",
     "Kleinanzeigen Fund",
     "my #adventure in Vienna",
     "bad hair day",

@@ -571,22 +571,6 @@
   @apply py-[17px] px-0;
   border-bottom: 1px solid var(--line);
 }
-.creator-brief-panel .btn-ai {
-  @apply text-[10px] mt-[20px] w-full;
-  white-space: normal;
-}
-.brief-help {
-  @apply bg-ai-light border border-solid border-ai-border rounded-control p-[14px] mt-[17px] text-ai-text text-[10px];
-}
-.brief-help strong {
-  @apply text-[10px] text-ai-text;
-}
-.brief-help ol {
-  @apply mt-[10px] mx-0 mb-0 pl-[15px] leading-[1.9];
-}
-.brief-help li + li {
-  @apply mt-[8px];
-}
 .creator-messages > h3 {
   @apply text-[12px];
 }
@@ -811,4 +795,183 @@
 }
 .hero-copy > .btn:hover:not(:disabled) {
   @apply bg-accent-hover;
+}
+
+/* The script a creator is waiting to hear about. */
+.submitted-script {
+  @apply mt-[30px];
+}
+.submitted-script > div {
+  @apply flex flex-wrap items-baseline justify-between gap-[8px] mb-[12px];
+}
+.submitted-script h3 {
+  @apply text-[14px] text-ink;
+}
+.submitted-script span {
+  @apply text-[11px] text-text;
+}
+.submitted-script pre {
+  @apply m-0 p-[22px] border border-solid border-line rounded-md bg-surface-soft text-[13px] leading-[1.8] text-ink whitespace-pre-wrap;
+  font-family: var(--font-body);
+  overflow-wrap: anywhere;
+}
+
+/* AI assistant: below the task, and in view while a long brief is read. */
+.creator-task-main {
+  @apply min-w-0;
+}
+.creator-assistant {
+  @apply sticky bottom-[16px] mt-[18px] p-[18px] border border-solid border-ai-border rounded-md bg-surface;
+  z-index: 5;
+  scroll-margin: 16px 0;
+  box-shadow: 0 10px 30px var(--shadow-color);
+}
+.creator-assistant > header {
+  @apply flex items-center gap-[12px];
+}
+.creator-assistant > header > div {
+  @apply flex-1 min-w-0;
+}
+.creator-assistant-mark {
+  @apply grid place-items-center shrink-0 w-[36px] h-[36px] rounded-md bg-ai-soft text-ai;
+}
+.creator-assistant h3 {
+  @apply text-[13px] text-ink;
+}
+.creator-assistant > header p {
+  @apply mt-[3px] text-[12px] leading-[1.5] text-text;
+}
+.creator-assistant-questions {
+  @apply flex flex-wrap gap-[8px] mt-[14px];
+}
+.creator-assistant-questions button {
+  @apply py-[9px] px-[14px] border border-solid border-ai-border rounded-full bg-ai-light text-ai-text text-[12px] leading-[1.3] cursor-pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.creator-assistant-questions button:hover {
+  @apply bg-ai-soft;
+}
+.creator-assistant-questions button[aria-expanded="true"] {
+  @apply bg-ai border-ai text-surface;
+}
+.creator-assistant-answer {
+  @apply mt-[14px] pt-[16px] pr-[6px] overflow-y-auto text-[13px] leading-[1.65] text-ink;
+  max-height: min(44vh, 440px);
+  border-top: 1px solid var(--line);
+  overscroll-behavior: contain;
+}
+.creator-assistant-answer > div {
+  animation: assistant-answer 0.22s ease-out;
+}
+.creator-assistant-answer strong {
+  @apply block mb-[8px] text-[14px] text-ink;
+}
+.creator-assistant-answer p {
+  @apply max-w-[64ch];
+}
+.creator-assistant-answer dl,
+.creator-assistant-answer ul,
+.creator-assistant-answer ol {
+  @apply list-none m-0 mt-[12px] p-0;
+}
+.creator-assistant-answer dl > div {
+  @apply grid gap-[16px] py-[8px];
+  grid-template-columns: 130px minmax(0, 1fr);
+}
+.creator-assistant-answer dl > div + div {
+  border-top: 1px solid var(--line);
+}
+.creator-assistant-answer dt {
+  @apply text-text;
+}
+.creator-assistant-answer dd {
+  @apply m-0 font-[500];
+  overflow-wrap: anywhere;
+}
+.creator-assistant-answer li {
+  @apply flex items-start gap-[10px] py-[5px];
+}
+.creator-assistant-answer li > svg {
+  @apply shrink-0 mt-[4px];
+  color: var(--success);
+}
+.creator-assistant-answer .is-avoid svg {
+  color: var(--danger);
+}
+.creator-assistant-answer ol {
+  counter-reset: step;
+}
+.creator-assistant-answer ol li {
+  counter-increment: step;
+}
+.creator-assistant-answer ol li::before {
+  @apply grid place-items-center shrink-0 w-[21px] h-[21px] rounded-full bg-ai-soft text-ai text-[11px] font-[600];
+  content: counter(step);
+}
+.creator-assistant-line {
+  @apply flex items-center justify-between gap-[16px] mt-[10px] py-[11px] px-[14px] rounded-sm bg-ai-light;
+}
+.creator-assistant-line .btn {
+  @apply shrink-0 min-h-[34px] py-[6px] px-[12px] text-[11px];
+}
+.creator-assistant-answer small {
+  @apply block mt-[12px] text-[12px] leading-[1.6] text-text;
+}
+.creator-assistant > footer {
+  @apply flex flex-wrap items-center justify-between gap-[8px] mt-[14px] text-[11px] text-text;
+}
+.creator-assistant > footer button {
+  @apply p-0 text-[11px];
+}
+.creator-assistant-thinking {
+  @apply flex items-center gap-[5px] h-[24px];
+}
+.creator-assistant-thinking i {
+  @apply w-[6px] h-[6px] rounded-full bg-ai;
+  animation: assistant-thinking 0.9s ease-in-out infinite;
+}
+.creator-assistant-thinking i:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.creator-assistant-thinking i:nth-child(3) {
+  animation-delay: 0.24s;
+}
+@keyframes assistant-answer {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes assistant-thinking {
+  0%, 60%, 100% {
+    opacity: 0.3;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@media (max-width: 600px) {
+  .creator-assistant {
+    @apply bottom-[10px] p-[14px];
+  }
+  /* One swipeable row, so the panel leaves room for the page. */
+  .creator-assistant-questions {
+    @apply flex-nowrap overflow-x-auto mx-[-14px] px-[14px];
+    scrollbar-width: none;
+  }
+  .creator-assistant-questions button {
+    @apply shrink-0;
+  }
+  .creator-assistant-answer dl > div {
+    grid-template-columns: 104px minmax(0, 1fr);
+  }
+  .creator-assistant-line {
+    @apply items-start flex-col gap-[10px];
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .creator-assistant-answer > div,
+  .creator-assistant-thinking i {
+    animation: none;
+  }
 }

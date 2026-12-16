@@ -259,7 +259,9 @@ Alternatively, **Not this time** declines the invitation. Accept it in this scen
 
 ### Step 7 — Prepare the script · Creator
 
-Use **Help me get started** to generate a sample script. Read it, then run **Check my script**. Show the checks concerning the product name, advertising disclosure, call to action and claims.
+Use **Help me get started** to generate a sample script. Read it, then run **Check my script**. Show the checks concerning the product name, advertising disclosure, call to action and claims. The draft is built from the campaign’s brief.
+
+The **AI assistant** below the task offers questions that fit each step, from the invitation to payment. For example, choose **Give me an opening line**, then **Use this** to place it in the script. Answers come from the campaign’s brief and terms; no live language model is used. While the brand reviews it, the sent script stays readable in the middle of the page.
 
 Choose **Send for brand review**.
 

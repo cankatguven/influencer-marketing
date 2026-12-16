@@ -1766,9 +1766,6 @@
   .creator-brief-panel .context-detail {
     @apply text-[10px];
   }
-  .creator-brief-panel .btn-ai {
-    @apply text-[10px];
-  }
   .creator-brief-panel .creator-messages h3 {
     @apply text-[14px];
   }

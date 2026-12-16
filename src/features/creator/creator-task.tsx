@@ -27,7 +27,6 @@ import {
 money,
 now,
 reviewScript,
-sampleScript,
 stageLabel,
 uid,
 type Campaign,
@@ -35,6 +34,8 @@ type Participation,
 } from "@/lib/model";
 import { saveFile,useStore } from "@/lib/store";
 import { useEffect, useState } from "react";
+import { assistantFor, draftScript } from "./assistant-answers";
+import { CreatorAssistant } from "./creator-assistant";
 import { briefDay, collaborationTerms } from "./creator-brief";
 import { CreatorBriefView, Rows } from "./creator-brief-view";
 
@@ -70,7 +71,6 @@ export function CreatorTask({
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useSessionState(`${draftKey}:message`, "");
-  const [briefHelp, setBriefHelp] = useState(false);
   const active = c.status === "Active";
   const stage = p.stage;
   useEffect(() => {
@@ -84,6 +84,16 @@ export function CreatorTask({
       : ["content", "content_review", "content_revision"].includes(stage)
         ? 2
         : 3;
+  const assistant = brand.agents.assistant
+    ? assistantFor({ c, p, brand: brand.name, script, strict: brand.ruleVersion >= 2 })
+    : null;
+  /** An opening line takes the place of the current hook, or goes first. */
+  function useOpening(line: string) {
+    const hook = /^(\[[^\]\n]*hook[^\]\n]*\]).*$/im;
+    setScript(hook.test(script) ? script.replace(hook, (_, label) => `${label} ${line}`) : [line, script].filter(Boolean).join("\n\n"));
+    setChecks(null);
+    toast("Added to your script.");
+  }
   function submitScript() {
     if (script.trim().length < 150) {
       setError(
@@ -178,6 +188,7 @@ export function CreatorTask({
         ))}
       </div>
       <div className="creator-task-layout">
+        <div className="creator-task-main">
         <Card as="section" padding="default" className="creator-task">
           {stage === "invited" ? (
             <>
@@ -332,7 +343,7 @@ export function CreatorTask({
                   busy={busy === "assistant"}
                   onClick={() =>
                     runAI("assistant", () => {
-                      setScript(sampleScript(c.product, brand.name));
+                      setScript(draftScript(c, brand.name));
                       setChecks(null);
                     })
                   }
@@ -437,24 +448,26 @@ export function CreatorTask({
                   with the brand. Any feedback will appear right here, so you
                   can keep everything in one conversation.
                 </p>
-                <div className="submission-summary">
-                  <Icon
-                    name={
-                      stage === "script_review" ? "FileText" : "Clapperboard"
-                    }
-                    size={23}
-                  />
+                {stage === "content_review" && (
+                  <div className="submission-summary">
+                    <Icon name="Clapperboard" size={23} />
+                    <div>
+                      <strong>{p.fileName}</strong>
+                      <span>Version {p.version} · Submitted for review</span>
+                    </div>
+                    <Icon name="CheckCircle2" size={19} />
+                  </div>
+                )}
+              </div>
+              {stage === "script_review" && (
+                <section className="submitted-script" aria-label="The script you sent">
                   <div>
-                    <strong>
-                      {stage === "script_review"
-                        ? "Creative script"
-                        : p.fileName}
-                    </strong>
+                    <h3>The script you sent</h3>
                     <span>Version {p.version} · Submitted for review</span>
                   </div>
-                  <Icon name="CheckCircle2" size={19} />
-                </div>
-              </div>
+                  <pre>{p.script}</pre>
+                </section>
+              )}
               <div className="presentation-shortcut">
                 <div>
                   <span className="eyebrow">CONTINUE THE PRESENTATION</span>
@@ -789,6 +802,17 @@ export function CreatorTask({
             </>
           ) : null}
         </Card>
+        {assistant && (
+          <CreatorAssistant
+            key={draftKey}
+            {...assistant}
+            brand={brand.name}
+            onUse={useOpening}
+            onCopied={() => toast("Copied. Make it yours.")}
+            onAskBrand={() => document.getElementById("message-brand")?.focus()}
+          />
+        )}
+        </div>
         <aside className="creator-brief-panel">
           <Card as="section" padding="default">
             <div className="inline-group">
@@ -814,10 +838,11 @@ export function CreatorTask({
                 Read the campaign brief
               </Button>
             )}
-            {p.script && (
+            {/* While it is written or waiting, the script is in the middle of the page. */}
+            {p.script && !["script", "script_review"].includes(stage) && (
               <details className="brief-details">
                 <summary>
-                  Your submitted script
+                  {stage === "script_revision" ? "The script you sent" : "Your approved script"}
                   <Icon name="ChevronDown" size={14} />
                 </summary>
                 <pre>{p.script}</pre>
@@ -831,27 +856,6 @@ export function CreatorTask({
               <span>Delivery date</span>
               <strong>{briefDay(c.end)}</strong>
             </div>
-            <AIButton
-              busy={busy === "assistant"}
-              onClick={() => runAI("assistant", () => setBriefHelp(!briefHelp))}
-            >
-              Help me understand the brief
-            </AIButton>
-            {briefHelp && (
-              <div className="brief-help">
-                <strong>Your three essentials</strong>
-                <ol>
-                  <li>Show {c.product} in your own everyday routine.</li>
-                  <li>
-                    Create {c.deliverable.toLowerCase()} and submit by {briefDay(c.end)}.
-                  </li>
-                  <li>
-                    Keep claims personal, label the partnership, and wait for
-                    brand approval.
-                  </li>
-                </ol>
-              </div>
-            )}
           </Card>
           <Card as="section" padding="default" className="creator-messages">
             <h3>A direct line to your brand.</h3>
@@ -868,6 +872,7 @@ export function CreatorTask({
               ))}
             </div>
             <Textarea
+              id="message-brand"
               aria-label="Message to brand"
               rows={3}
               value={message}

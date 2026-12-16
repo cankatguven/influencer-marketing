@@ -100,20 +100,36 @@ function sentenceCase(value: string | null) {
   return value ? value.charAt(0).toUpperCase() + value.slice(1).toLowerCase() : null;
 }
 
-function linkLabel(url: string) {
-  try {
-    const { hostname, pathname } = new URL(url);
-    const label = hostname.replace(/^www\./, "") + pathname.replace(/\/$/, "");
-    return label.length > 42 ? label.slice(0, 41) + "…" : label;
-  } catch {
-    return url;
-  }
+/** Links people know by name, so a row reads "WhatsApp channel" and not a long address. */
+const knownLinks: [pattern: RegExp, name: string, icon: string][] = [
+  [/^whatsapp\.com\/channel\//, "WhatsApp channel", "MessageSquare"],
+  [/^(wa\.me|(api\.|chat\.)?whatsapp\.com)\//, "WhatsApp", "MessageSquare"],
+  [/^(t\.me|telegram\.me)\//, "Telegram", "MessageSquare"],
+  [/^(linktr\.ee|beacons\.ai|bio\.link|lnk\.bio|linkin\.bio)\//, "All links", "Link2"],
+  [/^(m\.)?youtube\.com\//, "YouTube", "Youtube"],
+  [/^instagram\.com\//, "Instagram", "Instagram"],
+  [/^tiktok\.com\//, "TikTok", "Music2"],
+  [/^threads\.(net|com)\//, "Threads", "Globe"],
+  [/^(m\.)?facebook\.com\//, "Facebook", "Globe"],
+  [/^(twitter|x)\.com\//, "X", "Globe"],
+];
+
+function describeLink(url: string) {
+  const { hostname, pathname } = new URL(url);
+  const address = hostname.replace(/^www\./, "") + pathname;
+  const [, name, icon] = knownLinks.find(([pattern]) => pattern.test(address)) ?? [null, "Website", "Globe"];
+  const account = pathname.match(/^\/(@[^/]+)/)?.[1];
+  // The end of a channel address is only an id.
+  const text = name === "WhatsApp channel" ? "Open channel" : (account ?? address.replace(/\/$/, ""));
+  return { name, icon, text };
 }
 
 /** The provider keeps adding details for about a minute after an unlock. */
 const ENRICHED_AFTER = 60_000;
-/** When to look again after an unlock, so each new detail shows soon after it is found. */
-const CHECKS = [5_000, 12_000, 22_000, 35_000, 48_000, ENRICHED_AFTER];
+/** When to look again after an unlock. Nothing on the page waits for these reads. */
+const CHECKS = [4_000, 10_000, 20_000, 35_000, ENRICHED_AFTER];
+/** A finished record always names at least the creator's own account. */
+const finished = (details: Details) => details.accounts.length > 0;
 /** How long a record that could only be read in part is left alone. */
 const PARTIAL_AGE = 10 * 60_000;
 /** Already shown as accounts, links and emails, or internal ids. */
@@ -315,7 +331,6 @@ export function CreatorProfilePage({ id }: { id: string }) {
   const [full, setFull] = useState<Details | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [checking, setChecking] = useState(!!ref);
-  const [collecting, setCollecting] = useState(false);
   const recheckTimer = useRef<number | undefined>(undefined);
   const mounted = useRef(true);
 
@@ -324,30 +339,28 @@ export function CreatorProfilePage({ id }: { id: string }) {
   const isLive = !!ref && (creator?.source === "lookup" || !creator);
 
   /**
-   * Reads the unlocked record, then looks again while the provider is still adding to it
-   * (`running`) or until a first read succeeds. New details join the page as they arrive.
+   * Reads the unlocked record, then quietly looks again while the provider is still adding
+   * to it (`running`) or until a first read succeeds. It ends with the first finished
+   * record; what it finds joins the page, and nobody has to wait for it.
    */
-  function followDetails(historyId: string, unlockedAt: number, running: boolean, found = false) {
+  function followDetails(historyId: string, unlockedAt: number, running: boolean, known?: Details) {
     if (!ref) return;
     window.clearTimeout(recheckTimer.current);
-    const waitForNext = () => {
-      const age = Date.now() - unlockedAt;
-      const next = running || !found ? CHECKS.find((at) => at > age) : undefined;
-      setCollecting(next !== undefined);
-      if (next !== undefined) recheckTimer.current = window.setTimeout(read, next - age);
-    };
     const read = () =>
       loadDetails(id, ref, historyId).then((data) => {
         if (!mounted.current) return;
-        if (data) {
-          found = true;
-          setFull(data);
-        }
-        waitForNext();
+        if (data) setFull(data);
+        next(data ?? known);
       });
-    if (found) return waitForNext();
-    setCollecting(Date.now() - unlockedAt < ENRICHED_AFTER);
-    read();
+    const next = (latest?: Details) => {
+      known = latest;
+      if (latest && (!running || finished(latest))) return;
+      const age = Date.now() - unlockedAt;
+      const at = CHECKS.find((check) => check > age);
+      if (at !== undefined) recheckTimer.current = window.setTimeout(read, at - age);
+    };
+    if (known) next(known);
+    else read();
   }
 
   // Browser-only sources: saved discovery results and previously loaded profile data.
@@ -385,7 +398,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
           setFull(restored.details);
           setContact({ state: "ready", data: restored.contact, savedAt: restored.savedAt });
           if (restored.contact.enrichmentRunning)
-            followDetails(restored.contact.historyId!, restored.savedAt, true, true);
+            followDetails(restored.contact.historyId!, restored.savedAt, true, restored.details);
         }
         setChecking(false);
       });
@@ -787,7 +800,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
                       />
                     </Fact>
                   )}
-                  {unlockedLocation && <Fact label="Location">{unlockedLocation}</Fact>}
+                  {location && <Fact label="Location">{location}</Fact>}
                   {full?.niche && <Fact label="Niche">{full.niche}</Fact>}
                   {full?.gender && <Fact label="Gender">{sentenceCase(full.gender)}</Fact>}
                   {full?.language && <Fact label="Language">{languageName(full.language)}</Fact>}
@@ -798,11 +811,11 @@ export function CreatorProfilePage({ id }: { id: string }) {
                     <Fact label="Total reach">{compact(full.totalReach)}</Fact>
                   )}
                 </dl>
-                {(otherAccounts.length > 0 || (full?.links.length ?? 0) > 0) && (
-                  <div className="profile-linked">
-                    <h3>{otherAccounts.length ? "Linked accounts" : "Links"}</h3>
-                    <ul className="profile-links">
-                      {otherAccounts.map((account) => (
+                <div className="profile-linked">
+                  <h3>Where to find them</h3>
+                  <ul className="profile-links">
+                    {[{ platform: ref.platform as string, handle, url: creator?.profileUrl || accountUrl[ref.platform](handle) }, ...otherAccounts].map(
+                      (account) => (
                         <li key={account.platform + account.handle}>
                           <Icon name={platformIcons[account.platform] ?? "Globe"} size={14} />
                           <span>{platformName(account.platform)}</span>
@@ -814,31 +827,25 @@ export function CreatorProfilePage({ id }: { id: string }) {
                             <strong>@{account.handle}</strong>
                           )}
                         </li>
-                      ))}
-                      {full?.links.map((url) => (
+                      ),
+                    )}
+                    {full?.links.map((url) => {
+                      const link = describeLink(url);
+                      return (
                         <li key={url}>
-                          <Icon name="Link2" size={14} />
+                          <Icon name={link.icon} size={14} />
+                          <span>{link.name}</span>
                           <a href={url} target="_blank" rel="noopener noreferrer">
-                            {linkLabel(url)}
+                            {link.text}
                           </a>
                         </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {collecting ? (
-                  <p className="profile-enriching" role="status">
-                    <Icon name="LoaderCircle" size={14} className="profile-spin" />
-                    Still looking for phone, links and other accounts. They appear here as we
-                    find them.
-                  </p>
-                ) : (
-                  <p className="profile-muted profile-source">
-                    {full && !full.partial
-                      ? "Everything public we found for this creator."
-                      : "The public contact details found so far."}
-                  </p>
-                )}
+                      );
+                    })}
+                  </ul>
+                </div>
+                <p className="profile-muted profile-source">
+                  Unlocked for your team. Opening this profile again is free.
+                </p>
               </div>
             ) : checking ? (
               <p className="profile-enriching" role="status">
@@ -847,27 +854,33 @@ export function CreatorProfilePage({ id }: { id: string }) {
               </p>
             ) : (
               <>
-                <ul className="profile-locked">
-                  <li>
-                    <Icon name="Mail" size={14} />
-                    Email address
-                    <Icon name="Lock" size={12} />
-                  </li>
-                </ul>
-                <p className="profile-muted">
-                  Plus the country, phone, website and linked accounts when they are public. Uses 1
-                  credit, or none if this creator is already unlocked.
-                </p>
+                {contact.state !== "loading" && (
+                  <>
+                    <ul className="profile-locked">
+                      <li>
+                        <Icon name="Mail" size={14} />
+                        Email address
+                        <Icon name="Lock" size={12} />
+                      </li>
+                    </ul>
+                    <p className="profile-muted">
+                      Plus the country, phone, website and linked accounts when they are public. Uses 1
+                      credit, or none if this creator is already unlocked.
+                    </p>
+                  </>
+                )}
                 {contact.state === "error" && (
                   <p className="profile-error" role="alert">
                     {contact.error}
                   </p>
                 )}
                 {contact.state === "loading" ? (
-                  <p className="profile-enriching" role="status">
-                    <Icon name="LoaderCircle" size={14} className="profile-spin" />
-                    Getting the contact details. You can keep browsing; they will be saved here.
-                  </p>
+                  <div className="profile-unlocking" role="status">
+                    <span className="skeleton-block" />
+                    <span className="skeleton-block" />
+                    <span className="skeleton-block" />
+                    <p>Unlocking. You can keep browsing, it will be saved here.</p>
+                  </div>
                 ) : confirming ? (
                   <div className="profile-confirm">
                     <span>Use 1 credit?</span>
@@ -899,7 +912,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
             </header>
             <dl className="profile-facts">
               <Fact label="Platform">{platform}</Fact>
-              {location && !unlockedLocation && <Fact label="Location">{location}</Fact>}
+              {location && !contactData && <Fact label="Location">{location}</Fact>}
               {band && (
                 <Fact label="Size band">
                   {compact(band.min)}–{compact(band.max)}

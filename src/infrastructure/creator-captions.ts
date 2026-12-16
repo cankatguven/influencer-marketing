@@ -15,7 +15,8 @@ const AD = new RegExp(
   "iu",
 );
 /** Says the opposite, or only that a product was named: not a paid post. */
-const NOT_AD = /(?:unbezahlte|unbeauftragte|keine)\s+(?:werbung|anzeige)|(?:not|nicht)\s+(?:sponsored|gesponsert)/giu;
+const NOT_AD =
+  /(?:unbezahlte|unbeauftragte|keine)\s+(?:werbung|anzeige)|(?:not|nicht)\s+(?:sponsored|gesponsert)|#?(?:reklam|[iİ]şbirliği|isbirligi)\s+(?:yok(?:tur)?|değil(?:dir)?|içermez)(?![\p{L}])/giu;
 const MENTION = /(?<![\p{L}\p{N}_.@])@([a-z0-9_](?:[a-z0-9_.]{0,28}[a-z0-9_])?)/giu;
 
 export function readCaption(caption: string | null, ownHandle: string) {

@@ -259,7 +259,9 @@ Alternatif olarak **Not this time** ile davet reddedilebilir. Ana sunumu tamamla
 
 ### Adım 7 — Senaryo hazırlayın · Creator
 
-**Help me get started** ile örnek senaryo üretin. Metni inceleyin; **Check my script** ile kontrol çalıştırın. Ürün adı, reklam açıklaması, yönlendirme ve iddialarla ilgili sonuçları gösterin.
+**Help me get started** ile örnek senaryo üretin. Metni inceleyin; **Check my script** ile kontrol çalıştırın. Ürün adı, reklam açıklaması, yönlendirme ve iddialarla ilgili sonuçları gösterin. Taslak, kampanyanın brief’inden üretilir.
+
+Altta duran **AI assistant**, davetten ödemeye kadar her adımda o adıma uygun sorular sunar. Örneğin **Give me an opening line** seçip **Use this** ile açılışı senaryoya ekleyin. Cevaplar kampanyanın brief’inden ve koşullarından gelir; canlı bir dil modeli kullanılmaz. Gönderilen senaryo, marka incelerken sayfanın ortasında okunabilir.
 
 **Send for brand review** ile markaya gönderin.
 

@@ -170,8 +170,8 @@ test("full profile: posts, content signals, and a paid unlock that fills in the 
   await expect(page.locator(".profile-hero-badges")).toContainText("Beauty");
   await expect(page.getByRole("link", { name: "@sample.tt" })).toHaveAttribute("href", "https://www.tiktok.com/@sample.tt");
   await expect(page.getByRole("link", { name: "sample.example/shop" })).toBeVisible();
-  // The creator's own account is not repeated under linked accounts.
-  await expect(page.locator(".profile-links")).not.toContainText("@sample.0");
+  // One list of places, with the creator's own account once.
+  await expect(page.locator(".profile-links").getByText("@sample.0")).toHaveCount(1);
   await page.getByText("Full stored profile").click();
   await expect(page.locator(".profile-raw-grid")).toContainText("Stats · Tiktok · Followers");
   await expect(page.locator(".profile-raw-grid")).not.toContainText("platform ids");
@@ -239,7 +239,9 @@ test("an unlock with little public data opens at once, without empty promises", 
   );
   await page.route("**/api/creator-lookup/details", (route) => {
     checks++;
-    return route.fulfill({ json: checks === 1 ? sparse : { ...sparse, phone: "+49 30 000000" } });
+    return route.fulfill({
+      json: checks === 1 ? { ...sparse, accounts: [], fields: [] } : { ...sparse, links: ["https://www.whatsapp.com/channel/0029Vb"] },
+    });
   });
   await page.goto("/creators/instagram%3Asample.0");
   await page.getByRole("button", { name: "Unlock contact details" }).click();
@@ -249,27 +251,22 @@ test("an unlock with little public data opens at once, without empty promises", 
   await expect(side.getByRole("link", { name: "sam@example.com" })).toBeVisible();
   await expect(side).toContainText("Germany");
   await expect(side.getByText(/Gathering|Getting the contact/)).toHaveCount(0);
-  await expect(side.getByText(/Phone|Niche|Linked accounts/)).toHaveCount(0);
+  await expect(side.getByText(/Phone|Niche/)).toHaveCount(0);
   await expect(page.getByText("Full stored profile")).toHaveCount(0);
   expect(checks).toBe(1);
 
-  // It says that it is still looking, and a new detail shows within seconds.
-  await expect(side.getByText("Still looking for phone")).toBeVisible();
-  await expect(side).not.toContainText("Everything public");
-  await page.clock.runFor(6_000);
-  await expect(side.getByRole("link", { name: "+49 30 000000" })).toBeVisible();
-  expect(checks).toBe(2);
+  // The page is complete at once: nothing spins while the rest is looked up.
+  await expect(side.getByRole("link", { name: "@sample.0" })).toBeVisible();
+  await expect(side).toContainText("Opening this profile again is free.");
+  await expect(side.getByRole("status")).toHaveCount(0);
 
-  // After a minute the provider is done: no more reads, and the page says so.
-  for (let i = 0; i < 12; i++) {
-    await page.clock.runFor(5_000);
-    await page.waitForTimeout(50);
-  }
-  await expect(side).toContainText("Everything public we found");
-  const done = checks;
-  expect(done).toBeLessThanOrEqual(7);
+  // What was found meanwhile joins quietly, and the finished record ends the checks.
+  await page.clock.runFor(5_000);
+  await expect(side.getByRole("link", { name: "Open channel" })).toBeVisible();
+  await expect(side).toContainText("WhatsApp channel");
+  expect(checks).toBe(2);
   await page.clock.runFor(300_000);
-  expect(checks).toBe(done);
+  expect(checks).toBe(2);
 });
 
 test("a creator already unlocked on the account opens unlocked on a new device", async ({ page }) => {

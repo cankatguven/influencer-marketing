@@ -1,3 +1,7 @@
+import { stageLabel } from "../src/domain/config";
+import type { Stage } from "../src/domain/types";
+import { reviewScript } from "../src/domain/workflow";
+import { assistantFor, draftScript } from "../src/features/creator/assistant-answers";
 import { creatorBriefFor } from "../src/features/creator/creator-brief";
 import { initialState } from "../src/data/seed";
 import { summarizeBrief } from "../src/features/campaigns/brief-summary";
@@ -285,6 +289,76 @@ test("a creator reads the whole brief before accepting an invitation", async ({ 
   // The brief stays within reach after accepting.
   await page.getByRole("button", { name: "Read the campaign brief" }).click();
   await expect(page.getByRole("dialog", { name: "The campaign brief" })).toContainText("Hey, beauty bestie!");
+});
+
+test("the assistant helps a creator at every step, and the sent script stays readable", async ({ page }) => {
+  const assistant = page.getByRole("region", { name: "AI assistant" });
+  const ask = (question: string) => assistant.getByRole("button", { name: question, exact: true }).click();
+  await page.goto("/creator?as=sofia&campaign=essence-big-lash-energy");
+  // From the invitation on, and in view without scrolling past the long brief.
+  await expect(assistant).toBeInViewport({ ratio: 1 });
+  await ask("Sum up the brief");
+  await expect(assistant).toContainText("Show your community how Lash PRINCESS completes your look.");
+  await expect(assistant).toContainText("€2,200");
+  await ask("What should I avoid?");
+  await expect(assistant).toContainText("False lashes or lash extensions");
+  await expect(assistant).not.toContainText("€2,200");
+  await ask("What should I avoid?");
+  await expect(assistant).not.toContainText("False lashes");
+
+  await page.getByRole("checkbox", { name: /read the full brief/ }).check();
+  await page.getByRole("button", { name: "Accept invitation" }).click();
+  await ask("Explain the agreement");
+  await expect(assistant).toContainText("One round of changes is included.");
+  await page.getByLabel("Your full name", { exact: true }).fill("Sofia Rossi");
+  await page.locator(".creator-task").getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Confirm agreement & continue" }).click();
+
+  // The first draft follows this product's brief, and an opening line replaces its hook.
+  const editor = page.getByLabel("Your campaign script");
+  await page.getByRole("button", { name: "Help me get started", exact: true }).click();
+  await expect(editor).toHaveValue(/Lash Princess/);
+  await expect(editor).toHaveValue(/The Lash Challenge/);
+  await ask("Give me an opening line");
+  await assistant.getByRole("button", { name: "Use this" }).nth(1).click();
+  await expect(editor).toHaveValue(/\[0–3s · Hook\] You asked what I’m using right now/);
+  expect((await editor.inputValue()).match(/Hook/g)).toHaveLength(1);
+  await page.getByRole("button", { name: "Check my script", exact: true }).click();
+  await expect(page.getByText("Looking good. Your story is aligned.")).toBeVisible();
+  await page.getByRole("button", { name: "Send for brand review" }).click();
+
+  // While the brand reads it, the creator sees exactly what was sent.
+  await expect(page.getByRole("region", { name: "The script you sent" })).toContainText("You asked what I’m using right now");
+  await ask("What happens next?");
+  await expect(assistant).toContainText("Once it’s approved, you film and upload your content.");
+  await assistant.getByRole("button", { name: "Ask essence something else" }).click();
+  await expect(page.getByLabel("Message to brand")).toBeFocused();
+
+  // On a phone the whole answer is brought into view.
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.evaluate(() => scrollTo(0, 0));
+  await ask("What can I prepare?");
+  await expect(assistant).toContainText("wait for the approval");
+  await expect(assistant).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("the assistant has an answer for every step of every sample campaign", () => {
+  const stages = Object.keys(stageLabel).filter((stage) => stage !== "declined") as Stage[];
+  const samples = initialState().campaigns.filter((item) => !item.publicInfo && item.participants.length);
+  for (const campaign of samples)
+    for (const stage of stages) {
+      const person = { ...campaign.participants[0], stage, feedback: "Please show the pack." };
+      const found = assistantFor({ c: campaign, p: person, brand: "essence", script: person.script })!;
+      expect(found.questions.length, stage).toBeGreaterThan(1);
+      for (const { id, answer } of found.questions) {
+        expect(Object.values(answer).some(Boolean), `${campaign.id} ${stage} ${id}`).toBe(true);
+        expect(JSON.stringify(answer)).not.toMatch(/undefined|NaN|Invalid/);
+      }
+      const draft = draftScript(campaign, "essence");
+      expect(reviewScript(draft, campaign, true).filter((check) => !check.pass), campaign.id).toEqual([]);
+    }
+  expect(assistantFor({ c: samples[0], p: { ...samples[0].participants[0], stage: "declined" }, brand: "essence", script: "" })).toBeNull();
 });
 
 test("creators see the brand's brief in parts, without its budget or targets", () => {

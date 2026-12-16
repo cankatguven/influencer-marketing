@@ -528,7 +528,12 @@ a.profile-post:hover { @apply border-accent-border; }
 .profile-panel-footer .profile-muted { @apply max-w-[420px]; }
 .profile-stack { @apply grid gap-[4px] justify-items-end; }
 .profile-enriching { @apply flex items-center gap-[8px] mt-[14px] rounded-control bg-surface-soft px-[12px] py-[9px] text-[11px] text-text; }
-.profile-unlocked .profile-enriching svg { @apply shrink-0; }
+/* Takes the shape of what is coming, instead of a spinner. */
+.profile-unlocking { @apply grid gap-[12px]; }
+.profile-unlocking .skeleton-block { @apply h-[14px] w-full rounded-xs; }
+.profile-unlocking .skeleton-block:nth-child(2) { @apply w-[78%]; }
+.profile-unlocking .skeleton-block:nth-child(3) { @apply w-[56%]; }
+.profile-unlocking p { @apply mt-[4px] text-[11px] leading-[1.7] text-muted; }
 .profile-contact-line { @apply inline-flex items-center justify-end gap-[2px]; }
 .profile-contact-line button {
   @apply relative grid h-[22px] w-[22px] shrink-0 place-items-center rounded-xs text-muted cursor-pointer;
