@@ -1732,8 +1732,24 @@
   .creator-task > h3 {
     @apply text-[13px];
   }
-  .creator-task .brief-text {
-    @apply text-[11px];
+  .creator-brief-file {
+    @apply flex-wrap;
+  }
+  .creator-brief-product {
+    @apply items-start gap-[14px];
+  }
+  .creator-brief-product img {
+    @apply w-[88px] h-[88px];
+  }
+  .creator-brief-rows > div {
+    @apply gap-[2px];
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .creator-brief-steps li {
+    grid-template-columns: 24px minmax(0, 1fr);
+  }
+  .creator-brief-steps li > span {
+    grid-column: 2;
   }
   .creator-brief-panel {
     @apply flex flex-col gap-[21px];

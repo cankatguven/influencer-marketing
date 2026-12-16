@@ -29,6 +29,7 @@ compact,
 money,
 uid,
 type Campaign,
+type MatchDetails,
 type Opportunity,
 } from "@/lib/model";
 import { useStore } from "@/lib/store";
@@ -79,6 +80,7 @@ export function CampaignWizard() {
     useSessionState<Opportunity | null>(`${draftKey}:sourceOpportunity`, null);
   const [sourceNotice, setSourceNotice] = useSessionState(`${draftKey}:sourceNotice`, "");
   const [selected, setSelected] = useSessionState<string[]>(`${draftKey}:selected`, []);
+  const [scored, setScored] = useSessionState<Record<string, { match: MatchDetails; productId: string; market: string }>>(`${draftKey}:scored`, {});
   const [approved, setApproved] = useSessionState(`${draftKey}:approved`, "");
   const [error, setError] = useState("");
   const [profileId, setProfileId] = useQueryState("profile", "");
@@ -91,7 +93,31 @@ export function CampaignWizard() {
   const visibleCreators = rankedIds
     ? [...new Set([...rankedIds, ...selected])].flatMap((id) => creators.find((creator) => creator.id === id) ?? [])
     : [...creators].sort((a, b) => Number(b.country === market) - Number(a.country === market) || b.match - a.match);
-  const matchOf = (id: string) => matching.result?.creators.find((creator) => creator.id === id);
+  // A new budget or date makes the suggestions outdated, but not the reason a creator was
+  // chosen. Their score stays until the product or market changes.
+  const matchOf = (id: string): MatchDetails | undefined => {
+    const kept = scored[id];
+    return (
+      matching.result?.creators.find((creator) => creator.id === id) ??
+      (kept?.productId === productId && kept.market === market ? kept.match : undefined)
+    );
+  };
+  const targetsOf = (id: string) => matching.result?.search?.targets ?? matchOf(id)?.targets;
+  useEffect(() => {
+    const { creators: ranked, search } = matching.result ?? {};
+    const fresh = (ranked ?? []).filter((creator) => selected.includes(creator.id));
+    if (!fresh.length) return;
+    setScored((before) => ({
+      ...before,
+      ...Object.fromEntries(
+        fresh.map(({ id, fitScore, rank, scores, weights }) => [
+          id,
+          { match: { fitScore, rank, scores, weights, ...(search?.targets && { targets: search.targets }) }, productId, market },
+        ]),
+      ),
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [matching.result, selected.join()]);
   const toggleCreator = (id: string) =>
     setSelected(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]);
   const fees = creators
@@ -232,7 +258,7 @@ export function CampaignWizard() {
         const match = matchOf(creatorId);
         const creator = creators.find((item) => item.id === creatorId);
         return match && creator
-          ? [[creatorId, matchRecord(match, creator, { market, product, targets: matching.result?.search?.targets })]]
+          ? [[creatorId, matchRecord(match, creator, { market, product, targets: targetsOf(creatorId) })]]
           : [];
       }),
     );
@@ -618,7 +644,7 @@ export function CampaignWizard() {
                           {c.source === "lookup" ? c.lookupEngagement === null ? "Engagement unavailable" : `${c.lookupEngagement}% engagement` : `${c.engagement}% engagement`}
                         </span>
                         {c.source === "lookup" ? (
-                          <MatchHighlights match={matchOf(c.id)} creator={c} market={market} product={product} targets={matching.result?.search?.targets} />
+                          <MatchHighlights match={matchOf(c.id)} creator={c} market={market} product={product} targets={targetsOf(c.id)} />
                         ) : (
                           <small>{`${c.quality}% real audience. ${c.category} storytelling with a personal point of view.`}</small>
                         )}
@@ -659,7 +685,7 @@ export function CampaignWizard() {
                 matchOf={matchOf}
                 market={market}
                 product={product}
-                targets={matching.result?.search?.targets}
+                targetsOf={targetsOf}
                 onEdit={(target) => {
                   setError("");
                   setStep(target);
@@ -685,6 +711,7 @@ export function CampaignWizard() {
               product={product}
               currency="EUR"
               result={matching.result}
+              match={matchOf(profileId)}
               selected={selected.includes(profileId)}
               onSelect={() => toggleCreator(profileId)}
               onClose={() => setProfileId("")}

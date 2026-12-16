@@ -1,3 +1,5 @@
+import { creatorBriefFor } from "../src/features/creator/creator-brief";
+import { initialState } from "../src/data/seed";
 import { summarizeBrief } from "../src/features/campaigns/brief-summary";
 import { expect, test } from "@playwright/test";
 
@@ -252,10 +254,64 @@ test("every own campaign shows its brief PDF, a brand can replace it, and creato
   await expect(page.locator('[src*="/api/briefs/"], [href*="/api/briefs/"]')).toHaveCount(0);
 });
 
+test("a creator reads the whole brief before accepting an invitation", async ({ page }) => {
+  await page.goto("/creator?as=sofia&campaign=essence-big-lash-energy");
+  const accept = page.getByRole("button", { name: "Accept invitation" });
+  await expect(accept).toBeDisabled();
+  const main = page.locator(".creator-task");
+  await expect(main.getByRole("list", { name: "Creative ideas" }).getByRole("listitem")).toHaveCount(4);
+  await expect(main.getByRole("list", { name: "Must-haves" }).getByRole("listitem")).toHaveCount(6);
+  await expect(main.getByRole("list", { name: "Please avoid" }).getByRole("listitem")).toHaveCount(6);
+  await expect(main.getByRole("region", { name: "What you’ll create" })).toContainText("15–45 seconds");
+  await expect(main.getByRole("region", { name: "How it works" })).toContainText("Send drafts at least 5 working days before publication.");
+  await expect(main.getByRole("region", { name: "Your terms" })).toContainText("30 days · Brand organic channels");
+  for (const image of await main.locator(".creator-brief-ideas img").all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  }
+  await main.getByRole("button", { name: "View pages" }).click();
+  await expect(page.getByRole("dialog", { name: "Your creator brief" }).locator("img")).toHaveCount(4);
+  await page.getByRole("button", { name: "Close dialog" }).click();
+  const pdf = await page.request.get((await main.getByRole("link", { name: "Open PDF" }).getAttribute("href"))!);
+  expect(pdf.headers()["content-type"]).toBe("application/pdf");
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  for (const path of ["essence-big-lash-energy/5", "essence-juicy-season/pdf", "essence-big-lash-energy/..%2Fbrief"])
+    expect((await page.request.get(`/api/creator-briefs/${path}`)).status(), path).toBe(404);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.getByRole("checkbox", { name: /read the full brief/ }).check();
+  await accept.click();
+  // The brief stays within reach after accepting.
+  await page.getByRole("button", { name: "Read the campaign brief" }).click();
+  await expect(page.getByRole("dialog", { name: "The campaign brief" })).toContainText("Hey, beauty bestie!");
+});
+
+test("creators see the brand's brief in parts, without its budget or targets", () => {
+  const campaign = {
+    ...initialState().campaigns.find((item) => item.id === "essence-juicy-season")!,
+    id: "new-campaign",
+    brief:
+      "OUR AMBITION\nMake gloss fun.\n\nMUST-HAVES\n- Show the pack\n- Use #ad\n\nPLEASE AVOID\n- Filters\n\nLEGAL NOTE\nMusic has to be cleared for every market before publishing.\n\nTARGETS\n5M+ impressions\n\nEUR 50,000 TOTAL BUDGET\nInfluencer fees 25,000\nPaid media 25,000\n\nAGENCY RESPONSIBILITIES\nRecommend creators and manage contracting.",
+  };
+  const brief = creatorBriefFor(campaign);
+  expect(brief.musts).toEqual(["Show the pack", "Use #ad"]);
+  expect(brief.avoid).toEqual(["Filters"]);
+  expect(brief.notes).toEqual([{ title: "Legal note", text: "Music has to be cleared for every market before publishing." }]);
+  expect(brief.text).toBeUndefined();
+  expect(JSON.stringify(brief)).not.toMatch(/50,000|25,000|impressions|contracting/);
+  // A brief without headings is shown as it was written.
+  expect(creatorBriefFor({ ...campaign, brief: "A warm film at home." }).text).toBe("A warm film at home.");
+  // The sample campaigns have a brief for every creator too.
+  for (const item of initialState().campaigns.filter((item) => !item.publicInfo))
+    expect(creatorBriefFor(item).musts.length, item.id).toBeGreaterThan(2);
+});
+
 test("brief PDFs need the demo login", async ({ browser }) => {
   const visitor = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   for (const file of ["pdf", "1"])
-    expect((await visitor.request.get(`/api/briefs/essence-big-lash-energy/${file}`)).status()).toBe(401);
+    for (const folder of ["briefs", "creator-briefs"])
+      expect((await visitor.request.get(`/api/${folder}/essence-big-lash-energy/${file}`)).status()).toBe(401);
   await visitor.close();
 });
 

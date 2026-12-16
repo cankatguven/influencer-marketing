@@ -251,7 +251,7 @@ Kampanya içindeki **Outreach** sekmesini açın:
 
 Sağ üstten **Creator view** açın. **Preview as creator** alanında Maya Chen’i seçin ve `Sunum — Daily Glow` kampanyasına girin.
 
-Ücret, teslim ve tarihi gösterin. **Accept invitation** seçin. Anlaşma ekranında **Your full name** alanına Maya Chen yazın; onay kutusunu işaretleyip **Confirm agreement & continue** seçin.
+Ücret, teslim ve tarihi gösterin; ardından brief’in tamamını gezin: fikirler, kurallar, süreç ve anlaşma koşulları. Creator, brief’i okuduğunu onaylamadan daveti kabul edemez. Onay kutusunu işaretleyip **Accept invitation** seçin. Anlaşma ekranında **Your full name** alanına Maya Chen yazın; onay kutusunu işaretleyip **Confirm agreement & continue** seçin.
 
 **Beklenen sonuç:** Senaryo hazırlama adımı açılır. Gerçek elektronik imza oluşturulmaz.
 

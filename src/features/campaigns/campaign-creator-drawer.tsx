@@ -156,6 +156,7 @@ export function WizardCreatorDrawer({
   product,
   currency,
   result,
+  match,
   selected,
   onSelect,
   onClose,
@@ -165,11 +166,12 @@ export function WizardCreatorDrawer({
   product?: Product;
   currency: string;
   result: MatchingResult | null;
+  /** From the current suggestions, or kept from when the creator was selected. */
+  match?: MatchDetails;
   selected: boolean;
   onSelect: () => void;
   onClose: () => void;
 }) {
-  const match = result?.creators.find((item) => item.id === creator?.id);
   return (
     <CreatorDrawer
       creator={creator}
@@ -197,7 +199,7 @@ export function WizardCreatorDrawer({
           creator={creator}
           market={market}
           product={product}
-          targets={result?.search?.targets}
+          targets={result?.search?.targets ?? match.targets}
           total={result?.creators.length}
         />
       )}

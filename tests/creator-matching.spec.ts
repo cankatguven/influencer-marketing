@@ -1,5 +1,6 @@
 import { creatorLocation } from "../src/features/creators/creator-location";
 import { expect, test, type Page } from "@playwright/test";
+import { selectOption } from "./select-helper";
 import { POST } from "../src/app/api/creator-matching/route";
 import { matchingRequest } from "../src/features/campaigns/creator-matching";
 import { explainMatch } from "../src/features/campaigns/match-summary";
@@ -575,6 +576,33 @@ test("campaign creation opens creators in the side panel and keeps the reason fo
   await expect(row.getByRole("spinbutton")).toHaveValue("450");
 
   await page.getByRole("button", { name: "Approve shortlist", exact: true }).click();
+  // A change outside the product and market keeps the score of a selected creator.
+  const reviewed = page.locator(".review-creator", { hasText: "First Matched Creator" });
+  await expect(reviewed).toContainText("Match score 74/100");
+  await page.getByRole("button", { name: "Edit budget" }).click();
+  await page.getByLabel("Total budget (EUR)").fill("50000");
+  await page.getByRole("button", { name: /Ready to go/ }).click();
+  await expect(reviewed).toContainText("Match score 74/100");
+  await expect(reviewed).toContainText("Strong engagement and a close fit with the brief");
+  // Another market is another search: its score must not be shown here.
+  await page.getByRole("button", { name: "Edit campaign" }).click();
+  const market = page.getByRole("combobox", { name: "Target market" });
+  const home = (await market.getAttribute("data-value"))!;
+  const briefFor = async (country: string) => {
+    await selectOption(market, country);
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Generate brief", exact: true }).click();
+    await expect(page.getByRole("textbox", { name: "Creative brief" })).toContainText("PRODUCT FACTS");
+    await page.getByRole("button", { name: "Approve brief & continue" }).click();
+  };
+  await briefFor("France");
+  await expect(row).toBeVisible();
+  await expect(row).not.toContainText("Match score");
+  await page.getByRole("button", { name: /The essentials/ }).click();
+  await briefFor(home);
+  await expect(row).toContainText("Match score 74/100");
+  await page.getByRole("button", { name: "Approve shortlist", exact: true }).click();
+  await expect(reviewed).toContainText("Match score 74/100");
   await page.getByRole("checkbox", { name: /I approve this brief/ }).check();
   await page.getByRole("button", { name: "Create campaign", exact: true }).click();
   await expect(page).toHaveURL(/\/campaigns\/(?!new)[^/?]+$/);

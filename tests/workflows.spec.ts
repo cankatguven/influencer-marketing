@@ -174,6 +174,8 @@ test("fixed campaign progresses from AI brief to outreach, contract, revision, r
     .click();
   await expect.poll(() => stage(page, id)).toBe("invited");
   await creatorCampaign(page, "The presentation edit");
+  await expect(page.getByRole("button", { name: "Accept invitation" })).toBeDisabled();
+  await page.getByRole("checkbox", { name: /read the full brief/ }).check();
   await page.getByRole("button", { name: "Accept invitation" }).click();
   await page.getByLabel("Your full name", { exact: true }).fill("Maya Chen");
   await page.getByRole("checkbox").check();

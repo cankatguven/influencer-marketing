@@ -101,7 +101,7 @@ export function BriefDocument({ campaign: c }: { campaign: Campaign }) {
           {error}
         </p>
       )}
-      {pages > 0 && <BriefPages key={c.id} campaign={c} pages={pages} />}
+      {pages > 0 && <BriefPages key={c.id} title={`${c.title} brief`} pages={pages} src={`/api/briefs/${c.id}`} />}
       {uploaded &&
         (media ? (
           <iframe className="brief-document-frame" src={media.url} title={uploaded.name} />
@@ -115,7 +115,7 @@ export function BriefDocument({ campaign: c }: { campaign: Campaign }) {
 }
 
 /** Page images instead of the browser's PDF viewer, which phones do not show inside a page. */
-function BriefPages({ campaign: c, pages }: { campaign: Campaign; pages: number }) {
+export function BriefPages({ title, pages, src }: { title: string; pages: number; src: string }) {
   const strip = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false });
 
@@ -141,13 +141,13 @@ function BriefPages({ campaign: c, pages }: { campaign: Campaign; pages: number 
         onScroll={measure}
         tabIndex={0}
         role="group"
-        aria-label={`${c.title} brief, ${pages} pages`}
+        aria-label={`${title}, ${pages} pages`}
       >
         {Array.from({ length: pages }, (_, i) => (
           <img
             key={i}
-            src={`/api/briefs/${c.id}/${i + 1}`}
-            alt={`${c.title} brief, page ${i + 1} of ${pages}`}
+            src={`${src}/${i + 1}`}
+            alt={`${title}, page ${i + 1} of ${pages}`}
             width={1270}
             height={1797}
             loading={i < 3 ? "eager" : "lazy"}

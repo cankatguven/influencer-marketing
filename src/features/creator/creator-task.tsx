@@ -35,6 +35,8 @@ type Participation,
 } from "@/lib/model";
 import { saveFile,useStore } from "@/lib/store";
 import { useEffect, useState } from "react";
+import { briefDay, collaborationTerms } from "./creator-brief";
+import { CreatorBriefView, Rows } from "./creator-brief-view";
 
 export function CreatorTask({
   campaign: c,
@@ -57,6 +59,8 @@ export function CreatorTask({
   );
   const [signedName, setSignedName] = useState("");
   const [consent, setConsent] = useState(false);
+  const [briefRead, setBriefRead] = useState(false);
+  const [briefOpen, setBriefOpen] = useState(false);
   const [decline, setDecline] = useState(false);
   const [declineReason, setDeclineReason] = useState("");
   const [url, setUrl] = useSessionState(`${draftKey}:url`, p.publishedUrl || "");
@@ -143,7 +147,7 @@ export function CreatorTask({
       <PageHead
         eyebrow={`${brand.name.toUpperCase()} × ${creator.name.toUpperCase()}`}
         title={c.title}
-        description={`${c.deliverable} · Due ${c.end}`}
+        description={`${c.deliverable} · Due ${briefDay(c.end)}`}
         actions={
           <Badge tone={stage === "paid" ? "green" : "purple"}>
             {stageLabel[stage]}
@@ -183,8 +187,8 @@ export function CreatorTask({
               <h2>A little invitation to make something good.</h2>
               <p className="muted">
                 {brand.name} thinks your voice would be a lovely fit for{" "}
-                {c.product}. Have a look at the brief, the fee and what’s
-                involved.
+                {c.product}. Take your time with the brief, the fee and what’s
+                involved before you decide.
               </p>
               <div className="invitation-terms">
                 <div>
@@ -199,12 +203,27 @@ export function CreatorTask({
                 </div>
                 <div>
                   <Icon name="CalendarDays" size={21} />
-                  <span>Your timeline</span>
-                  <strong>{c.end}</strong>
+                  <span>Your delivery date</span>
+                  <strong>{briefDay(c.end)}</strong>
                 </div>
               </div>
-              <h3>The idea, in their words.</h3>
-              <pre className="brief-text">{c.brief}</pre>
+              <CreatorBriefView campaign={c} />
+              <section className="creator-brief-part" aria-label="Your terms">
+                <h3>Your terms</h3>
+                <p>You’ll see these again in the agreement, the next step after accepting.</p>
+                <Rows items={collaborationTerms(c, p)} />
+              </section>
+              <label className="checkbox-label creator-brief-confirm">
+                <Checkbox
+                  checked={briefRead}
+                  disabled={!active}
+                  onChange={(e) => setBriefRead(e.target.checked)}
+                />
+                <span>
+                  I’ve read the full brief, including the must-haves, what to
+                  avoid and my terms.
+                </span>
+              </label>
               <div className="dialog-actions">
                 <Button
                   variant="secondary"
@@ -214,7 +233,7 @@ export function CreatorTask({
                   Not this time
                 </Button>
                 <Button
-                  disabled={!active}
+                  disabled={!active || !briefRead}
                   icon="Check"
                   onClick={() => {
                     if (move(c.id, p.creatorId, "contract"))
@@ -248,12 +267,7 @@ export function CreatorTask({
                   {[
                     ["Campaign", c.title],
                     ["Deliverables", c.deliverable],
-                    ["Creator fee", money(p.fee, c.currency)],
-                    ["Delivery date", c.end],
-                    ["Usage rights", "30 days · Brand organic channels"],
-                    ["Revisions", "1 consolidated revision round"],
-                    ["Payment", "After approved delivery and invoice"],
-                    ["Disclosure", "Clear paid-partnership label required"],
+                    ...collaborationTerms(c, p),
                   ].map(([k, v]) => (
                     <div key={k}>
                       <span>{k}</span>
@@ -790,13 +804,16 @@ export function CreatorTask({
             <p className="muted">
               {c.objective} · {c.market}
             </p>
-            <details className="brief-details">
-              <summary>
+            {stage !== "invited" && (
+              <Button
+                className="full-width creator-brief-open"
+                variant="secondary"
+                icon="FileText"
+                onClick={() => setBriefOpen(true)}
+              >
                 Read the campaign brief
-                <Icon name="ChevronDown" size={14} />
-              </summary>
-              <pre>{c.brief}</pre>
-            </details>
+              </Button>
+            )}
             {p.script && (
               <details className="brief-details">
                 <summary>
@@ -808,11 +825,11 @@ export function CreatorTask({
             )}
             <div className="context-detail">
               <span>Your fee</span>
-              <strong>{money(p.fee)}</strong>
+              <strong>{money(p.fee, c.currency)}</strong>
             </div>
             <div className="context-detail">
               <span>Delivery date</span>
-              <strong>{c.end}</strong>
+              <strong>{briefDay(c.end)}</strong>
             </div>
             <AIButton
               busy={busy === "assistant"}
@@ -826,7 +843,7 @@ export function CreatorTask({
                 <ol>
                   <li>Show {c.product} in your own everyday routine.</li>
                   <li>
-                    Create {c.deliverable.toLowerCase()} and submit by {c.end}.
+                    Create {c.deliverable.toLowerCase()} and submit by {briefDay(c.end)}.
                   </li>
                   <li>
                     Keep claims personal, label the partnership, and wait for
@@ -884,6 +901,15 @@ export function CreatorTask({
           </Card>
         </aside>
       </div>
+      <Modal
+        open={briefOpen}
+        onClose={() => setBriefOpen(false)}
+        title="The campaign brief"
+        description={c.title}
+        wide
+      >
+        {briefOpen && <CreatorBriefView campaign={c} />}
+      </Modal>
       <Modal
         open={decline}
         onClose={() => setDecline(false)}

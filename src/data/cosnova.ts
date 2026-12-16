@@ -271,7 +271,7 @@ const shortScripts = {
   ),
 };
 
-const bigLashBrief = `BIG LASH ENERGY
+export const bigLashBrief = `BIG LASH ENERGY
 Small price. Big lashes. Main character energy.
 
 THE IDEA
@@ -474,7 +474,7 @@ const campaigns = (): Campaign[] => [
         ),
       }),
       creator("nora", 1400, "content", { script: scripts.lashRoutine }),
-      creator("sofia", 2200, "contract", { signedName: undefined }),
+      creator("sofia", 2200, "invited"),
     ],
   }),
   campaign({

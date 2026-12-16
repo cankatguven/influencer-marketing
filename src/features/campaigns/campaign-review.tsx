@@ -27,7 +27,7 @@ export function CampaignReview({
   matchOf,
   market,
   product,
-  targets,
+  targetsOf,
   onEdit,
   onOpenCreator,
 }: {
@@ -43,7 +43,7 @@ export function CampaignReview({
   matchOf: (id: string) => MatchDetails | undefined;
   market: string;
   product: Product;
-  targets?: MatchTargets;
+  targetsOf: (id: string) => MatchTargets | undefined;
   onEdit: (step: number) => void;
   onOpenCreator: (id: string) => void;
 }) {
@@ -192,7 +192,7 @@ export function CampaignReview({
                     {compact(creator.followers)} followers · {engagement == null ? "Engagement unavailable" : `${engagement}% engagement`}
                   </span>
                   {lookup ? (
-                    <MatchHighlights match={match} creator={creator} market={market} product={product} targets={targets} />
+                    <MatchHighlights match={match} creator={creator} market={market} product={product} targets={targetsOf(creator.id)} />
                   ) : (
                     <small>{`${creator.quality}% real audience. ${creator.category} storytelling with a personal point of view.`}</small>
                   )}

@@ -251,7 +251,7 @@ Open the campaign’s **Outreach** tab:
 
 Open **Creator view** at the top right. Select Maya Chen in **Preview as creator**, then open `Presentation — Daily Glow`.
 
-Show the fee, deliverables and date. Choose **Accept invitation**. On the agreement screen, enter Maya Chen in **Your full name**, check the consent box and choose **Confirm agreement & continue**.
+Show the fee, deliverables and date, then walk through the whole brief: ideas, rules, process and terms. Creators cannot accept before they confirm that they have read it. Check the box and choose **Accept invitation**. On the agreement screen, enter Maya Chen in **Your full name**, check the consent box and choose **Confirm agreement & continue**.
 
 **Expected result:** The script preparation step opens. No real electronic signature is created.
 
