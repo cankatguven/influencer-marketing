@@ -197,7 +197,7 @@ export function CampaignOutreach({ campaign: c }: { campaign: Campaign }) {
                   <span>
                     <strong>{cr.name}</strong>
                     <small>
-                      {p ? stageLabel[p.stage] : cr.source === "lookup" && cr.fee <= 0 ? "Agree fee in campaign shortlist" : money(cr.fee) + " · Fixed fee"}
+                      {p ? stageLabel[p.stage] : cr.source === "lookup" && cr.fee <= 0 ? "Suggest a fee in the campaign shortlist" : money(cr.fee) + " · Fixed fee"}
                     </small>
                   </span>
                 </label>

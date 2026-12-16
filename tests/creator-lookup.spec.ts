@@ -141,7 +141,7 @@ test("saved live profiles survive migration, reload and presentation reset; shor
   await expect(
     page.locator(".shortlist-row").filter({ hasText: "Sample Creator" }),
   ).toBeVisible();
-  await page.getByLabel("Agreed fee for Sample Creator").fill("1500");
+  await page.getByLabel("Suggested fee for Sample Creator").fill("1500");
   await page.getByRole("button", { name: "Approve shortlist" }).click();
   await expect(page.locator(".recipient-list")).toContainText("Sample Creator");
   await page.getByRole("button", { name: "Presentation guide" }).click();
@@ -242,7 +242,7 @@ test("explicit search uses buffered 12-card batches; quota fallback stays in one
   );
   await expect(cards).toHaveCount(56);
   await expect(page.locator(".creators-grid")).toHaveCount(1);
-  await expect(page.locator(".creator-source-lookup")).toHaveCount(40);
+  await expect(page.locator(".creator-card:not(:has(.creator-source-demo))")).toHaveCount(40);
   await expect(page.locator(".creator-source-demo")).toHaveCount(16);
   expect(
     await page
@@ -261,7 +261,7 @@ test("explicit search uses buffered 12-card batches; quota fallback stays in one
   await page
     .getByRole("button", { name: "Search creators", exact: true })
     .click();
-  await expect(page.locator(".creator-source-lookup")).toHaveCount(12);
+  await expect(page.locator(".creator-card:not(:has(.creator-source-demo))")).toHaveCount(12);
   expect(requests).toHaveLength(5);
 });
 
@@ -392,7 +392,7 @@ test("toolbar and every filter tab send the selected filters in one request", as
 
   await panel.getByRole("button", { name: "Show creators", exact: true }).click();
   await expect(panel).toBeHidden();
-  await expect(page.locator(".creator-source-lookup")).toHaveCount(10);
+  await expect(page.locator(".creator-card:not(:has(.creator-source-demo))")).toHaveCount(10);
   expect(bodies).toHaveLength(1);
   expect(bodies[0]).toEqual({
     platform: "instagram",
@@ -482,7 +482,7 @@ test("filter changes wait for search, show a pending hint, and each select can b
   expect(bodies).toHaveLength(0);
 
   await searchButton.click();
-  await expect(page.locator(".creator-source-lookup")).toHaveCount(10);
+  await expect(page.locator(".creator-card:not(:has(.creator-source-demo))")).toHaveCount(10);
   expect(bodies).toHaveLength(1);
   expect(bodies[0]).toMatchObject({ minViews: 10000, minAge: 25, maxAge: 34 });
   expect(bodies[0]).not.toHaveProperty("gender");

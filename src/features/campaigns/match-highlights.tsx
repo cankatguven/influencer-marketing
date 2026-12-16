@@ -1,0 +1,23 @@
+import type { Creator, MatchDetails, MatchTargets } from "@/domain/types";
+import { matchHighlights } from "./match-summary";
+
+/** Why this creator, in two short lines for a list row. The side panel has the full reason. */
+export function MatchHighlights({
+  match,
+  creator,
+  market,
+  targets,
+}: {
+  match?: MatchDetails;
+  creator: Creator;
+  market: string;
+  targets?: MatchTargets;
+}) {
+  const { headline, text } = matchHighlights(match, creator, market, targets);
+  return (
+    <small className="match-highlights">
+      {headline && <b>{headline}</b>}
+      {text && <span>{text}</span>}
+    </small>
+  );
+}

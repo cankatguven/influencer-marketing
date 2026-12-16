@@ -15,7 +15,7 @@ import {
   TableRow,
 } from "@/components/ui";
 import { compact, type Creator } from "@/lib/model";
-import { creatorOrigin } from "./creator-directory";
+import { isDemoCreator } from "./creator-directory";
 
 export function engagementLabel(creator: Creator) {
   const value =
@@ -160,8 +160,8 @@ export function CreatorResults({
                     <span>
                       <strong>{c.name}</strong>
                       <small>
-                        @{c.handle} ·{" "}
-                        {creatorOrigin(c)}
+                        @{c.handle}
+                        {isDemoCreator(c) && " · Demo profile"}
                       </small>
                     </span>
                   </button>
@@ -219,11 +219,9 @@ export function CreatorResults({
             >
               <Icon name="Bookmark" size={17} />
             </button>
-            <span
-              className={`creator-fit creator-source-${c.source === "lookup" ? "lookup" : "demo"}`}
-            >
-              {creatorOrigin(c)}
-            </span>
+            {isDemoCreator(c) && (
+              <span className="creator-fit creator-source-demo">Demo profile</span>
+            )}
             <span className="creator-niche">{c.platform}</span>
           </div>
           <div className="creator-body">

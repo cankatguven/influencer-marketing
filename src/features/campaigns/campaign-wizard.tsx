@@ -38,9 +38,11 @@ import { useEffect, useState } from "react";
 import { useFlowNavigation } from "@/hooks/use-flow-navigation";
 import { useSessionState } from "@/hooks/use-session-state";
 import { brandProductImage } from "@/lib/brand-kits";
-import { updateQuery } from "@/hooks/use-navigation-state";
+import { updateQuery, useQueryState } from "@/hooks/use-navigation-state";
+import { matchRecord, WizardCreatorDrawer } from "./campaign-creator-drawer";
 import { matchingRequest } from "./creator-matching";
 import { BriefUpload, type UploadedBrief } from "./brief-upload";
+import { MatchHighlights } from "./match-highlights";
 import { MatchingProgress } from "./matching-progress";
 import { useCreatorMatching } from "./use-creator-matching";
 
@@ -72,6 +74,7 @@ export function CampaignWizard() {
   const [selected, setSelected] = useSessionState<string[]>(`${draftKey}:selected`, []);
   const [accepted, setAccepted] = useSessionState(`${draftKey}:accepted`, false);
   const [error, setError] = useState("");
+  const [profileId, setProfileId] = useQueryState("profile", "");
   const product = tenant.products.find((p) => p.id === productId)!;
   const matching = useCreatorMatching(
     `wizard:${draftKey}`,
@@ -81,6 +84,9 @@ export function CampaignWizard() {
   const visibleCreators = rankedIds
     ? [...new Set([...rankedIds, ...selected])].flatMap((id) => creators.find((creator) => creator.id === id) ?? [])
     : [...creators].sort((a, b) => Number(b.country === market) - Number(a.country === market) || b.match - a.match);
+  const matchOf = (id: string) => matching.result?.creators.find((creator) => creator.id === id);
+  const toggleCreator = (id: string) =>
+    setSelected(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]);
   const fees = creators
     .filter((c) => selected.includes(c.id))
     .reduce((s, c) => s + c.fee, 0);
@@ -182,7 +188,7 @@ export function CampaignWizard() {
       setError(
         !selected.length
           ? "Choose at least one creator."
-          : needsFee ? "Enter an agreed fee for each real creator." : "The estimated creator fees exceed your budget. Remove a creator or increase the budget.",
+          : needsFee ? "Enter a suggested fee for each selected creator." : "The estimated creator fees exceed your budget. Remove a creator or increase the budget.",
       );
       return;
     }
@@ -201,6 +207,12 @@ export function CampaignWizard() {
     )
       return;
     const id = uid();
+    const matches = Object.fromEntries(
+      selected.flatMap((creatorId) => {
+        const match = matchOf(creatorId);
+        return match ? [[creatorId, matchRecord(match, matching.result?.search?.targets)]] : [];
+      }),
+    );
     const c: Campaign = {
       id,
       tenantId: tenant.id,
@@ -220,6 +232,7 @@ export function CampaignWizard() {
       briefFile: briefFile ? { name: briefFile.name, fileId: briefFile.fileId } : undefined,
       opportunity,
       selected,
+      ...(Object.keys(matches).length && { matches }),
       participants: [],
       cover: brandProductImage(product.id) ? product.id : "campaign-serum",
       reach: 0,
@@ -552,43 +565,54 @@ export function CampaignWizard() {
               </CardHeader>
               {matching.busy && <MatchingProgress product={product} market={market} />}
               {matching.error && <p className="form-error" role="alert">{matching.error}</p>}
-              {rankedIds && <p className="muted">{rankedIds.length ? "Suggestions are ranked for this brief. Choose creators and agree fees before approving your shortlist." : "No creators were returned for this brief. Adjust the brief or explore creators manually."}</p>}
+              {!matching.busy && <p className="muted">{!rankedIds ? "Open a creator to see their profile and tick the box to select them." : rankedIds.length ? "Suggestions are ranked for this brief. Open a creator to see why they match, tick the box to select them, then suggest a fee." : "No creators were returned for this brief. Adjust the brief or explore creators manually."}</p>}
 
               <div className="wizard-creators flex flex-col gap-[11px]">
                 {visibleCreators.map((c) => (
-                    <label
+                    <div
                       className={`wizard-creator ${selected.includes(c.id) ? "selected" : ""}`}
                       key={c.id}
                     >
-                      <Checkbox
-                        checked={selected.includes(c.id)}
-                        onChange={() =>
-                          setSelected(
-                            selected.includes(c.id)
-                              ? selected.filter((id) => id !== c.id)
-                              : [...selected, c.id],
-                          )
-                        }
-                      />
+                      <label className="wizard-creator-check">
+                        <Checkbox
+                          aria-label={`Select ${c.name}`}
+                          checked={selected.includes(c.id)}
+                          onChange={() => toggleCreator(c.id)}
+                        />
+                      </label>
                       <Avatar id={c.source === "lookup" ? undefined : c.id} name={c.name} photo={c.photoUrl ?? undefined} size={46} />
                       <div>
                         <strong>
-                          {c.name}
-                          {c.source === "lookup" ? <Badge tone="green">Real creator</Badge> : <Badge tone="green">{c.match}% fit</Badge>}
-                          {matching.result?.creators.find((profile) => profile.id === c.id)?.fitScore != null && <Badge tone="purple">Match score {Math.round(matching.result.creators.find((profile) => profile.id === c.id)!.fitScore! * 100)}/100</Badge>}
+                          <button type="button" className="creator-open" aria-label={`View ${c.name}`} onClick={() => setProfileId(c.id)}>
+                            {c.name}
+                          </button>
+                          {c.source !== "lookup" && <Badge tone="green">{c.match}% fit</Badge>}
+                          {matchOf(c.id)?.fitScore != null && <Badge tone="purple">Match score {Math.round(matchOf(c.id)!.fitScore! * 100)}/100</Badge>}
                         </strong>
                         <span>
+                          {c.source === "lookup" && `${c.platform} · `}
                           {creatorLocation(c) && `${c.country || creatorLocation(c)} · `}{compact(c.followers)} followers ·{" "}
                           {c.source === "lookup" ? c.lookupEngagement === null ? "Engagement unavailable" : `${c.lookupEngagement}% engagement` : `${c.engagement}% engagement`}
                         </span>
-                        <small>
-                          {c.source === "lookup" ? "Audience quality and fee are confirmed with the creator." : `${c.quality}% real audience. ${c.category} storytelling with a personal point of view.`}
-                        </small>
+                        {c.source === "lookup" ? (
+                          <MatchHighlights match={matchOf(c.id)} creator={c} market={market} targets={matching.result?.search?.targets} />
+                        ) : (
+                          <small>{`${c.quality}% real audience. ${c.category} storytelling with a personal point of view.`}</small>
+                        )}
                       </div>
-                      {c.source === "lookup" ? <span className="lookup-fee">Agreed fee (EUR)<Input aria-label={`Agreed fee for ${c.name}`} type="number" min="1" step="1" value={c.fee || ""} onClick={(event) => event.stopPropagation()} onChange={(event) => { const fee = Number(event.target.value); updateTenant({ lookupCreators: (tenant.lookupCreators ?? []).map((item) => item.id === c.id ? { ...item, fee: Number.isFinite(fee) && fee > 0 ? fee : 0 } : item) }, "campaigns"); }} /></span> : <b>{money(c.fee)}</b>}
-                    </label>
+                      {c.source === "lookup" ? <label className="lookup-fee">Suggested fee (EUR)<Input aria-label={`Suggested fee for ${c.name}`} type="number" min="1" step="1" value={c.fee || ""} onChange={(event) => { const fee = Number(event.target.value); updateTenant({ lookupCreators: (tenant.lookupCreators ?? []).map((item) => item.id === c.id ? { ...item, fee: Number.isFinite(fee) && fee > 0 ? fee : 0 } : item) }, "campaigns"); }} /></label> : <b>{money(c.fee)}</b>}
+                    </div>
                   ))}
               </div>
+              <WizardCreatorDrawer
+                creator={visibleCreators.find((creator) => creator.id === profileId) ?? null}
+                market={market}
+                currency="EUR"
+                result={matching.result}
+                selected={selected.includes(profileId)}
+                onSelect={() => toggleCreator(profileId)}
+                onClose={() => setProfileId("")}
+              />
             </>
           ) : (
             <>
@@ -631,7 +655,7 @@ export function CampaignWizard() {
                     <div key={c.id}>
                       <Avatar id={c.source === "lookup" ? undefined : c.id} name={c.name} photo={c.photoUrl ?? undefined} size={38} />
                       <span>{c.name}</span>
-                      {c.source === "lookup" ? <Badge tone="green">Real creator</Badge> : <Badge tone="green">{c.match}% fit</Badge>}
+                      {c.source !== "lookup" && <Badge tone="green">{c.match}% fit</Badge>}
                     </div>
                   ))}
               </div>

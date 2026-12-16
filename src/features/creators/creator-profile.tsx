@@ -539,9 +539,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
         </div>
         <div className="profile-hero-body">
           <div className="profile-hero-badges">
-            <Badge tone={isLive ? "green" : "neutral"}>
-              {isLive ? "Real creator" : "Demo profile"}
-            </Badge>
+            {!isLive && <Badge tone="neutral">Demo profile</Badge>}
             {creator?.lookupVerified && (
               <Badge tone="neutral">
                 <Icon name="CheckCircle2" size={13} /> Verified
@@ -621,7 +619,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
             </header>
             {!ref ? (
               <p className="profile-muted">
-                Post insights are available for real creators.
+                Post insights are not available for demo profiles.
               </p>
             ) : posts.state === "loading" || posts.state === "idle" ? (
               <div className="profile-posts">

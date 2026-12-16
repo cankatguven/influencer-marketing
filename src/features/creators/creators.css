@@ -276,6 +276,9 @@
 .profile-heading p {
   @apply text-[10px] text-text mt-[10px];
 }
+.profile-heading p:first-child {
+  @apply mt-0;
+}
 .profile-heading p svg {
   @apply mr-[5px];
 }
@@ -354,7 +357,6 @@
   @apply text-[10px];
 }
 
-.creator-source-lookup { @apply bg-accent-soft text-accent-text border-accent-border; }
 .creator-source-demo { @apply bg-surface text-muted border-line; }
 
 /* Filters panel: tabs, shared audience fields and searchable pickers. */
@@ -428,6 +430,7 @@
 .profile-hero-photo .lookup-card-avatar { @apply text-[48px]; }
 .profile-hero-badges { @apply flex flex-wrap gap-[6px]; }
 .profile-hero-body h1 { @apply mt-[12px] text-[28px] font-[550] text-ink leading-[1.2]; }
+.profile-hero-badges:empty + h1 { @apply mt-0; }
 .profile-hero-meta { @apply flex flex-wrap items-center gap-[4px] mt-[8px] text-[11px] text-muted; }
 .profile-hero-bio { @apply mt-[14px] max-w-[640px] text-[12px] text-text leading-[1.8]; }
 .profile-hero-actions { @apply flex flex-wrap items-center gap-[10px] mt-[20px]; }

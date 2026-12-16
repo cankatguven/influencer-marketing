@@ -164,13 +164,18 @@
   @apply flex items-center gap-[5px];
 }
 .wizard-creator {
-  @apply flex items-center gap-[13px] p-[16px] border border-solid border-line rounded-md cursor-pointer;
+  @apply relative flex items-center gap-[13px] p-[16px] border border-solid border-line rounded-md;
+}
+/* A larger target around the checkbox, so a near miss does not open the profile. */
+.wizard-creator-check {
+  @apply flex p-[10px] m-[-10px] cursor-pointer;
 }
 .wizard-creator.selected {
   @apply bg-accent-light border-accent;
 }
 .wizard-creator > div {
   flex: 1;
+  min-width: 0;
 }
 .wizard-creator > div > strong {
   @apply flex items-center gap-[9px] text-[12px] text-ink;
@@ -516,6 +521,9 @@
   @apply absolute inset-0;
   content: "";
 }
+.wizard-creator .creator-open::after {
+  @apply rounded-md;
+}
 .creator-open:focus-visible {
   outline: none;
 }
@@ -524,12 +532,14 @@
   outline-offset: -2px;
 }
 .campaign-suggestion:has(.creator-open:hover),
+.wizard-creator:has(.creator-open:hover),
 .shortlist-row:has(.creator-open:hover),
 .participant-row:has(.creator-open:hover) {
   @apply bg-accent-light;
 }
 /* Other controls in the row stay clickable above that area. */
 .campaign-suggestion :is(a, .btn),
+.wizard-creator label,
 .shortlist-row :is(a, label, .icon-btn) {
   @apply relative;
   z-index: 1;
@@ -601,6 +611,13 @@
 .match-details li small {
   @apply flex flex-wrap justify-between gap-x-[14px] gap-y-[2px] text-[11px] text-text;
   grid-column: 1 / -1;
+}
+/* Two lines under a creator in a list: the reason, then the facts or the bio. */
+.match-highlights b {
+  @apply block font-[600] text-ink;
+}
+.match-highlights span {
+  @apply line-clamp-2;
 }
 .match-facts {
   @apply mt-0 mb-[20px];

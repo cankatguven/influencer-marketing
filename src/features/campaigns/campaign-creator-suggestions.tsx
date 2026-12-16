@@ -8,6 +8,7 @@ import { useStore } from "@/lib/store";
 import { creatorDirectory } from "@/features/creators/creator-directory";
 import { useAddToShortlist } from "./campaign-creator-drawer";
 import { matchingRequest } from "./creator-matching";
+import { MatchHighlights } from "./match-highlights";
 import { MatchingProgress } from "./matching-progress";
 import { useCreatorMatching } from "./use-creator-matching";
 
@@ -110,8 +111,14 @@ export function CampaignCreatorSuggestions({
                       ? "Engagement unavailable"
                       : `${creator.lookupEngagement}% engagement`}
                   </p>
+                  <MatchHighlights
+                    match={matching.result?.creators.find((profile) => profile.id === creator.id)}
+                    creator={creator}
+                    market={campaign.market}
+                    targets={matching.result?.search?.targets}
+                  />
                   <small>
-                    <Badge tone="green">Real creator</Badge> {creator.handle}
+                    @{creator.handle}
                     {creator.profileUrl && (
                       <>
                         {" "}
@@ -136,6 +143,7 @@ export function CampaignCreatorSuggestions({
                       matching.result?.creators.find(
                         (profile) => profile.id === creator.id,
                       ),
+                      matching.result?.search?.targets,
                     )
                   }
                 >
@@ -153,7 +161,7 @@ export function CampaignCreatorSuggestions({
       {matching.result !== null && !matching.busy && (
         <p className="campaign-suggestions-note">
           Suggestions are ranked by the matching service. Review each profile
-          and agree fees before inviting anyone.
+          and suggest a fee before inviting anyone.
         </p>
       )}
     </section>

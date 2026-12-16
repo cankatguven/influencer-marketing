@@ -229,7 +229,7 @@ Yaklaşık **20–25 dakika** ayırın. Bu senaryoda tek bir yeni **Fixed** kamp
 
 ### Adım 4 — Creator seçin · Marka
 
-**The right creators → Find matches**, yapılandırılan matching servisine kampanya, marka ve ürün bağlamını gönderir. Dönen gerçek profilleri inceleyip kendiniz seçin ve anlaşılacak ücretleri girin. Canlı servis doğrulama durumu README’de açıklanmıştır. Bu rehberdeki Maya senaryosunu sürdürmek için matching çalıştırmadan mevcut demo listesinden **Maya Chen** seçin.
+**The right creators → Find matches**, yapılandırılan matching servisine kampanya, marka ve ürün bağlamını gönderir. Dönen gerçek profilleri inceleyip kendiniz seçin ve önerdiğiniz ücretleri girin. Canlı servis doğrulama durumu README’de açıklanmıştır. Bu rehberdeki Maya senaryosunu sürdürmek için matching çalıştırmadan mevcut demo listesinden **Maya Chen** seçin.
 
 **Approve shortlist** ile ilerleyin. Son özeti okuyun, onay kutusunu işaretleyin ve **Create campaign** seçin.
 

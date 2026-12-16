@@ -888,7 +888,7 @@
     @apply text-[10px];
   }
   .wizard-creator {
-    @apply py-[13px] px-[10px] gap-[9px] flex-wrap relative;
+    @apply py-[13px] px-[10px] gap-[9px] flex-wrap;
   }
   .wizard-creator .avatar {
     @apply w-[33px] h-[33px];
@@ -911,7 +911,7 @@
   .wizard-creator .badge {
     @apply text-[10px];
   }
-  .wizard-creator input {
+  .wizard-creator .checkbox {
     @apply w-[14px] h-[14px];
   }
   .review-summary > div {

@@ -122,7 +122,7 @@ test("every page stays within the viewport on desktop and mobile", async ({
   }
 });
 
-test("found creators are labelled as real without naming the data source or the cache", async ({ page }) => {
+test("only demo creators carry a label, and the data source and cache are never named", async ({ page }) => {
   await page.route("**/api/creator-lookup/search", (route) =>
     route.fulfill({
       json: {
@@ -150,6 +150,7 @@ test("found creators are labelled as real without naming the data source or the 
   const main = page.locator("main");
   const clean = async () => {
     await expect(page.locator("body")).not.toContainText(/creator\s*lookup/i);
+    await expect(page.locator("body")).not.toContainText(/real creator/i);
     await expect(main).not.toContainText(/saved in this browser|saved discovery|live discovery/i);
   };
   await page.goto("/creators");
@@ -160,15 +161,19 @@ test("found creators are labelled as real without naming the data source or the 
     await page.goto("/creators");
     await page.getByRole("textbox", { name: "Search creators" }).fill("skincare");
     await page.getByRole("button", { name: "Search creators", exact: true }).click();
-    await expect(page.locator(".creator-source-lookup"), `visit ${visit}`).toHaveText("Real creator");
+    const card = page.locator(".creator-card").filter({ hasText: "Sample One" });
+    await expect(card, `visit ${visit}`).toBeVisible();
+    await expect(card).not.toContainText("Demo profile");
     await clean();
   }
   await page.screenshot({ path: "/private/tmp/dubme-creators-real.png" });
   await page.getByRole("button", { name: "View Sample One" }).click();
-  await expect(page.getByRole("dialog").getByText("Real creator")).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("@sample.one")).toBeVisible();
+  await expect(page.getByRole("dialog")).not.toContainText("Demo profile");
   await clean();
   await page.goto("/creators/" + encodeURIComponent("instagram:sample.one"));
-  await expect(main.getByText("Real creator", { exact: true })).toBeVisible();
+  await expect(main.getByRole("heading", { name: "Sample One" })).toBeVisible();
+  await expect(main).not.toContainText("Demo profile");
   await clean();
 });
 

@@ -14,6 +14,8 @@ export type MatchExplanation = {
   reasons: string[];
   /** What scored low or is not known. */
   checks: string[];
+  /** The topics behind `checks`, for one-line summaries. */
+  checkTopics: string[];
 };
 
 type Subject = Pick<
@@ -248,5 +250,23 @@ export function explainMatch(
         : "A mixed fit with no clear standout";
   if (!reasons.length && !checks.length)
     reasons.push("Every weighted score sits in the middle, so no single reason carries this match.");
-  return { headline, reasons, checks };
+  return { headline, reasons, checks, checkTopics: weak.map((part) => topics[part.key]) };
+}
+
+/** The same explanation in two short lines for lists; without scores, the creator's own bio. */
+export function matchHighlights(
+  match: MatchDetails | undefined,
+  creator: Subject,
+  market: string,
+  targets = match?.targets,
+): { headline?: string; text: string } {
+  const reason = match && explainMatch(match, creator, market, targets);
+  if (!reason) return { text: creator.bio?.trim() || "Open the profile to see more about this creator." };
+  const relevance = match.scores?.llm_relevance;
+  const facts = [
+    fraction(relevance) && `AI relevance ${outOf100(relevance)}`,
+    match.scores?.bio_relevance !== 0 && matchEvidence("bio_relevance", creator, targets, market)?.short,
+    reason.checkTopics.length > 0 && `Check ${list(reason.checkTopics)}`,
+  ].filter(Boolean);
+  return { headline: reason.headline, text: facts.join(" · ") };
 }

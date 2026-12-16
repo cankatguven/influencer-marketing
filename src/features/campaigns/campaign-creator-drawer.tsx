@@ -1,6 +1,6 @@
 "use client";
 import { Badge, Button } from "@/components/ui";
-import type { Campaign, Creator, MatchDetails, MatchTargets, Product } from "@/domain/types";
+import type { Campaign, Creator, MatchDetails, MatchTargets, Product, Stage } from "@/domain/types";
 import { creatorDirectory } from "@/features/creators/creator-directory";
 import { CreatorDrawer } from "@/features/creators/creator-drawer";
 import { money, stageLabel } from "@/lib/model";
@@ -9,6 +9,19 @@ import { matchingRequest, type MatchingResult } from "./creator-matching";
 import { useCreatorMatching } from "./use-creator-matching";
 import { CreatorFeedback } from "./creator-feedback";
 import { explainMatch, matchEvidence, matchPoints } from "./match-summary";
+
+/** The brand's fee is a suggestion until the creator has signed. */
+export const feeLabel = (stage?: Stage) =>
+  !stage || ["invited", "declined", "contract"].includes(stage) ? "Suggested fee" : "Agreed fee";
+
+/** The part of a suggestion that is kept with the campaign. */
+export const matchRecord = (match: MatchDetails, targets?: MatchTargets): MatchDetails => ({
+  fitScore: match.fitScore,
+  rank: match.rank,
+  scores: match.scores,
+  weights: match.weights,
+  ...(targets && { targets }),
+});
 
 /** Adds a suggestion and keeps its score with the campaign, so the reason stays visible later. */
 export function useAddToShortlist(campaign: Campaign) {
@@ -20,13 +33,7 @@ export function useAddToShortlist(campaign: Campaign) {
       ...(match && {
         matches: {
           ...campaign.matches,
-          [creator.id]: {
-            fitScore: match.fitScore,
-            rank: match.rank,
-            scores: match.scores,
-            weights: match.weights,
-            ...(targets && { targets }),
-          },
+          [creator.id]: matchRecord(match, targets),
         },
       }),
     });
@@ -92,8 +99,8 @@ export function CampaignCreatorDrawer({
             <dd>{participation ? stageLabel[participation.stage] : "Not invited yet"}</dd>
           </div>
           <div>
-            <dt>Creator fee</dt>
-            <dd>{fee ? money(fee, campaign.currency) : "To be agreed"}</dd>
+            <dt>{feeLabel(participation?.stage)}</dt>
+            <dd>{fee ? money(fee, campaign.currency) : "Not set yet"}</dd>
           </div>
         </dl>
       )}
@@ -107,6 +114,60 @@ export function CampaignCreatorDrawer({
         />
       )}
       {suggested && result?.search && <MatchSearch search={result.search} />}
+    </CreatorDrawer>
+  );
+}
+
+/** The same panel while a campaign is being created: choosing here ticks the row's checkbox. */
+export function WizardCreatorDrawer({
+  creator,
+  market,
+  currency,
+  result,
+  selected,
+  onSelect,
+  onClose,
+}: {
+  creator: Creator | null;
+  market: string;
+  currency: string;
+  result: MatchingResult | null;
+  selected: boolean;
+  onSelect: () => void;
+  onClose: () => void;
+}) {
+  const match = result?.creators.find((item) => item.id === creator?.id);
+  return (
+    <CreatorDrawer
+      creator={creator}
+      onClose={onClose}
+      headerAction={
+        <Button
+          variant="secondary"
+          icon={selected ? "Check" : "Plus"}
+          aria-pressed={selected}
+          onClick={onSelect}
+        >
+          {selected ? "Selected" : "Select creator"}
+        </Button>
+      }
+    >
+      <dl className="match-facts">
+        <div>
+          <dt>{feeLabel()}</dt>
+          <dd>{creator?.fee ? money(creator.fee, currency) : "Not set yet"}</dd>
+        </div>
+      </dl>
+      {match && creator && (
+        <MatchReason
+          match={match}
+          creator={creator}
+          market={market}
+          targets={result?.search?.targets}
+          total={result?.creators.length}
+        />
+      )}
+      {match && result?.search && <MatchSearch search={result.search} />}
     </CreatorDrawer>
   );
 }

@@ -229,7 +229,7 @@ Open **The opportunity behind this brief** to show the supporting information. A
 
 ### Step 4 — Select a creator · Brand
 
-**The right creators → Find matches** sends the campaign, brand and product context to the configured matching service. Review the returned real profiles, select creators and enter agreed fees. See the README for live verification status. To follow this guide’s Maya scenario, select **Maya Chen** from the existing demo list without running matching.
+**The right creators → Find matches** sends the campaign, brand and product context to the configured matching service. Review the returned real profiles, select creators and enter suggested fees. See the README for live verification status. To follow this guide’s Maya scenario, select **Maya Chen** from the existing demo list without running matching.
 
 Choose **Approve shortlist**. Review the final summary, check the confirmation box and choose **Create campaign**.
 

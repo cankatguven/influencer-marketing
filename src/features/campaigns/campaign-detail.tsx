@@ -41,7 +41,8 @@ import { useEffect, useState } from "react";
 import { BriefDocument } from "./brief-document";
 import { CampaignOutreach } from "./campaign-outreach";
 import { PublicCampaign } from "./public-campaign";
-import { CampaignCreatorDrawer } from "./campaign-creator-drawer";
+import { MatchHighlights } from "./match-highlights";
+import { CampaignCreatorDrawer, feeLabel } from "./campaign-creator-drawer";
 import { CampaignWhy } from "./campaign-why";
 import { CampaignCreatorSuggestions } from "./campaign-creator-suggestions";
 
@@ -451,7 +452,7 @@ export function CampaignDetail({ id }: { id: string }) {
               <h3>A shortlist with purpose</h3>
               <p>
                 {selectedCreators.length} creators ·{" "}
-                {selectedCreators.some((cr) => cr.source === "lookup" && cr.fee <= 0) ? "Some fees to be agreed" : `${money(selectedCreators.reduce((s, cr) => s + cr.fee, 0))} estimated fees`}
+                {selectedCreators.some((cr) => cr.source === "lookup" && cr.fee <= 0) ? "Some fees not set yet" : `${money(selectedCreators.reduce((s, cr) => s + cr.fee, 0))} estimated fees`}
               </p>
             </div>
             <div className="inline-group">
@@ -513,11 +514,13 @@ export function CampaignDetail({ id }: { id: string }) {
                 <p>
                   {cr.source === "lookup" ? `${[cr.platform, creatorLocation(cr)].filter(Boolean).join(" · ")} · ${cr.lookupEngagement === null ? "Engagement unavailable" : `${cr.lookupEngagement}% engagement`}` : `${cr.audience}% local audience · ${cr.engagement}% engagement · ${cr.quality}% authentic followers`}
                 </p>
-                <span>
-                  {cr.source === "lookup" ? "Real creator · audience quality to be confirmed" : `${cr.category} storytelling that aligns with a real-life product routine.`}
-                </span>
+                {cr.source === "lookup" ? (
+                  <MatchHighlights match={c.matches?.[cr.id]} creator={cr} market={c.market} />
+                ) : (
+                  <span>{cr.category} storytelling that aligns with a real-life product routine.</span>
+                )}
               </div>
-              {cr.source === "lookup" ? <label className="lookup-fee">Agreed fee ({c.currency})<Input aria-label={`Agreed fee for ${cr.name}`} type="number" min="1" step="1" value={cr.fee || ""} onChange={(event) => { const fee = Number(event.target.value); updateTenant({ lookupCreators: (tenant.lookupCreators ?? []).map((item) => item.id === cr.id ? { ...item, fee: Number.isFinite(fee) && fee > 0 ? fee : 0 } : item) }, "campaigns"); }} /></label> : <strong>{money(cr.fee)}</strong>}
+              {cr.source === "lookup" ? <label className="lookup-fee">{feeLabel(c.participants.find((p) => p.creatorId === cr.id)?.stage)} ({c.currency})<Input aria-label={`${feeLabel(c.participants.find((p) => p.creatorId === cr.id)?.stage)} for ${cr.name}`} type="number" min="1" step="1" value={cr.fee || ""} onChange={(event) => { const fee = Number(event.target.value); updateTenant({ lookupCreators: (tenant.lookupCreators ?? []).map((item) => item.id === cr.id ? { ...item, fee: Number.isFinite(fee) && fee > 0 ? fee : 0 } : item) }, "campaigns"); }} /></label> : <strong>{money(cr.fee)}</strong>}
               {!c.participants.some((p) => p.creatorId === cr.id) &&
                 has("campaigns") && (
                   <button

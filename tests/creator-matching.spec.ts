@@ -84,6 +84,7 @@ const explain = (match: Parameters<typeof explainMatch>[0], person = {}, wanted?
 
 test("match explanation uses the profile, the search targets and the recorded scores", () => {
   expect(explain(scored, {}, targets)).toEqual({
+    checkTopics: ["audience size", "location"],
     headline: "Strong engagement and a close fit with the brief",
     reasons: [
       "The engagement rate of 2.79% is within the 2% to 15% target, and that adds the most to the score: 28.6 of 74 points.",
@@ -109,6 +110,7 @@ test("match explanation uses the profile, the search targets and the recorded sc
     scores: { engagement: 0.245, followers: 0.68, location: 0.3, bio_relevance: 0.33, provider_quality: 0.65 },
     weights: { engagement: 0.375, followers: 0.3125, location: 0.1875, bio_relevance: 0.0625, provider_quality: 0.0625 },
   }, { followers: 173000, lookupEngagement: 1.1, lookupVerified: null })).toEqual({
+    checkTopics: ["engagement", "location"],
     headline: "A well-sized audience, but weaker engagement",
     reasons: ["The audience counts 173K followers, and that adds the most to the score: 21.3 of 42 points."],
     checks: [
@@ -133,11 +135,13 @@ test("match explanation works without targets and never fills gaps", () => {
 
 test("match explanation does not praise weak matches", () => {
   expect(explain({ fitScore: 0.2, scores: { engagement: 0.2 }, weights: { engagement: 1 } }, { lookupEngagement: 1, lookupVerified: false, bio: "" }, targets)).toEqual({
+    checkTopics: ["engagement"],
     headline: "Limited fit overall",
     reasons: [],
     checks: ["The engagement rate of 1% is below the 2% to 15% target."],
   });
   expect(explain({ fitScore: 0.55, scores: { engagement: 0.55 }, weights: { engagement: 1 } }, { lookupVerified: null })).toEqual({
+    checkTopics: [],
     headline: "A mixed fit with no clear standout",
     reasons: ["Every weighted score sits in the middle, so no single reason carries this match."],
     checks: [],
@@ -312,7 +316,7 @@ test("campaign suggestions use live results, preserve fees and selection on refr
     .getByRole("button", { name: "Add to shortlist" })
     .click();
   await page
-    .getByRole("spinbutton", { name: "Agreed fee for First Matched Creator" })
+    .getByRole("spinbutton", { name: "Suggested fee for First Matched Creator" })
     .fill("450");
   await page.getByRole("button", { name: "Refresh suggestions" }).click();
   await expect(
@@ -320,7 +324,7 @@ test("campaign suggestions use live results, preserve fees and selection on refr
   ).toBeEnabled();
   await expect(
     page.getByRole("spinbutton", {
-      name: "Agreed fee for First Matched Creator",
+      name: "Suggested fee for First Matched Creator",
     }),
   ).toHaveValue("450");
   const credits = await page.evaluate(
@@ -348,7 +352,7 @@ test("campaign suggestions use live results, preserve fees and selection on refr
   await page.reload();
   await expect(
     page.getByRole("spinbutton", {
-      name: "Agreed fee for First Matched Creator",
+      name: "Suggested fee for First Matched Creator",
     }),
   ).toHaveValue("450");
   await expect(suggestions.locator(".campaign-suggestion")).toHaveCount(1);
@@ -393,10 +397,10 @@ test("wizard ranks fetched creators, requires deliberate selection and fee, inva
     .getByRole("button", { name: "Approve shortlist", exact: true })
     .click();
   await expect(page.locator(".form-error[role=alert]")).toContainText(
-    "Enter an agreed fee",
+    "Enter a suggested fee",
   );
   await page
-    .getByRole("spinbutton", { name: "Agreed fee for First Matched Creator" })
+    .getByRole("spinbutton", { name: "Suggested fee for First Matched Creator" })
     .fill("450");
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await page
@@ -409,6 +413,72 @@ test("wizard ranks fetched creators, requires deliberate selection and fee, inva
     page.getByText("Suggestions are ranked for this brief.", { exact: false }),
   ).toHaveCount(0);
   expect(calls).toBe(1);
+});
+
+test("campaign creation opens creators in the side panel and keeps the reason for the match", async ({
+  page,
+}) => {
+  await page.route("**/api/creator-lookup/**", (route) =>
+    route.fulfill({ status: 503, json: { code: "unavailable", error: "Offline" } }),
+  );
+  await page.route("**/api/creator-matching", (route) =>
+    route.fulfill({ json: result }),
+  );
+  await page.goto("/campaigns/new");
+  await page.getByRole("textbox", { name: "Campaign name" }).fill("Panel test");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Generate brief", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Creative brief" })).toContainText("PRODUCT FACTS");
+  await page.getByRole("button", { name: "Approve brief & continue" }).click();
+  // Demo creators open too, without an invented score.
+  await page.locator(".wizard-creator .creator-open").first().click();
+  await expect(page.getByRole("dialog")).toContainText("Demo profile");
+  await expect(page.getByRole("dialog").getByRole("region", { name: "Match score" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Close dialog" }).click();
+  await page.getByRole("button", { name: "Find matches", exact: true }).click();
+
+  const row = page.locator(".wizard-creator", { hasText: "First Matched Creator" });
+  const checkbox = row.getByRole("checkbox");
+  const panel = page.getByRole("dialog", { name: "First Matched Creator" });
+  const score = panel.getByRole("region", { name: "Match score" });
+  // Each row says why, and leaves the fee as the brand's suggestion.
+  await expect(row).toContainText("Strong engagement and a close fit with the brief");
+  await expect(row).toContainText("Mentions “beauty”");
+  await expect(row).toContainText("Suggested fee (EUR)");
+  await expect(row).not.toContainText("Audience quality");
+  // The row opens the profile; only the checkbox selects.
+  await row.locator("small").click({ force: true });
+  await expect(score).toContainText("74/100");
+  await expect(score).toContainText("Ranked 1 of 2");
+  await expect(panel.getByRole("region", { name: "Search criteria" })).toBeVisible();
+  await page.goBack();
+  await expect(panel).toBeHidden();
+  await expect(checkbox).not.toBeChecked();
+  await checkbox.check();
+  await expect(panel).toBeHidden();
+  await row.getByRole("spinbutton").fill("450");
+  await expect(panel).toBeHidden();
+
+  // The full profile and back keeps the draft.
+  await row.getByRole("button", { name: "View First Matched Creator" }).click();
+  await expect(panel.getByRole("button", { name: "Selected", exact: true })).toBeVisible();
+  await expect(panel).toContainText("€450");
+  await panel.getByRole("button", { name: "View full profile" }).click();
+  await expect(page).toHaveURL("/creators/" + encodeURIComponent("instagram:matching.first"));
+  await page.goBack();
+  await expect(checkbox).toBeChecked();
+  await expect(row.getByRole("spinbutton")).toHaveValue("450");
+
+  await page.getByRole("button", { name: "Approve shortlist", exact: true }).click();
+  await page.getByRole("checkbox", { name: /I approve this brief/ }).check();
+  await page.getByRole("button", { name: "Create campaign", exact: true }).click();
+  await expect(page).toHaveURL(/\/campaigns\/(?!new)[^/?]+$/);
+  // The suggestions belong to the draft, so the reason must come from the campaign itself.
+  await page.evaluate(() => localStorage.removeItem("dubme-matching-v1"));
+  await page.goto(page.url() + "?tab=Creators");
+  await page.getByRole("button", { name: "View First Matched Creator" }).click();
+  await expect(score.locator(".match-text")).toContainText("The bio mentions “beauty”");
+  await expect(panel.getByRole("region", { name: "Give feedback" })).toBeVisible();
 });
 
 test("empty results and navigation never turn demo profiles into matching results", async ({

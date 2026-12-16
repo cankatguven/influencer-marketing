@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { Badge, Button, Icon, Modal } from "@/components/ui";
 import { compact, type Creator } from "@/lib/model";
-import { creatorOrigin } from "./creator-directory";
+import { isDemoCreator } from "./creator-directory";
 import { CreatorPortrait, engagementLabel, verifiedLabel } from "./creator-results";
 
 /** The creator side panel shared by discovery and campaigns. */
@@ -38,9 +38,7 @@ export function CreatorDrawer({
           </div>
           <div className="profile-heading">
             <div>
-              <Badge tone={creator.source === "lookup" ? "green" : "neutral"}>
-                {creatorOrigin(creator)}
-              </Badge>
+              {isDemoCreator(creator) && <Badge tone="neutral">Demo profile</Badge>}
               <p>
                 {creatorLocation(creator) && <Icon name="MapPin" size={13} />}
                 {[creatorLocation(creator), creator.platform]

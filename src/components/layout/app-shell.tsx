@@ -569,7 +569,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="demo-note">
           <Icon name="Info" size={17} />
           <p>
-            Demo profiles and AI outputs are illustrative. Profiles marked “Real creator” are based on public profile information.
+            Demo profiles and AI outputs are illustrative. Other creator profiles are based on public profile information.
             Messages, signatures, subscriptions and payouts stay inside this
             demo. Use the workspace and team menus to preview tenant isolation
             and permissions.

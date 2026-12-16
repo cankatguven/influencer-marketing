@@ -279,10 +279,12 @@ function CreatorDiscovery() {
         title="Find your kind of people."
         description="Discover creators and build a shortlist for your next collaboration."
         actions={
-          <Badge tone="neutral">
-            <Icon name="UsersRound" size={14} />
-            {discovery.source === "demo" ? "Demo creators" : "Real creators"}
-          </Badge>
+          discovery.source === "demo" && (
+            <Badge tone="neutral">
+              <Icon name="UsersRound" size={14} />
+              Demo creators
+            </Badge>
+          )
         }
       />
       <TabBar>
