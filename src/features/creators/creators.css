@@ -28,7 +28,15 @@
   .discovery-notice .btn { margin-left: 30px; }
 }
 .lookup-fee { @apply grid gap-[6px] text-[10px] text-muted; }
-.lookup-fee input { @apply w-[110px] text-[12px]; }
+.lookup-fee input { @apply w-full text-[12px]; }
+/* The fee column keeps its width, so rows line up while suggestions come in. */
+.wizard-creator > .fee-field, .shortlist-row > .fee-field { flex: none; width: 168px; }
+.fee-field { @apply relative; z-index: 1; }
+.fee-field > small { @apply block mt-[6px] min-h-[34px] text-[10px] leading-[1.7] text-muted; }
+.fee-field > small b { @apply font-[550] text-ink; }
+.fee-field > small button { @apply block mt-[2px] p-0 text-[10px]; }
+.fee-method { @apply my-[14px] text-[11px] leading-[1.7] text-muted max-w-[720px]; }
+.fee-method:has(+ .shortlist-row) { @apply mx-[24px]; }
 
 .creator-toolbar .search-box {
   flex: 1;
@@ -468,6 +476,8 @@ a.profile-post:hover { @apply border-accent-border; }
 .profile-post-media { @apply relative grid h-[160px] bg-surface-muted text-muted; place-items: center; }
 .profile-post-media img { @apply absolute inset-0 h-full w-full object-cover; }
 .profile-post-type { @apply absolute left-[8px] top-[8px] rounded-xs bg-glass px-[6px] py-[2px] text-[9px] uppercase text-ink; letter-spacing: 0.04em; }
+.profile-post-marks { @apply absolute right-[8px] top-[8px] flex gap-[4px]; }
+.profile-post-marks .profile-post-type { @apply static; }
 .profile-post-body { @apply p-[11px]; }
 .profile-post-body p { @apply text-[11px] text-text leading-[1.55]; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .profile-post-stats { @apply flex flex-wrap items-center gap-[10px] mt-[9px] text-[10px] text-muted; }
@@ -518,6 +528,22 @@ a.profile-post:hover { @apply border-accent-border; }
 .profile-panel-footer .profile-muted { @apply max-w-[420px]; }
 .profile-stack { @apply grid gap-[4px] justify-items-end; }
 .profile-enriching { @apply flex items-center gap-[8px] mt-[14px] rounded-control bg-surface-soft px-[12px] py-[9px] text-[11px] text-text; }
+.profile-unlocked .profile-enriching svg { @apply shrink-0; }
+.profile-contact-line { @apply inline-flex items-center justify-end gap-[2px]; }
+.profile-contact-line button {
+  @apply relative grid h-[22px] w-[22px] shrink-0 place-items-center rounded-xs text-muted cursor-pointer;
+  margin: -4px -5px -4px 0;
+}
+/* A comfortable touch target without making the row taller. */
+.profile-contact-line button::after { content: ""; position: absolute; inset: -6px; }
+.profile-contact-line button:hover { @apply bg-surface-soft text-ink; }
+.profile-stack:has(.profile-contact-line + .profile-contact-line) { @apply gap-[10px]; }
+/* Details found after the unlock join the list quietly instead of popping in. */
+.profile-unlocked .profile-facts > div,
+.profile-unlocked .profile-linked { animation: profile-arrive 0.32s ease-out; }
+@keyframes profile-arrive { from { opacity: 0; } }
+.profile-mentions { @apply mb-[18px]; }
+.profile-signals li a { @apply text-accent-text; }
 .profile-spin { animation: spin 1.2s linear infinite; }
 .profile-linked { @apply mt-[16px] pt-[14px]; border-top: 1px solid var(--line); }
 .profile-linked h3 { @apply mb-[4px] text-[11px] font-[550] text-ink; }
@@ -547,8 +573,15 @@ a.profile-post:hover { @apply border-accent-border; }
   .profile-raw-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .profile-spin { animation: none; }
+  .profile-spin, .profile-unlocked .profile-facts > div, .profile-unlocked .profile-linked { animation: none; }
 }
 .profile-locked, .profile-signals ul, .profile-links { @apply m-0 p-0; list-style: none; }
 .profile-locked { @apply my-[12px]; }
 .profile-raw-grid dd, .profile-facts dd { @apply m-0; }
+@media (max-width: 600px) {
+  .shortlist-row:has(> .fee-field) { @apply flex-wrap; }
+  .shortlist-row > .fee-field { @apply order-last; }
+  .wizard-creator > .fee-field, .shortlist-row > .fee-field { flex: 1 0 100%; }
+  .fee-field .lookup-fee input { @apply max-w-[168px]; }
+  .fee-field > small { @apply min-h-0; }
+}

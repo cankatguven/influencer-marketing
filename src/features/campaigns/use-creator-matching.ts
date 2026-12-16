@@ -81,6 +81,7 @@ export function useCreatorMatching(
               directory.set(profile.id, {
                 ...fromLookup(profile),
                 fee: previous?.fee ?? 0,
+                feeSuggested: previous?.feeSuggested,
               });
             }
             target.lookupCreators = [...directory.values()];

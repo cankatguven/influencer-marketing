@@ -21,6 +21,15 @@ const input = matchingRequest(campaign, tenant, product);
 const storageKey = featureFlags.cosnovaPresentation
   ? "dubme-workspace-cosnova-v4"
   : "dubme-workspace-v3";
+// What a typical recent post reaches; suggested fees are based on it. The provider is never called.
+const typicalViews = 10_000;
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/creator-lookup/posts", (route) =>
+    route.fulfill({
+      json: { metrics: { avgLikes: 1, avgViews: 90_000, avgComments: 1, medianLikes: 1, medianViews: typicalViews, sampled: 10 }, posts: [], source: "db" },
+    }),
+  );
+});
 const raw = {
   campaign_id: null,
   items: [
@@ -344,9 +353,10 @@ test("campaign suggestions use live results, preserve fees and selection on refr
     .first()
     .getByRole("button", { name: "Add to shortlist" })
     .click();
-  await page
-    .getByRole("spinbutton", { name: "Suggested fee for First Matched Creator" })
-    .fill("450");
+  const fee = page.getByRole("spinbutton", { name: "Suggested fee for First Matched Creator" });
+  await expect(fee).not.toHaveValue("");
+  await expect(page.locator(".shortlist-row .fee-field")).toContainText("10K typical views");
+  await fee.fill("450");
   await page.getByRole("button", { name: "Refresh suggestions" }).click();
   await expect(
     page.getByRole("button", { name: "Refresh suggestions" }),
@@ -422,15 +432,26 @@ test("wizard ranks fetched creators, requires deliberate selection and fee, inva
     page.locator(".wizard-creator input[type=checkbox]:checked"),
   ).toHaveCount(0);
   await page.locator(".wizard-creator").first().getByRole("checkbox").check();
+  // The fee starts with a suggestion: a Reel at 10K views, plus two Stories.
+  const fee = page.getByRole("spinbutton", { name: "Suggested fee for First Matched Creator" });
+  const field = page.locator(".wizard-creator").first().locator(".fee-field");
+  await expect(fee).toHaveValue("490");
+  await expect(field).toContainText("€330–650 · 10K typical views");
+  await expect(field.getByRole("button")).toHaveCount(0);
+  // The brand's own figure stays, also when the field is cleared to type another one.
+  await fee.fill("");
+  await expect(field.getByRole("button", { name: "Use €490" })).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(fee).toHaveValue("");
   await page
     .getByRole("button", { name: "Approve shortlist", exact: true })
     .click();
   await expect(page.locator(".form-error[role=alert]")).toContainText(
     "Enter a suggested fee",
   );
-  await page
-    .getByRole("spinbutton", { name: "Suggested fee for First Matched Creator" })
-    .fill("450");
+  await field.getByRole("button", { name: "Use €490" }).click();
+  await expect(fee).toHaveValue("490");
+  await fee.fill("450");
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await page
     .getByRole("textbox", { name: "Creative brief" })
@@ -553,7 +574,7 @@ test("campaign creation opens creators in the side panel and keeps the reason fo
   await expect(row).toContainText("Suggested fee (EUR)");
   await expect(row).not.toContainText("Audience quality");
   // The row opens the profile; only the checkbox selects.
-  await row.locator("small").click({ force: true });
+  await row.locator(".match-highlights").click({ force: true });
   await expect(score).toContainText("74/100");
   await expect(score).toContainText("Ranked 1 of 2");
   await expect(panel.getByRole("region", { name: "Search criteria" })).toBeVisible();

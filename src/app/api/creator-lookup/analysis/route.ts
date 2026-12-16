@@ -15,6 +15,7 @@ const stopwords = new Set(
   that the their them they this to was we what when with you your all just like more out up about
   der die das und ist ihr ich du er sie es wir ein eine einen dem den des mit auf für von zu im in
   nicht auch wenn doch mal noch nur aber oder so wie was wer hier da dann schon sehr mein dein euch
+  war waren sind bin bist hat habe haben wird ganz ganze ganzen einfach meine meinen deine impressum
   el la los las y de que en un una por para con es lo se del al como más pero su sus mi tu
   le les et des du une est pour pas sur au avec ce qui ne vous nous je il elle son sa ses
   il lo gli di che per non con una sono ma come
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
       .slice(0, 16)
       .map(({ label, count }) => ({ tag: label, count })),
     terms: counts(data.terms, "term")
-      .filter(({ label }) => meaningful(label))
+      .filter(({ label }) => meaningful(label) && label.toLowerCase() !== ref.handle.toLowerCase())
       .slice(0, 12)
       .map(({ label, count }) => ({ term: label, count })),
     followerBand: min != null && max != null ? { min, max } : null,

@@ -44,6 +44,7 @@ import { PublicCampaign } from "./public-campaign";
 import { MatchHighlights } from "./match-highlights";
 import { CampaignCreatorDrawer, feeLabel } from "./campaign-creator-drawer";
 import { CampaignWhy } from "./campaign-why";
+import { FEE_METHOD, FeeField } from "./fee-field";
 import { CampaignCreatorSuggestions } from "./campaign-creator-suggestions";
 
 export function CampaignDetail({ id }: { id: string }) {
@@ -491,6 +492,9 @@ export function CampaignDetail({ id }: { id: string }) {
             product={tenant.products.find((product) => product.id === c.productId)}
             onOpen={setProfileId}
           />
+          {selectedCreators.some((cr) => cr.source === "lookup" && !c.participants.some((p) => p.creatorId === cr.id)) && (
+            <p className="fee-method">{FEE_METHOD}</p>
+          )}
           {selectedCreators.map((cr) => (
             <div className="shortlist-row" key={cr.id}>
               <Avatar id={cr.source === "lookup" ? undefined : cr.id} name={cr.name} photo={cr.photoUrl ?? undefined} size={50} />
@@ -520,7 +524,19 @@ export function CampaignDetail({ id }: { id: string }) {
                   <span>{cr.category} storytelling that aligns with a real-life product routine.</span>
                 )}
               </div>
-              {cr.source === "lookup" ? <label className="lookup-fee">{feeLabel(c.participants.find((p) => p.creatorId === cr.id)?.stage)} ({c.currency})<Input aria-label={`${feeLabel(c.participants.find((p) => p.creatorId === cr.id)?.stage)} for ${cr.name}`} type="number" min="1" step="1" value={cr.fee || ""} onChange={(event) => { const fee = Number(event.target.value); updateTenant({ lookupCreators: (tenant.lookupCreators ?? []).map((item) => item.id === cr.id ? { ...item, fee: Number.isFinite(fee) && fee > 0 ? fee : 0 } : item) }, "campaigns"); }} /></label> : <strong>{money(cr.fee)}</strong>}
+              {cr.source === "lookup" ? (
+                <FeeField
+                  creator={cr}
+                  label={feeLabel(c.participants.find((p) => p.creatorId === cr.id)?.stage)}
+                  currency={c.currency}
+                  deliverable={c.deliverable}
+                  ugc={c.type === "UGC"}
+                  suggest={!c.participants.some((p) => p.creatorId === cr.id)}
+                  fill={!c.shortlistApproved}
+                />
+              ) : (
+                <strong>{money(cr.fee)}</strong>
+              )}
               {!c.participants.some((p) => p.creatorId === cr.id) &&
                 has("campaigns") && (
                   <button

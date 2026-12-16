@@ -25,7 +25,10 @@ const posts = {
     comments: 60 + i,
     type: "reel",
     thumbnail: null,
+    ad: i < 2,
+    mentions: i < 3 ? ["brand.one"] : i === 3 ? ["brand.two"] : [],
   })),
+  language: "de",
 };
 
 const analysis = {
@@ -65,6 +68,7 @@ const details = {
     { label: "Bio link", value: "https://sample.example/shop" },
     { label: "All platform ids · Tiktok", value: "6943656953722782725" },
   ],
+  partial: false,
 };
 
 // Nothing is unlocked on the account unless a test says so; the provider is never called.
@@ -134,7 +138,15 @@ test("full profile: posts, content signals, and a paid unlock that fills in the 
   const signals = page.getByRole("region", { name: "Content signals" });
   await expect(signals.getByText("#skincareroutine")).toBeVisible();
   await expect(signals.getByText("barrier repair")).toBeVisible();
-  await expect(page.locator(".profile-facts")).toContainText("20K–100K");
+  await expect(signals.getByRole("link", { name: "@brand.one" })).toHaveAttribute("href", "https://www.instagram.com/brand.one");
+  const profile = page.locator(".profile-facts");
+  await expect(profile).toContainText("20K–100K");
+  await expect(profile).toContainText("Labelled as ads2 of 6 recent posts");
+  await expect(profile).toContainText("Latest post6 Dec 2026");
+  await expect(profile).toContainText("Posting paceAbout daily");
+  await expect(profile).toContainText("Caption languageGerman");
+  await expect(page.locator(".profile-post-marks").getByText("Ad", { exact: true })).toHaveCount(2);
+  await expect(page.locator(".profile-post").last()).toContainText("Most viewed");
 
   // Locked view promises only what is certain, and asks before spending a credit.
   await expect(page.locator(".profile-locked li")).toHaveText(["Email address"]);
@@ -241,12 +253,23 @@ test("an unlock with little public data opens at once, without empty promises", 
   await expect(page.getByText("Full stored profile")).toHaveCount(0);
   expect(checks).toBe(1);
 
-  // One quiet second look adds what the provider found in the meantime.
-  await page.clock.fastForward(61_000);
+  // It says that it is still looking, and a new detail shows within seconds.
+  await expect(side.getByText("Still looking for phone")).toBeVisible();
+  await expect(side).not.toContainText("Everything public");
+  await page.clock.runFor(6_000);
   await expect(side.getByRole("link", { name: "+49 30 000000" })).toBeVisible();
   expect(checks).toBe(2);
-  await page.clock.fastForward(300_000);
-  expect(checks).toBe(2);
+
+  // After a minute the provider is done: no more reads, and the page says so.
+  for (let i = 0; i < 12; i++) {
+    await page.clock.runFor(5_000);
+    await page.waitForTimeout(50);
+  }
+  await expect(side).toContainText("Everything public we found");
+  const done = checks;
+  expect(done).toBeLessThanOrEqual(7);
+  await page.clock.runFor(300_000);
+  expect(checks).toBe(done);
 });
 
 test("a creator already unlocked on the account opens unlocked on a new device", async ({ page }) => {
@@ -279,6 +302,49 @@ test("a creator already unlocked on the account opens unlocked on a new device",
   await page.reload();
   await expect(side.getByRole("link", { name: "sam@example.com" })).toBeVisible();
   expect(calls).toEqual({ unlocked: 1, contact: 0, details: 1 });
+});
+
+test("a profile saved incomplete completes itself, and keeps what it had", async ({ page }) => {
+  let checks = 0;
+  await page.route("**/api/creator-lookup/posts", (route) => route.fulfill({ json: posts }));
+  await page.route("**/api/creator-lookup/analysis", (route) => route.fulfill({ json: analysis }));
+  await page.route("**/api/creator-lookup/details", (route) => {
+    checks++;
+    return route.fulfill({
+      json: { ...details, phone: null, country: "DE", city: null, state: null, links: ["http://studio.example/contact"] },
+    });
+  });
+  await page.addInitScript(([id, old]) => {
+    if (localStorage.getItem("dubme-creator-profiles-v1")) return;
+    const savedAt = Date.UTC(2026, 11, 10);
+    localStorage.setItem("dubme-creator-profiles-v1", JSON.stringify({
+      posts: {}, analyses: {},
+      contacts: { "instagram:sample.0": { savedAt, fullName: null, email: "sam@example.com", totalAudience: null, country: null, charged: true, alreadyOwned: false, historyId: id, enrichmentRunning: true } },
+      details: { "instagram:sample.0": { savedAt, data: old } },
+    }));
+  }, [historyId, { ...details, partial: undefined, country: null, city: null, state: null, links: [] }] as const);
+  await page.goto("/creators/instagram%3Asample.0");
+  const side = page.locator(".profile-side");
+  await expect(side).toContainText("Germany");
+  await expect(side.getByRole("link", { name: "studio.example/contact" })).toHaveAttribute("href", "http://studio.example/contact");
+  await expect(side.getByRole("link", { name: "+44 20 7946 0000" })).toBeVisible();
+  await page.reload();
+  await expect(side).toContainText("Germany");
+  expect(checks).toBe(1);
+});
+
+test("contact details can be copied", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.route("**/api/creator-lookup/posts", (route) => route.fulfill({ json: posts }));
+  await page.route("**/api/creator-lookup/analysis", (route) => route.fulfill({ json: analysis }));
+  await page.route("**/api/creator-lookup/unlocked", (route) =>
+    route.fulfill({ json: { creators: { "instagram:sample.0": { historyId, unlockedAt: Date.UTC(2026, 11, 1) } } } }),
+  );
+  await page.route("**/api/creator-lookup/details", (route) => route.fulfill({ json: details }));
+  await page.goto("/creators/instagram%3Asample.0");
+  await page.getByRole("button", { name: "Copy collabs@example.com" }).click();
+  await expect(page.getByText("Email address copied.")).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("collabs@example.com");
 });
 
 for (const failing of ["unlocked", "details"])

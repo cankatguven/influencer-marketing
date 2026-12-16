@@ -162,7 +162,7 @@ export function CampaignCreatorSuggestions({
       {matching.result !== null && !matching.busy && (
         <p className="campaign-suggestions-note">
           Suggestions are ranked by the matching service. Review each profile
-          and suggest a fee before inviting anyone.
+          and its suggested fee before inviting anyone.
         </p>
       )}
     </section>

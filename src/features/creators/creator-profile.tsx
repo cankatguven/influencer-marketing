@@ -16,6 +16,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { creatorActivity } from "./creator-activity";
 import { creatorDirectory, fromLookup } from "./creator-directory";
 import {
   inFlight,
@@ -68,6 +69,12 @@ const platformIcons: Record<string, string> = {
   tiktok: "Music2",
 };
 
+const accountUrl: Record<LookupPlatform, (handle: string) => string> = {
+  instagram: (handle) => `https://www.instagram.com/${handle}`,
+  tiktok: (handle) => `https://www.tiktok.com/@${handle}`,
+  youtube: (handle) => `https://www.youtube.com/@${handle}`,
+};
+
 function platformName(key: string) {
   return platformNames[key] ?? key.replace(/^./, (c) => c.toUpperCase());
 }
@@ -104,9 +111,24 @@ function linkLabel(url: string) {
 }
 
 /** The provider keeps adding details for about a minute after an unlock. */
-const RECHECK_AFTER = 60_000;
+const ENRICHED_AFTER = 60_000;
+/** When to look again after an unlock, so each new detail shows soon after it is found. */
+const CHECKS = [5_000, 12_000, 22_000, 35_000, 48_000, ENRICHED_AFTER];
+/** How long a record that could only be read in part is left alone. */
+const PARTIAL_AGE = 10 * 60_000;
 /** Already shown as accounts, links and emails, or internal ids. */
 const REPEATED_FIELD = /^All (usernames|platform ids|profile links|profile emails)\b/i;
+
+/** A later read can come back thinner than an earlier one; what was found stays. */
+function mergeDetails(before: LookupProfileDetails | undefined, next: Details): Details {
+  if (before?.status !== "complete") return next;
+  const merged = { ...next } as Record<string, unknown>;
+  for (const [key, old] of Object.entries(before)) {
+    const value = merged[key];
+    if (value == null || (Array.isArray(value) && !value.length)) merged[key] = old;
+  }
+  return merged as Details;
+}
 
 /** Reads what an unlocked creator's record holds. Free; null when it is not ready. */
 const loadDetails = (id: string, ref: Ref, historyId: string) =>
@@ -114,8 +136,9 @@ const loadDetails = (id: string, ref: Ref, historyId: string) =>
     post<LookupProfileDetails>("/api/creator-lookup/details", { ...ref, historyId }).then(
       (data) => {
         if (data.status !== "complete") return null;
-        saveDetails(id, data);
-        return data;
+        const details = mergeDetails(savedDetails(id)?.data, data);
+        saveDetails(id, details);
+        return details;
       },
     ),
   ).catch(() => null);
@@ -166,13 +189,30 @@ async function restoreUnlocked(id: string, ref: Ref) {
     charged: false,
     alreadyOwned: true,
     historyId: found.historyId,
-    enrichmentRunning: Date.now() - found.unlockedAt < RECHECK_AFTER,
+    enrichmentRunning: Date.now() - found.unlockedAt < ENRICHED_AFTER,
   };
   saveContact(id, contact, found.unlockedAt);
   return { contact, details, savedAt: found.unlockedAt };
 }
 
-function PostCard({ item }: { item: LookupPost }) {
+/** A contact detail to use right away: open it, or copy it into another tool. */
+function ContactLine({ href, value, onCopied }: { href: string; value: string; onCopied: () => void }) {
+  return (
+    <span className="profile-contact-line">
+      <a href={href}>{value}</a>
+      <button
+        type="button"
+        aria-label={`Copy ${value}`}
+        title="Copy"
+        onClick={() => navigator.clipboard?.writeText(value).then(onCopied, () => {})}
+      >
+        <Icon name="Copy" size={13} />
+      </button>
+    </span>
+  );
+}
+
+function PostCard({ item, top }: { item: LookupPost; top: boolean }) {
   const [broken, setBroken] = useState(false);
   const stats = [
     item.views != null && ["Eye", compact(item.views)],
@@ -194,6 +234,12 @@ function PostCard({ item }: { item: LookupPost }) {
           <Icon name="ImageIcon" size={22} />
         )}
         {item.type && <span className="profile-post-type">{item.type}</span>}
+        {(top || item.ad) && (
+          <span className="profile-post-marks">
+            {top && <span className="profile-post-type">Most viewed</span>}
+            {item.ad && <span className="profile-post-type">Ad</span>}
+          </span>
+        )}
       </div>
       <div className="profile-post-body">
         <p>{item.caption || "No caption."}</p>
@@ -233,7 +279,7 @@ function Signals({
   prefix = "",
 }: {
   title: string;
-  items: { label: string; count: number }[];
+  items: { label: string; count: number; href?: string }[];
   prefix?: string;
 }) {
   if (!items.length) return null;
@@ -243,8 +289,13 @@ function Signals({
       <ul>
         {items.map((item) => (
           <li key={item.label}>
-            {prefix}
-            {item.label}
+            {item.href ? (
+              <a href={item.href} target="_blank" rel="noopener noreferrer">
+                {prefix + item.label}
+              </a>
+            ) : (
+              prefix + item.label
+            )}
             <span aria-label={`used ${item.count} times`}>{item.count}</span>
           </li>
         ))}
@@ -264,6 +315,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
   const [full, setFull] = useState<Details | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [checking, setChecking] = useState(!!ref);
+  const [collecting, setCollecting] = useState(false);
   const recheckTimer = useRef<number | undefined>(undefined);
   const mounted = useRef(true);
 
@@ -272,19 +324,30 @@ export function CreatorProfilePage({ id }: { id: string }) {
   const isLive = !!ref && (creator?.source === "lookup" || !creator);
 
   /**
-   * One quiet second look once the provider has finished with a new unlock. It only
-   * adds what is new; nothing on the page waits for it.
+   * Reads the unlocked record, then looks again while the provider is still adding to it
+   * (`running`) or until a first read succeeds. New details join the page as they arrive.
    */
-  function recheckDetails(historyId: string, unlockedAt: number) {
+  function followDetails(historyId: string, unlockedAt: number, running: boolean, found = false) {
     if (!ref) return;
     window.clearTimeout(recheckTimer.current);
-    recheckTimer.current = window.setTimeout(
-      () =>
-        loadDetails(id, ref, historyId).then((data) => {
-          if (data && mounted.current) setFull(data);
-        }),
-      Math.max(0, unlockedAt + RECHECK_AFTER - Date.now()),
-    );
+    const waitForNext = () => {
+      const age = Date.now() - unlockedAt;
+      const next = running || !found ? CHECKS.find((at) => at > age) : undefined;
+      setCollecting(next !== undefined);
+      if (next !== undefined) recheckTimer.current = window.setTimeout(read, next - age);
+    };
+    const read = () =>
+      loadDetails(id, ref, historyId).then((data) => {
+        if (!mounted.current) return;
+        if (data) {
+          found = true;
+          setFull(data);
+        }
+        waitForNext();
+      });
+    if (found) return waitForNext();
+    setCollecting(Date.now() - unlockedAt < ENRICHED_AFTER);
+    read();
   }
 
   // Browser-only sources: saved discovery results and previously loaded profile data.
@@ -300,12 +363,16 @@ export function CreatorProfilePage({ id }: { id: string }) {
     setFull(cachedDetails?.data.status === "complete" ? cachedDetails.data : null);
     if (ref && cachedContact?.historyId) {
       const { historyId, savedAt, enrichmentRunning } = cachedContact;
-      if (!cachedDetails)
-        loadDetails(id, ref, historyId).then((data) => {
-          if (data && mounted.current) setFull(data);
-        });
-      if (enrichmentRunning && (cachedDetails?.savedAt ?? 0) < savedAt + RECHECK_AFTER)
-        recheckDetails(historyId, savedAt);
+      const readAt = cachedDetails?.savedAt ?? 0;
+      const partial =
+        cachedDetails?.data.status === "complete" ? cachedDetails.data.partial : undefined;
+      // Read again what was saved too early, only in part, or before all links were kept.
+      if (
+        partial === undefined ||
+        (partial && Date.now() - readAt > PARTIAL_AGE) ||
+        (enrichmentRunning && readAt < savedAt + ENRICHED_AFTER)
+      )
+        followDetails(historyId, savedAt, !!enrichmentRunning);
     }
     if (ref && !cachedContact && inFlight.has(unlockKey(id))) {
       setChecking(false);
@@ -318,7 +385,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
           setFull(restored.details);
           setContact({ state: "ready", data: restored.contact, savedAt: restored.savedAt });
           if (restored.contact.enrichmentRunning)
-            recheckDetails(restored.contact.historyId!, restored.savedAt);
+            followDetails(restored.contact.historyId!, restored.savedAt, true, true);
         }
         setChecking(false);
       });
@@ -384,12 +451,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
       if (!mounted.current) return data;
       const unlockedAt = Date.now();
       setContact({ state: "ready", data, savedAt: unlockedAt });
-      if (data.historyId) {
-        loadDetails(id, creatorRef, data.historyId).then((details) => {
-          if (details && mounted.current) setFull(details);
-        });
-        if (data.enrichmentRunning) recheckDetails(data.historyId, unlockedAt);
-      }
+      if (data.historyId) followDetails(data.historyId, unlockedAt, !!data.enrichmentRunning);
       return data;
     } catch (cause) {
       const failure = cause as Failure;
@@ -441,6 +503,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
   const insight = analysis.state === "ready" ? analysis.data : null;
   const contactData = contact.state === "ready" ? contact.data : null;
   const metrics = posts.state === "ready" ? posts.data.metrics : null;
+  const activity = posts.state === "ready" ? creatorActivity(posts.data.posts) : null;
 
   const handle = creator?.handle ?? ref!.handle;
   const name = creator?.name ?? insight?.profile?.fullName ?? full?.fullName ?? "@" + handle;
@@ -465,6 +528,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
   const totalAudience = audience != null && audience > (followers ?? 0) * 1.02 ? audience : null;
   const extraFields = full?.fields.filter((field) => !REPEATED_FIELD.test(field.label)) ?? [];
   const band = insight?.followerBand;
+  const captionLanguage = posts.state === "ready" ? languageName(posts.data.language ?? null) : null;
   const shortlisted = tenant.shortlist.includes(id);
   const stats: [string, string][] = [
     ["Followers", followers != null ? compact(followers) : "—"],
@@ -588,7 +652,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
             ) : posts.state === "ready" && posts.data.posts.length ? (
               <div className="profile-posts">
                 {posts.data.posts.map((item, index) => (
-                  <PostCard key={(item.url ?? "") + index} item={item} />
+                  <PostCard key={(item.url ?? "") + index} item={item} top={item === activity?.top} />
                 ))}
               </div>
             ) : (
@@ -602,6 +666,19 @@ export function CreatorProfilePage({ id }: { id: string }) {
                 <h2>Content signals</h2>
                 <span>From the bio and recent captions</span>
               </header>
+              {!!activity?.mentions.length && (
+                <div className="profile-mentions">
+                  <Signals
+                    title="Accounts mentioned"
+                    prefix="@"
+                    items={activity.mentions.map((m) => ({
+                      label: m.handle,
+                      count: m.count,
+                      href: accountUrl[ref.platform](m.handle),
+                    }))}
+                  />
+                </div>
+              )}
               {analysis.state === "loading" || analysis.state === "idle" ? (
                 <div className="profile-signals-loading" aria-label="Loading content signals">
                   {Array.from({ length: 8 }, (_, i) => (
@@ -682,16 +759,19 @@ export function CreatorProfilePage({ id }: { id: string }) {
                 Demo creators are contacted through campaign invitations.
               </p>
             ) : contactData ? (
-              <>
+              <div className="profile-unlocked">
                 <dl className="profile-facts">
                   {fullName && fullName !== name && <Fact label="Full name">{fullName}</Fact>}
                   <Fact label={emails.length > 1 ? "Emails" : "Email"}>
                     {emails.length ? (
                       <span className="profile-stack">
                         {emails.map((email) => (
-                          <a key={email} href={`mailto:${email}`}>
-                            {email}
-                          </a>
+                          <ContactLine
+                            key={email}
+                            href={`mailto:${email}`}
+                            value={email}
+                            onCopied={() => toast("Email address copied.")}
+                          />
                         ))}
                       </span>
                     ) : (
@@ -700,7 +780,11 @@ export function CreatorProfilePage({ id }: { id: string }) {
                   </Fact>
                   {full?.phone && (
                     <Fact label="Phone">
-                      <a href={`tel:${full.phone.replace(/[^\d+]/g, "")}`}>{full.phone}</a>
+                      <ContactLine
+                        href={`tel:${full.phone.replace(/[^\d+]/g, "")}`}
+                        value={full.phone}
+                        onCopied={() => toast("Phone number copied.")}
+                      />
                     </Fact>
                   )}
                   {unlockedLocation && <Fact label="Location">{unlockedLocation}</Fact>}
@@ -716,7 +800,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
                 </dl>
                 {(otherAccounts.length > 0 || (full?.links.length ?? 0) > 0) && (
                   <div className="profile-linked">
-                    <h3>Linked accounts</h3>
+                    <h3>{otherAccounts.length ? "Linked accounts" : "Links"}</h3>
                     <ul className="profile-links">
                       {otherAccounts.map((account) => (
                         <li key={account.platform + account.handle}>
@@ -742,10 +826,20 @@ export function CreatorProfilePage({ id }: { id: string }) {
                     </ul>
                   </div>
                 )}
-                <p className="profile-muted profile-source">
-                  Everything public we found for this creator.
-                </p>
-              </>
+                {collecting ? (
+                  <p className="profile-enriching" role="status">
+                    <Icon name="LoaderCircle" size={14} className="profile-spin" />
+                    Still looking for phone, links and other accounts. They appear here as we
+                    find them.
+                  </p>
+                ) : (
+                  <p className="profile-muted profile-source">
+                    {full && !full.partial
+                      ? "Everything public we found for this creator."
+                      : "The public contact details found so far."}
+                  </p>
+                )}
+              </div>
             ) : checking ? (
               <p className="profile-enriching" role="status">
                 <Icon name="LoaderCircle" size={14} className="profile-spin" />
@@ -761,7 +855,7 @@ export function CreatorProfilePage({ id }: { id: string }) {
                   </li>
                 </ul>
                 <p className="profile-muted">
-                  Plus the country, phone and linked accounts when they are public. Uses 1
+                  Plus the country, phone, website and linked accounts when they are public. Uses 1
                   credit, or none if this creator is already unlocked.
                 </p>
                 {contact.state === "error" && (
@@ -811,12 +905,27 @@ export function CreatorProfilePage({ id }: { id: string }) {
                   {compact(band.min)}–{compact(band.max)}
                 </Fact>
               )}
-              <Fact label="Platform verified">{creator ? verifiedLabel(creator) : "—"}</Fact>
+              {creator && verifiedLabel(creator) !== "—" && (
+                <Fact label="Platform verified">{verifiedLabel(creator)}</Fact>
+              )}
+              {captionLanguage && <Fact label="Caption language">{captionLanguage}</Fact>}
+              {activity?.latest != null && (
+                <Fact label="Latest post">{formatDate(activity.latest)}</Fact>
+              )}
+              {activity?.rhythm && <Fact label="Posting pace">{activity.rhythm}</Fact>}
+              {activity?.ads && (
+                <Fact label="Labelled as ads">
+                  {activity.ads.count} of {activity.ads.of} recent posts
+                </Fact>
+              )}
               {metrics?.medianViews != null && (
                 <Fact label="Median views">{compact(metrics.medianViews)}</Fact>
               )}
               {metrics?.medianLikes != null && (
                 <Fact label="Median likes">{compact(metrics.medianLikes)}</Fact>
+              )}
+              {metrics?.medianComments != null && (
+                <Fact label="Median comments">{compact(metrics.medianComments)}</Fact>
               )}
               {creator?.source !== "lookup" && creator && (
                 <Fact label="Estimated fee">€{creator.fee.toLocaleString()}</Fact>

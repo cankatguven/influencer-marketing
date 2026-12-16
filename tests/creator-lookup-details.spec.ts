@@ -73,7 +73,7 @@ test("history and list records merge into one rich profile", () => {
     { platform: "tiktok", handle: "exampleskin", url: "https://www.tiktok.com/@exampleskin" },
     { platform: "youtube", handle: "bad handle!", url: null },
   ]);
-  // Only https links, no CDN media, and no duplicates of the account links.
+  // Only web links, no CDN media, and no duplicates of the account links.
   expect(details.links).toEqual(["https://example.com/shop", "https://linktr.ee/exampleskin"]);
   expect(details.fields).toContainEqual({ label: "Stats · Tiktok · Avg Views", value: "3400" });
   expect(details.fields).toContainEqual({
@@ -122,6 +122,12 @@ test("links without a scheme are kept once, and account pages are not repeated",
     null,
   );
   expect(details.links).toEqual(["https://facebook.com/example", "https://twitter.com/example"]);
+});
+
+test("a creator's own site without https is kept", () => {
+  const site = "http://studio.example/impressum";
+  const details = profileDetails({ profile_url: site, raw_metadata: { all_profile_links: [site, "ftp://studio.example/x"] } }, null);
+  expect(details.links).toEqual([site]);
 });
 
 test("account history yields the unlocked creators", () => {

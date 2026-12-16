@@ -42,6 +42,7 @@ import { brandProductImage } from "@/lib/brand-kits";
 import { updateQuery, useQueryState } from "@/hooks/use-navigation-state";
 import { matchRecord, WizardCreatorDrawer } from "./campaign-creator-drawer";
 import { matchingRequest } from "./creator-matching";
+import { FEE_METHOD, FeeField } from "./fee-field";
 import { CampaignReview } from "./campaign-review";
 import { BriefUpload, type UploadedBrief } from "./brief-upload";
 import { MatchHighlights } from "./match-highlights";
@@ -614,8 +615,11 @@ export function CampaignWizard() {
               </CardHeader>
               {matching.busy && <MatchingProgress product={product} market={market} />}
               {matching.error && <p className="form-error" role="alert">{matching.error}</p>}
-              {!matching.busy && <p className="muted">{!rankedIds ? "Open a creator to see their profile and tick the box to select them." : rankedIds.length ? "Suggestions are ranked for this brief. Open a creator to see why they match, tick the box to select them, then suggest a fee." : "No creators were returned for this brief. Adjust the brief or explore creators manually."}</p>}
+              {!matching.busy && <p className="muted">{!rankedIds ? "Open a creator to see their profile and tick the box to select them." : rankedIds.length ? "Suggestions are ranked for this brief. Open a creator to see why they match, tick the box to select them, then check the fee." : "No creators were returned for this brief. Adjust the brief or explore creators manually."}</p>}
 
+              {!matching.busy && visibleCreators.some((c) => c.source === "lookup" && (selected.includes(c.id) || rankedIds?.includes(c.id))) && (
+                <p className="fee-method">{FEE_METHOD}</p>
+              )}
               <div className="wizard-creators flex flex-col gap-[11px]">
                 {visibleCreators.map((c) => (
                     <div
@@ -649,7 +653,17 @@ export function CampaignWizard() {
                           <small>{`${c.quality}% real audience. ${c.category} storytelling with a personal point of view.`}</small>
                         )}
                       </div>
-                      {c.source === "lookup" ? <label className="lookup-fee">Suggested fee (EUR)<Input aria-label={`Suggested fee for ${c.name}`} type="number" min="1" step="1" value={c.fee || ""} onChange={(event) => { const fee = Number(event.target.value); updateTenant({ lookupCreators: (tenant.lookupCreators ?? []).map((item) => item.id === c.id ? { ...item, fee: Number.isFinite(fee) && fee > 0 ? fee : 0 } : item) }, "campaigns"); }} /></label> : <b>{money(c.fee)}</b>}
+                      {c.source === "lookup" ? (
+                        <FeeField
+                          creator={c}
+                          currency="EUR"
+                          deliverable={deliverable}
+                          ugc={type === "UGC"}
+                          suggest={selected.includes(c.id) || !!rankedIds?.includes(c.id)}
+                        />
+                      ) : (
+                        <b>{money(c.fee)}</b>
+                      )}
                     </div>
                   ))}
               </div>

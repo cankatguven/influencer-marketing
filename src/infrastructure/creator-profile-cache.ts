@@ -58,7 +58,9 @@ function fresh<T>(entries: Record<string, Entry<T>>) {
 
 export function savedPosts(id: string) {
   const entry = read().posts[id];
-  return entry && Date.now() - entry.savedAt < MAX_AGE ? entry : null;
+  // Results saved before captions were read for ads and mentions are read again, for free.
+  const current = entry?.data.posts.every((item) => item.mentions);
+  return current && Date.now() - entry.savedAt < MAX_AGE ? entry : null;
 }
 
 export function savePosts(id: string, data: LookupPostsResult) {

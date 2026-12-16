@@ -38,6 +38,17 @@ export function safeUrl(value: unknown) {
   }
 }
 
+/** A page to open, not to embed: many creators' own sites still have no https. */
+export function pageUrl(value: unknown) {
+  if (typeof value !== "string") return null;
+  try {
+    const url = new URL(value);
+    return /^https?:$/.test(url.protocol) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function callProvider(
   endpoint: string,
   body: unknown,

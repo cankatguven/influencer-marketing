@@ -100,6 +100,10 @@ export type LookupPost = {
   comments: number | null;
   type: string | null;
   thumbnail: string | null;
+  /** The caption labels the post as an ad. Missing in results saved before this was read. */
+  ad?: boolean;
+  /** Accounts mentioned in the caption, lower case and without @. */
+  mentions?: string[];
 };
 export type LookupPostsResult = {
   metrics: {
@@ -108,9 +112,12 @@ export type LookupPostsResult = {
     avgComments: number | null;
     medianLikes: number | null;
     medianViews: number | null;
+    medianComments?: number | null;
     sampled: number;
   } | null;
   posts: LookupPost[];
+  /** ISO code of the caption language, when it is clear. */
+  language?: string | null;
   source: "db" | "live" | null;
 };
 export type LookupContactResult = {
@@ -161,6 +168,8 @@ export type LookupProfileDetails =
       links: string[];
       /** The provider's stored profile, flattened for display. */
       fields: { label: string; value: string }[];
+      /** Phone, gender and language could not be read this time; worth asking again. */
+      partial?: boolean;
     };
 
 export type LookupCreator = {

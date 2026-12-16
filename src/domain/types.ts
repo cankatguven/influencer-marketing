@@ -95,6 +95,8 @@ export type Creator = {
   profileUrl?: string | null;
   lookupEngagement?: number | null;
   lookupVerified?: boolean | null;
+  /** True while `fee` is our suggestion, false once the brand has entered its own. */
+  feeSuggested?: boolean;
 };
 export type Message = {
   id: string;

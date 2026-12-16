@@ -4,9 +4,9 @@ import type {
 } from "@/features/creators/creator-lookup-types";
 import {
   number,
+  pageUrl,
   parseCreatorRef,
   record,
-  safeUrl,
   text,
   uuid,
 } from "./creator-lookup-provider";
@@ -81,7 +81,7 @@ function page(url: string) {
 function collectLinks(value: unknown, out = new Set<string>(), depth = 0) {
   if (depth > 5 || out.size >= 8 || value == null) return out;
   if (typeof value === "string") {
-    const url = safeUrl(withScheme(value.trim()));
+    const url = pageUrl(withScheme(value.trim()));
     if (url && !/cdn|\.(jpe?g|png|webp|gif|mp4|heic)(\?|$)/i.test(url)) out.add(url);
   } else if (Array.isArray(value)) value.forEach((item) => collectLinks(item, out, depth + 1));
   else if (typeof value === "object")

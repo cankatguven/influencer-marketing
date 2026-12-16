@@ -10,9 +10,11 @@ export default defineConfig({
         "access-gate.spec.ts",
         "campaign-feedback.spec.ts",
         "cosnova.spec.ts",
+        "creator-captions.spec.ts",
         "creator-lookup-details.spec.ts",
         "creator-matching.spec.ts",
         "creator-profile.spec.ts",
+        "fee-suggestion.spec.ts",
       ]
     : /^(?!.*cosnova).*\.spec\.ts$/,
   globalSetup: "./tests/global-setup.ts",
