@@ -930,6 +930,9 @@
     @apply gap-[4px];
     grid-template-columns: minmax(0, 1fr);
   }
+  .review-timeline li {
+    grid-template-columns: 100px minmax(0, 1fr);
+  }
   .review-creator {
     @apply items-start flex-wrap;
   }

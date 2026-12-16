@@ -348,6 +348,32 @@ test("the brief summary only shows targets and sections the brief names", () => 
   expect(plain.excerpt).toContain("A warm film");
 });
 
+test("the brief summary reads deliverables, budget split, timeline and other sections", () => {
+  const brief = summarizeBrief(
+    "EACH CREATOR DELIVERS\n\n1 TikTok video + 2 Instagram Stories\n\n05 / TIMING AND BUDGET\n\nSelection and seeding\n\n18 Nov – 27 Nov\n\nScripts and approvals\n\n24 Nov – 4 Dec\n\n€16,000 TOTAL INDICATIVE BUDGET\nCreator fees 60% €9,600\nPaid amplification 40% €6,400\n\nHow we speak\nQuick and colourful.\n\nLEGAL NOTE\nMusic has to be cleared for every market before publishing.",
+  );
+  expect(brief.deliverables).toEqual({
+    each: true,
+    items: [{ value: "1", label: "TikTok video" }, { value: "2", label: "Instagram Stories" }],
+  });
+  expect(brief.timeline).toEqual([
+    { when: "18 Nov – 27 Nov", what: "Selection and seeding" },
+    { when: "24 Nov – 4 Dec", what: "Scripts and approvals" },
+  ]);
+  expect(brief.budget).toBe(16000);
+  expect(brief.budgetLines).toEqual([
+    { label: "Creator fees", share: "60%", amount: 9600 },
+    { label: "Paid amplification", share: "40%", amount: 6400 },
+  ]);
+  // A heading we do not know by name is still shown.
+  expect(brief.details.map((group) => [group.title, group.sections.map((section) => section.label)])).toEqual([
+    ["Audience and tone", ["Tone of voice"]],
+    ["Other notes", ["Legal note"]],
+  ]);
+  const plain = summarizeBrief("We start in week 2 with 3 friends and a small budget of love. 20 people will watch 5 videos.");
+  expect([plain.deliverables.items, plain.budgetLines, plain.timeline, plain.details]).toEqual([[], [], [], []]);
+});
+
 test("the approval step shows targets, must-haves, creators and budget, and asks again after a change", async ({ page }) => {
   await page.goto("/campaigns/new");
   await page.getByRole("textbox", { name: "Campaign name" }).fill("Approval check");
@@ -368,6 +394,22 @@ test("the approval step shows targets, must-haves, creators and budget, and asks
   await expect(brief).toContainText("Visible packaging, real application, clear results");
   await expect(brief).toContainText("Secondary: millennials aged 28-35.");
   await expect(page.getByRole("region", { name: "Budget" })).toContainText("The brief mentions a budget of €50,000, but this campaign is set to €12,000.");
+  await expect(brief.getByRole("list", { name: "Deliverables" }).getByRole("listitem")).toHaveText([
+    "30TikTok videos", "25Instagram Reels", "60Instagram Stories", "15Reusable UGC assets", "10Paid amplification assets", "5YouTube Shorts",
+  ]);
+  await expect(brief.getByRole("list", { name: "Timeline" }).getByRole("listitem")).toHaveText([
+    "W1-2Discovery, selection, contracting and seeding", "W2-3Production and approvals", "W3-5Creator activation", "W4-6Paid amplification and reporting",
+  ]);
+  const budget = page.getByRole("region", { name: "Budget" });
+  for (const line of ["Influencer fees€25,000", "Paid amplification€12,500", "Contingency€2,000", "Total€50,000"])
+    await expect(budget).toContainText(line);
+  await expect(budget).toContainText("The brief plans €25,000 for creators.");
+  const scope = brief.getByText("Develop creative routes, recommend creators");
+  await expect(scope).toBeHidden();
+  await brief.getByText("Agency scope", { exact: true }).click();
+  await expect(scope).toBeVisible();
+  await brief.getByText("Creator criteria", { exact: true }).click();
+  await expect(brief.getByText("Nano 20")).toBeVisible();
   await brief.getByRole("button", { name: "View full brief" }).click();
   const full = page.getByRole("dialog", { name: "The full brief" });
   await expect(full).toContainText("Agency response: creative approach");

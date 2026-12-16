@@ -231,7 +231,7 @@ Open **The opportunity behind this brief** to show the supporting information. A
 
 **The right creators → Find matches** sends the campaign, brand and product context to the configured matching service. Review the returned real profiles, select creators and enter suggested fees. See the README for live verification status. To follow this guide’s Maya scenario, select **Maya Chen** from the existing demo list without running matching.
 
-Choose **Approve shortlist**. On the last screen, check the campaign details, the targets and rules from the brief, the selected creators and the budget. **View full brief** shows the whole text and **Edit** opens the matching step. Targets only appear if the brief states them. Check the confirmation box and choose **Create campaign**; if anything changes after that, you are asked to approve again.
+Choose **Approve shortlist**. On the last screen, check the campaign details, the targets and rules from the brief, the selected creators and the budget. **View full brief** shows the whole text and **Edit** opens the matching step. Targets, deliverables, timeline and budget split only appear if the brief states them; the other sections open under **More from the brief**. Check the confirmation box and choose **Create campaign**; if anything changes after that, you are asked to approve again.
 
 **Expected result:** The campaign exists and the creator list is ready. Outreach is a separate next step.
 

@@ -254,6 +254,46 @@
 .review-targets span {
   @apply block mt-[4px] text-[11px] text-text;
 }
+.review-section :not(header) ~ h4 {
+  @apply mt-[24px];
+}
+.review-timeline {
+  @apply list-none m-0 p-0;
+}
+.review-timeline li {
+  @apply grid gap-[16px] py-[7px] px-0 text-[12px] leading-[1.6] text-ink;
+  grid-template-columns: 130px minmax(0, 1fr);
+}
+.review-timeline strong {
+  @apply font-[600];
+}
+.review-details {
+  @apply mt-[24px];
+}
+.review-details details {
+  border-top: 1px solid var(--line);
+}
+.review-details details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.review-details summary {
+  @apply flex items-center justify-between gap-[12px] py-[13px] px-0 text-[12px] font-[500] text-ink cursor-pointer list-none;
+}
+.review-details summary::-webkit-details-marker {
+  display: none;
+}
+.review-details summary:hover {
+  color: var(--accent);
+}
+.review-details details[open] > summary svg {
+  transform: rotate(180deg);
+}
+.review-details .review-brief {
+  @apply mt-0 mb-[10px];
+}
+.review-split dd > span {
+  @apply mr-[12px] text-[11px] text-text;
+}
 .review-brief {
   @apply mt-[18px] mb-0;
 }

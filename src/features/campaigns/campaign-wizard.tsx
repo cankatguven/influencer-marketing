@@ -52,7 +52,12 @@ export function CampaignWizard() {
   const creators = creatorDirectory(tenant);
   const router = useRouter();
   const flow = useFlowNavigation(`campaign:${tenant.id}`, ["essentials", "brief", "creators", "review"]);
-  const { key: draftKey, setStep } = flow;
+  const { key: draftKey } = flow;
+  // Each step starts at its top, however far down the last one was.
+  const setStep = (target: number) => {
+    flow.setStep(target);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
   const [initialized, setInitialized] = useSessionState(`${draftKey}:initialized`, false);
   const [title, setTitle] = useSessionState(`${draftKey}:title`, "");
   const [productId, setProductId] = useSessionState(`${draftKey}:productId`, tenant.products[0]?.id || "");
@@ -632,6 +637,7 @@ export function CampaignWizard() {
                   ["Market", market],
                   ["Deliverables per creator", deliverable],
                 ]}
+                deliverable={deliverable}
                 start={start}
                 end={end}
                 brief={brief}

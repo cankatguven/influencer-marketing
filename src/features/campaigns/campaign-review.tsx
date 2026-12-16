@@ -4,7 +4,7 @@ import { Avatar, Badge, Button, Icon, Modal } from "@/components/ui";
 import type { Creator, MatchDetails, MatchTargets, Product } from "@/domain/types";
 import { useMediaPreview } from "@/hooks/use-media-preview";
 import { compact, money } from "@/lib/format";
-import { summarizeBrief, visibleLines } from "./brief-summary";
+import { summarizeBrief, visibleLines, type BriefTarget } from "./brief-summary";
 import type { UploadedBrief } from "./brief-upload";
 import { MatchHighlights } from "./match-highlights";
 
@@ -16,6 +16,7 @@ const either = (items: string[]) =>
 /** The last step before a campaign is created: everything the approval below it covers. */
 export function CampaignReview({
   facts,
+  deliverable,
   start,
   end,
   brief,
@@ -31,6 +32,7 @@ export function CampaignReview({
   onOpenCreator,
 }: {
   facts: [label: string, value: string][];
+  deliverable: string;
   start: string;
   end: string;
   brief: string;
@@ -49,6 +51,12 @@ export function CampaignReview({
   const media = useMediaPreview(briefFile?.fileId);
   const summary = summarizeBrief(brief);
   const followers = creators.reduce((sum, creator) => sum + creator.followers, 0);
+
+  const { items: work, each } = summary.deliverables;
+  // The same deliverables are already listed with the campaign facts.
+  const sameWork = work.map((item) => `${item.value} ${item.label}`).join(" + ").toLowerCase() === deliverable.trim().toLowerCase();
+  const plannedFees = summary.budgetLines.find((line) => /\b(?:creator|influencer|talent)\b/i.test(line.label) && line.amount);
+  const planned = summary.budgetLines.reduce((sum, line) => sum + (line.amount ?? 0), 0);
 
   return (
     <div className="campaign-review">
@@ -74,19 +82,18 @@ export function CampaignReview({
       >
         <h4>Campaign targets</h4>
         {summary.targets.length ? (
-          <ul className="review-targets" aria-label="Campaign targets">
-            {summary.targets.map((target) => (
-              <li key={target.label}>
-                <strong>{target.value}</strong>
-                <span>{target.label}</span>
-              </li>
-            ))}
-          </ul>
+          <Figures label="Campaign targets" items={summary.targets} />
         ) : (
           <p className="review-note">
             <Icon name="AlertCircle" size={14} />
             <span>We found no target figures in this brief. You can add them to the brief before you approve.</span>
           </p>
+        )}
+        {work.length > 0 && !sameWork && (
+          <>
+            <h4>{each ? "Deliverables per creator in the brief" : "Deliverables in the brief"}</h4>
+            <Figures label="Deliverables" items={work} />
+          </>
         )}
         {summary.excerpt && <p className="review-excerpt">{summary.excerpt}</p>}
         {summary.sections.length > 0 && (
@@ -112,6 +119,50 @@ export function CampaignReview({
               );
             })}
           </dl>
+        )}
+        {summary.timeline.length > 0 && (
+          <>
+            <h4>Timeline in the brief</h4>
+            <ol className="review-timeline" aria-label="Timeline">
+              {summary.timeline.map(({ when, what }) => (
+                <li key={when + what}>
+                  <strong>{when}</strong>
+                  <span>{what}</span>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+        {summary.details.length > 0 && (
+          <div className="review-details">
+            <h4>More from the brief</h4>
+            {summary.details.map((group) => (
+              <details key={group.title}>
+                <summary>
+                  <span>{group.title}</span>
+                  <Icon name="ChevronDown" size={15} />
+                </summary>
+                <dl className="review-brief">
+                  {group.sections.map(({ label, lines }) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>
+                        {lines.length > 1 ? (
+                          <ul>
+                            {lines.map((line, index) => (
+                              <li key={index}>{line}</li>
+                            ))}
+                          </ul>
+                        ) : (
+                          lines[0]
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            ))}
+          </div>
         )}
         {summary.sections.length > 0 && summary.missing.length > 0 && (
           <p className="review-missing">
@@ -184,6 +235,33 @@ export function CampaignReview({
             </span>
           </p>
         )}
+        {summary.budgetLines.length > 0 && (
+          <>
+            <h4>Budget split in the brief</h4>
+            <dl className="review-budget review-split">
+              {summary.budgetLines.map((line) => (
+                <div key={line.label}>
+                  <dt>{line.label}</dt>
+                  <dd>
+                    {line.share && <span>{line.share}</span>}
+                    {line.amount !== undefined && money(line.amount)}
+                  </dd>
+                </div>
+              ))}
+              {planned > 0 && summary.budgetLines.every((line) => line.amount !== undefined) && (
+                <div>
+                  <dt>Total</dt>
+                  <dd>{money(planned)}</dd>
+                </div>
+              )}
+            </dl>
+            {plannedFees?.amount !== undefined && (
+              <p className="review-total">
+                The brief plans {money(plannedFees.amount)} for creators. The fees you suggest add up to {money(fees)}.
+              </p>
+            )}
+          </>
+        )}
       </Section>
 
       <Modal open={reading} onClose={() => setReading(false)} title="The full brief" description={briefFile?.name} wide>
@@ -196,6 +274,19 @@ export function CampaignReview({
         <div className="review-full-brief">{brief}</div>
       </Modal>
     </div>
+  );
+}
+
+function Figures({ label, items }: { label: string; items: BriefTarget[] }) {
+  return (
+    <ul className="review-targets" aria-label={label}>
+      {items.map((item) => (
+        <li key={item.label}>
+          <strong>{item.value}</strong>
+          <span>{item.label}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
