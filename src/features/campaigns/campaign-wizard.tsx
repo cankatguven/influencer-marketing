@@ -42,6 +42,7 @@ import { useSessionState } from "@/hooks/use-session-state";
 import { brandProductImage } from "@/lib/brand-kits";
 import { updateQuery, useQueryState } from "@/hooks/use-navigation-state";
 import { matchRecord, WizardCreatorDrawer } from "./campaign-creator-drawer";
+import { withSearchLocation } from "./search-location";
 import { matchingRequest } from "./creator-matching";
 import { FEE_METHOD, FeeField } from "./fee-field";
 import { campaignFormats, DEFAULT_COMMISSION, formatOf, validCommission } from "./campaign-formats";
@@ -102,10 +103,10 @@ export function CampaignWizard() {
   // chosen. Their score stays until the product or market changes.
   const matchOf = (id: string): MatchDetails | undefined => {
     const kept = scored[id];
-    return (
-      matching.result?.creators.find((creator) => creator.id === id) ??
-      (kept?.productId === productId && kept.market === market ? kept.match : undefined)
-    );
+    const current = matching.result?.creators.find((creator) => creator.id === id);
+    if (current || kept?.productId !== productId || kept.market !== market) return current;
+    const creator = creators.find((item) => item.id === id);
+    return creator ? withSearchLocation(kept.match, creator) : kept.match;
   };
   const targetsOf = (id: string) => matching.result?.search?.targets ?? matchOf(id)?.targets;
   useEffect(() => {
@@ -115,9 +116,9 @@ export function CampaignWizard() {
     setScored((before) => ({
       ...before,
       ...Object.fromEntries(
-        fresh.map(({ id, fitScore, rank, scores, weights }) => [
+        fresh.map(({ id, fitScore, rank, scores, weights, locationFromSearch }) => [
           id,
-          { match: { fitScore, rank, scores, weights, ...(search?.targets && { targets: search.targets }) }, productId, market },
+          { match: { fitScore, rank, scores, weights, ...(locationFromSearch && { locationFromSearch }), ...(search?.targets && { targets: search.targets }) }, productId, market },
         ]),
       ),
     }));

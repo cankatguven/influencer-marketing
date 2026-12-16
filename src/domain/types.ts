@@ -167,6 +167,8 @@ export type CreatorFeedback = {
 /** How the matching service scored a creator. All scores and weights run from 0 to 1. */
 export type MatchDetails = {
   fitScore: number | null;
+  /** The profile names no location; its score comes from the country filter of the search. */
+  locationFromSearch?: boolean;
   rank?: number | null;
   scores?: Record<string, number>;
   weights?: Record<string, number>;
@@ -180,6 +182,8 @@ export type MatchTargets = {
   followers?: [number | null, number | null];
   engagement?: [number | null, number | null];
   countries?: string[];
+  /** At least one search ran without the country filter, so a result may come from elsewhere. */
+  countryNotFiltered?: boolean;
   keywords?: string[];
 };
 /** What is publicly known about a campaign. Anything that was never published stays out. */

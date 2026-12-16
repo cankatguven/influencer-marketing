@@ -1,9 +1,11 @@
+import type { MatchDetails, MatchTargets } from "../src/domain/types";
 import { creatorLocation } from "../src/features/creators/creator-location";
 import { expect, test, type Page } from "@playwright/test";
 import { selectOption } from "./select-helper";
 import { POST } from "../src/app/api/creator-matching/route";
 import { matchingRequest } from "../src/features/campaigns/creator-matching";
-import { explainMatch } from "../src/features/campaigns/match-summary";
+import { explainMatch, matchEvidence } from "../src/features/campaigns/match-summary";
+import { rankWithSearchLocation, withSearchLocation } from "../src/features/campaigns/search-location";
 import {
   normalizeMatchingResult,
   validateMatchingRequest,
@@ -127,6 +129,43 @@ test("match commentary speaks about content, product and audience instead of sco
   expect(text({ bio: "Hallo 🇩🇪" })).toContain("a flag in the bio points to Germany, so confirm");
   expect(text({ followers: 12000 })).toContain("smaller than the campaign was looking for");
   expect(text({ followers: 900000 })).toContain("larger than the campaign was looking for");
+});
+
+test("a location the search already filtered by counts as a match, and only then", () => {
+  const lift = (person = {}, search: MatchTargets = targets) => withSearchLocation<MatchDetails>(scored, { ...profile, ...person }, search);
+  const lifted = lift();
+  // 0.7 of the location's 14.3% is added; every other score and all weights stay.
+  expect(lifted.fitScore).toBeCloseTo(0.744 + 0.7 * 0.143, 5);
+  expect(lifted.scores).toEqual({ ...scored.scores, location: 1 });
+  expect(lifted.weights).toEqual(scored.weights);
+  expect(withSearchLocation(lifted, profile, targets)).toBe(lifted);
+  expect(lift({ bio: "Beauty 🇩🇪" }).locationFromSearch).toBe(true);
+  // A stated location, a flag from elsewhere or a search without the filter changes nothing.
+  expect(lift({ country: "France" })).toBe(scored);
+  expect(lift({ bio: "Beauty 🇧🇷" })).toBe(scored);
+  expect(lift({}, { ...targets, countries: [] })).toBe(scored);
+  expect(lift({}, { ...targets, countryNotFiltered: true })).toBe(scored);
+
+  // The text names the source and never claims where the creator lives.
+  const reason = explain(lifted, {}, { targets })!;
+  expect(reason.check).not.toContain("location");
+  expect(reason.commentary).toContain("They come from a search limited to creators in Germany.");
+  expect(reason.commentary).not.toContain("based in");
+  expect(reason.headline).not.toContain("location");
+  expect(matchEvidence("location", profile, targets, "Germany", true)!.short).toBe("Matched by the search filter · Germany");
+
+  // The order follows the new totals.
+  const people = { a: { ...profile, country: "France" }, b: profile };
+  const list = [{ ...scored, id: "a" as const, fitScore: 0.75, rank: 1 }, { ...scored, id: "b" as const, fitScore: 0.74, rank: 2 }];
+  expect(rankWithSearchLocation(list, (item) => people[item.id], targets).map(({ id, rank }) => [id, rank])).toEqual([["b", 1], ["a", 2]]);
+
+  const filtered = (locations: unknown[]) =>
+    normalizeMatchingResult({
+      ...raw,
+      debug: { ...raw.debug, creatorlookup_search: { filters_used: locations.map((location) => ({ creator: { location } })) } },
+    })!.search!.targets!;
+  expect(filtered([{ id: "de" }]).countryNotFiltered).toBeUndefined();
+  expect(filtered([{ id: "de" }, undefined]).countryNotFiltered).toBe(true);
 });
 
 test("match commentary says only what is known", () => {

@@ -44,6 +44,7 @@ import { PublicCampaign } from "./public-campaign";
 import { MatchHighlights } from "./match-highlights";
 import { CampaignCreatorDrawer, feeLabel } from "./campaign-creator-drawer";
 import { commissionOf, formatOf } from "./campaign-formats";
+import { withSearchLocation } from "./search-location";
 import { CampaignWhy } from "./campaign-why";
 import { FEE_METHOD, FeeField } from "./fee-field";
 import { CampaignCreatorSuggestions } from "./campaign-creator-suggestions";
@@ -497,7 +498,10 @@ export function CampaignDetail({ id }: { id: string }) {
           {selectedCreators.some((cr) => cr.source === "lookup" && !c.participants.some((p) => p.creatorId === cr.id)) && (
             <p className="fee-method">{FEE_METHOD}</p>
           )}
-          {selectedCreators.map((cr) => (
+          {selectedCreators.map((cr) => {
+            const kept = c.matches?.[cr.id];
+            const match = kept && withSearchLocation(kept, cr);
+            return (
             <div className="shortlist-row" key={cr.id}>
               <Avatar id={cr.source === "lookup" ? undefined : cr.id} name={cr.name} photo={cr.photoUrl ?? undefined} size={50} />
               <div>
@@ -510,9 +514,9 @@ export function CampaignDetail({ id }: { id: string }) {
                   >
                     {cr.name}
                   </button>
-                  {c.matches?.[cr.id]?.fitScore != null && (
+                  {match?.fitScore != null && (
                     <Badge tone="purple">
-                      Match score {Math.round(c.matches[cr.id].fitScore! * 100)}/100
+                      Match score {Math.round(match.fitScore * 100)}/100
                     </Badge>
                   )}
                   {cr.source !== "lookup" && <Badge tone="green">{cr.match}% fit</Badge>}
@@ -521,7 +525,7 @@ export function CampaignDetail({ id }: { id: string }) {
                   {cr.source === "lookup" ? `${[cr.platform, creatorLocation(cr)].filter(Boolean).join(" · ")} · ${cr.lookupEngagement === null ? "Engagement unavailable" : `${cr.lookupEngagement}% engagement`}` : `${cr.audience}% local audience · ${cr.engagement}% engagement · ${cr.quality}% authentic followers`}
                 </p>
                 {cr.source === "lookup" ? (
-                  <MatchHighlights match={c.matches?.[cr.id]} creator={cr} market={c.market} product={tenant.products.find((product) => product.id === c.productId)} />
+                  <MatchHighlights match={match} creator={cr} market={c.market} product={tenant.products.find((product) => product.id === c.productId)} />
                 ) : (
                   <span>{cr.category} storytelling that aligns with a real-life product routine.</span>
                 )}
@@ -561,7 +565,8 @@ export function CampaignDetail({ id }: { id: string }) {
                   </button>
                 )}
             </div>
-          ))}
+            );
+          })}
           {!selectedCreators.length && (
             <Empty
               title="The right people are out there."

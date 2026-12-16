@@ -194,10 +194,15 @@ function searchSummary(data: Record<string, unknown>): MatchingResult["search"] 
   ]
     .filter(([, value]) => value)
     .map(([label, value]) => ({ label, value }));
+  // A search that finds too little is repeated with fewer filters.
+  const used = object(debug?.creatorlookup_search)?.filters_used;
+  const countryNotFiltered =
+    Array.isArray(used) && used.some((filters) => !object(object(object(filters)?.creator)?.location));
   const targets = {
     followers: [number(params.followers_from), number(params.followers_to)],
     engagement: [number(params.engagement_from), number(params.engagement_to)],
     countries: countryNames(params.creator_countries),
+    ...(countryNotFiltered && { countryNotFiltered }),
     keywords: [...strings(bio?.all), ...strings(bio?.any)],
   } satisfies MatchTargets;
   return { notes: text(semantic?.notes), criteria, targets };

@@ -9,6 +9,7 @@ import { savedAnalysis } from "@/infrastructure/creator-profile-cache";
 import { money, stageLabel } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { matchingRequest, type MatchingResult } from "./creator-matching";
+import { withSearchLocation } from "./search-location";
 import { useCreatorMatching } from "./use-creator-matching";
 import { CreatorFeedback } from "./creator-feedback";
 import { MatchCommentary, MatchReading } from "./match-commentary";
@@ -39,6 +40,7 @@ export function matchRecord(
     rank: match.rank,
     scores: match.scores,
     weights: match.weights,
+    ...(match.locationFromSearch && { locationFromSearch: true }),
     ...(targets && { targets }),
     ...(explanation && { explanation }),
   };
@@ -85,7 +87,8 @@ export function CampaignCreatorDrawer({
     creatorDirectory(tenant).find((item) => item.id === creatorId) ?? null;
   const suggested = result?.creators.find((item) => item.id === creatorId);
   const shortlisted = campaign.selected.includes(creatorId);
-  const saved = shortlisted ? campaign.matches?.[creatorId] : undefined;
+  const kept = shortlisted ? campaign.matches?.[creatorId] : undefined;
+  const saved = kept && creator ? withSearchLocation(kept, creator) : kept;
   const match = saved ?? suggested;
   const participation = campaign.participants.find(
     (item) => item.creatorId === creatorId,
@@ -283,7 +286,7 @@ function MatchReason({
           <h4>How the score adds up</h4>
           <ul>
             {parts.map(({ key, score, weight }) => {
-              const evidence = matchEvidence(key, creator, targets, market);
+              const evidence = matchEvidence(key, creator, targets, market, match.locationFromSearch);
               return (
                 <li key={key}>
                   <span>{label(key)}</span>

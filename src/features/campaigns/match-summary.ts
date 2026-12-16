@@ -133,6 +133,7 @@ export function matchEvidence(
   creator: Subject,
   targets: MatchTargets | undefined,
   market: string,
+  fromSearch = false,
 ): Evidence | null {
   if (key === "engagement") {
     const rate = engagementOf(creator);
@@ -148,6 +149,7 @@ export function matchEvidence(
   }
   if (key === "location") {
     const { stated, wanted } = locationOf(creator, targets, market);
+    if (fromSearch && !stated) return { short: `Matched by the search filter · ${wanted}` };
     return { short: `${stated || "Not stated on the profile"}${wanted ? ` · target ${wanted}` : ""}` };
   }
   if (key === "bio_relevance") {
@@ -181,7 +183,8 @@ export function explainMatch(
   const gained = (part: Part) => part.score * part.weight;
   const lost = (part: Part) => (1 - part.score) * part.weight;
   const strong = known
-    .filter((part) => part.score >= STRONG)
+    // A location taken from the search filter is no strength of this creator.
+    .filter((part) => part.score >= STRONG && !(part.key === "location" && match.locationFromSearch))
     .sort((a, b) => gained(b) - gained(a) || a.key.localeCompare(b.key));
   const weak = known
     .filter((part) => part.score < WEAK && part.weight >= MATERIAL_WEIGHT)
@@ -282,6 +285,8 @@ export function explainMatch(
 
   const place = locationOf(creator, targets, market);
   if (place.fits) sentences.push(`They are based in ${place.stated}, inside the target market.`);
+  else if (match.locationFromSearch && !place.stated)
+    sentences.push(`They come from a search limited to creators in ${place.wanted}.`);
 
   if (fit !== null && fit >= PROMISING && related)
     sentences.push(`Taken together, this makes them a ${fit >= STRONG_FIT ? "highly relevant" : "relevant"} candidate to consider.`);

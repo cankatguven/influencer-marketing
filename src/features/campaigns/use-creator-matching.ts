@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   savedMatching,
   saveMatching,
@@ -9,6 +9,7 @@ import {
 import { useStore } from "@/lib/store";
 import { fromLookup } from "@/features/creators/creator-directory";
 import type { MatchingRequest, MatchingResult } from "./creator-matching";
+import { rankWithSearchLocation } from "./search-location";
 
 export function useCreatorMatching(
   key: string,
@@ -29,6 +30,13 @@ export function useCreatorMatching(
     subscribeMatching,
     () => savedMatching(cacheKey),
     () => null,
+  );
+
+  const found = saved?.signature === signature ? saved.result : null;
+  // Applied when read, so suggestions saved earlier need no new search.
+  const result = useMemo(
+    () => found && { ...found, creators: rankWithSearchLocation(found.creators, fromLookup, found.search?.targets) },
+    [found],
   );
 
   useEffect(() => {
@@ -111,7 +119,7 @@ export function useCreatorMatching(
   }
 
   return {
-    result: saved?.signature === signature ? saved.result : null,
+    result,
     error: failure?.context === context ? failure.message : "",
     busy: busy === "matching",
     disabled: !!busy || !request || !has("campaigns"),
