@@ -103,4 +103,12 @@ export type EnrichmentResult = {
   /** Credits this request used; 0 when the profile was already paid for. */
   cost: number;
   creditsLeft: number | null;
+  /** Saved before newer fields were added: what it predates is missing, not absent. */
+  outdated?: boolean;
 };
+
+/**
+ * "unlock" uses a saved copy if there is one, else asks the provider. "cached" never asks
+ * the provider. "refresh" asks the provider unless a complete copy is saved.
+ */
+export type EnrichmentMode = "unlock" | "cached" | "refresh";

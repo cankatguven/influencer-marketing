@@ -1,3 +1,4 @@
+import { ENRICHMENT_SHAPE, upgradeEnrichment } from "@/features/creators/creator-enrichment-shape";
 import type { CreatorEnrichment } from "@/features/creators/creator-enrichment-types";
 import type {
   LookupContactResult,
@@ -21,7 +22,8 @@ type Store = {
   analyses: Record<string, Entry<LookupContentAnalysis>>;
   contacts: Record<string, LookupContactResult & { savedAt: number }>;
   details: Record<string, Entry<LookupProfileDetails>>;
-  enrichments: Record<string, Entry<CreatorEnrichment>>;
+  /** `shape` is missing on profiles saved before shapes were counted. */
+  enrichments: Record<string, Entry<CreatorEnrichment> & { shape?: number }>;
 };
 let memory: Store = { posts: {}, analyses: {}, contacts: {}, details: {}, enrichments: {} };
 
@@ -114,11 +116,16 @@ export function saveDetails(id: string, data: LookupProfileDetails) {
   write({ ...store, details: { ...store.details, [id]: { savedAt: Date.now(), data } } });
 }
 
+/** A saved full profile; `outdated` when it was saved before newer fields were added. */
 export function savedEnrichment(id: string) {
-  return read().enrichments[id] ?? null;
+  const entry = read().enrichments[id];
+  const data = upgradeEnrichment(entry?.data);
+  if (!entry || !data) return null;
+  return { savedAt: entry.savedAt, data, outdated: (entry.shape ?? 1) < ENRICHMENT_SHAPE };
 }
 
-export function saveEnrichment(id: string, data: CreatorEnrichment) {
+export function saveEnrichment(id: string, data: CreatorEnrichment, complete = true) {
   const store = read();
-  write({ ...store, enrichments: { ...store.enrichments, [id]: { savedAt: Date.now(), data } } });
+  const shape = complete ? ENRICHMENT_SHAPE : 1;
+  write({ ...store, enrichments: { ...store.enrichments, [id]: { savedAt: Date.now(), data, shape } } });
 }

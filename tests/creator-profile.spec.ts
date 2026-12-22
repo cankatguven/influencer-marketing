@@ -83,7 +83,7 @@ test("full profile: free posts and signals, then one paid unlock that fills the 
   });
   await page.route("**/api/creator-enrichment", (route) => {
     calls.enrich++;
-    expect(route.request().postDataJSON()).toEqual({ platform: "instagram", handle: "sample.0" });
+    expect(route.request().postDataJSON()).toEqual({ platform: "instagram", handle: "sample.0", mode: "unlock" });
     return route.fulfill({ json: enriched });
   });
 
@@ -327,6 +327,52 @@ test("without the provider key the reason shows beside the button that was used,
     "Full profiles are not set up yet. No credit was used.",
   );
   await expect(preview.getByRole("button", { name: "Unlock full profile" })).toBeEnabled();
+});
+
+test("a profile saved by an earlier version opens, and a refresh brings what it lacks", async ({ page }) => {
+  await freeReads(page);
+  // Saved before tagged accounts, account flags and the newer audience figures existed.
+  const { flags, following, lastReel, tagged, ...rest } = profile;
+  const { ageGender, reachability, ...audience } = profile.audience!;
+  void [flags, following, lastReel, tagged, ageGender, reachability];
+  const old = { ...rest, audience };
+  await page.addInitScript((data) => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    localStorage.setItem(
+      "dubme-creator-profiles-v1",
+      JSON.stringify({ enrichments: { "instagram:sample.0": { savedAt: Date.now(), data } } }),
+    );
+  }, old);
+  const modes: string[] = [];
+  await page.route("**/api/creator-enrichment", (route) => {
+    const mode = route.request().postDataJSON().mode;
+    modes.push(mode);
+    return mode === "cached"
+      ? route.fulfill({ status: 404, json: { code: "not_cached", error: "No complete copy." } })
+      : route.fulfill({ json: { ...enriched, cost: 0 } });
+  });
+  await page.goto("/creators/instagram%3Asample.0");
+  const side = page.locator(".profile-side");
+  const brands = page.getByRole("region", { name: "Brand collaborations" });
+  await expect(side.getByRole("link", { name: "hello@sample.example" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Audience" })).toContainText("Germany");
+  await expect(brands.getByText("Tagged in posts")).toHaveCount(0);
+  // Only the quiet check ran; nothing is asked of the provider without a click.
+  await expect.poll(() => modes).toEqual(["cached"]);
+  await expect(side).toContainText("Saved before newer details were added.");
+
+  await side.getByRole("button", { name: "Refresh profile" }).click();
+  await expect(page.getByText("Full profile for @sample.0 refreshed. No credit was needed.")).toBeVisible();
+  await expect(brands.getByRole("link", { name: "@sample.friend" })).toBeVisible();
+  await expect(side.getByRole("button", { name: "Refresh profile" })).toHaveCount(0);
+  expect(modes).toEqual(["cached", "refresh"]);
+
+  // The refreshed copy is saved complete: no check on the next visit.
+  await page.reload();
+  await expect(brands.getByRole("link", { name: "@sample.friend" })).toBeVisible();
+  await expect(side.getByRole("button", { name: "Refresh profile" })).toHaveCount(0);
+  expect(modes).toEqual(["cached", "refresh"]);
 });
 
 test("an unlock survives leaving the page, and is never started twice", async ({ page }) => {

@@ -248,6 +248,9 @@ export function CreatorProfilePage({ id }: { id: string }) {
   const [enrichment, setEnrichment] = useState<Load<CreatorEnrichment>>({ state: "idle" });
   /** Which unlock button asked; the question appears where it was asked. */
   const [confirming, setConfirming] = useState<"preview" | "contact" | null>(null);
+  /** A full profile saved before newer fields were added; refreshing it shows them. */
+  const [outdated, setOutdated] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const mounted = useRef(true);
 
   const known = creatorDirectory(tenant).find((c) => c.id === id) ?? null;
@@ -275,7 +278,19 @@ export function CreatorProfilePage({ id }: { id: string }) {
     const found = findDiscoveredCreator(id);
     if (found) setDiscovered(fromLookup(found));
     const saved = savedEnrichment(id);
-    if (saved) setEnrichment({ state: "ready", data: saved.data, savedAt: saved.savedAt });
+    setOutdated(!!saved?.outdated);
+    if (saved) {
+      setEnrichment({ state: "ready", data: saved.data, savedAt: saved.savedAt });
+      // A complete copy on the server brings the newer fields without asking the provider.
+      if (saved.outdated && ref)
+        loadEnrichment(id, ref, "cached")
+          .then((data) => {
+            if (!mounted.current || data.outdated) return;
+            setEnrichment({ state: "ready", data: data.profile, savedAt: saved.savedAt });
+            setOutdated(false);
+          })
+          .catch(() => {});
+    }
     // An unlock started before leaving the page is still running: join it.
     else if (ref && inFlight.has(enrichKey(id))) showEnrichment(ref).catch(() => {});
     else setEnrichment({ state: "idle" });
@@ -339,6 +354,24 @@ export function CreatorProfilePage({ id }: { id: string }) {
     } catch {
       // The page shows the reason; elsewhere in the app a short note is enough.
       if (!mounted.current) toast(`The full profile for @${ref.handle} could not be loaded.`);
+    }
+  }
+
+  /** Asks for the profile again, for what an old copy lacks. Free within 30 days of the unlock. */
+  async function refreshProfile() {
+    if (!ref || refreshing) return;
+    setRefreshing(true);
+    try {
+      const data = await loadEnrichment(id, ref, "refresh");
+      if (mounted.current) {
+        setEnrichment({ state: "ready", data: data.profile, savedAt: Date.now() });
+        setOutdated(!!data.outdated);
+      }
+      toast(`Full profile for @${ref.handle} refreshed. ${creditNote(data.cost)}`);
+    } catch (cause) {
+      toast((cause as Failure).error || `The full profile for @${ref.handle} could not be refreshed.`);
+    } finally {
+      if (mounted.current) setRefreshing(false);
     }
   }
 
@@ -770,6 +803,23 @@ export function CreatorProfilePage({ id }: { id: string }) {
                   {formatDate(full.refreshedAt) &&
                     ` Data refreshed by the provider on ${formatDate(full.refreshedAt)}.`}
                 </p>
+                {outdated && (
+                  <div className="profile-outdated">
+                    <p className="profile-muted">
+                      Saved before newer details were added. Refresh to see them; the provider does not
+                      charge again within 30 days of the unlock.
+                    </p>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      icon="RefreshCw"
+                      disabled={refreshing}
+                      onClick={refreshProfile}
+                    >
+                      {refreshing ? "Refreshing…" : "Refresh profile"}
+                    </Button>
+                  </div>
+                )}
               </div>
             ) : (
               <>

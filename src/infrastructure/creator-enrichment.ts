@@ -1,7 +1,12 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { EnrichmentResult } from "@/features/creators/creator-enrichment-types";
+import { upgradeEnrichment } from "@/features/creators/creator-enrichment-shape";
+import type {
+  CreatorEnrichment,
+  EnrichmentMode,
+  EnrichmentResult,
+} from "@/features/creators/creator-enrichment-types";
 import type { LookupPlatform } from "@/features/creators/creator-lookup-types";
 import { enrichmentProfile } from "./creator-enrichment-profile";
 import { number, record, type ProviderError } from "./creator-lookup-provider";
@@ -14,12 +19,22 @@ import { number, record, type ProviderError } from "./creator-lookup-provider";
  * free repeats, in memory and in the system temp folder. A profile asked for again, or
  * by two people at once, makes no second request: trial accounts are limited by
  * request count as well as by credits.
+ *
+ * The provider's own response is kept, not just the page's reading of it, so a page that
+ * learns to show more reads it again without a new request.
  */
 const ENDPOINT = "https://api-dashboard.influencers.club/public/v2/creators/enrich/handle/full/";
 const KEEP_FOR = 30 * 24 * 60 * 60 * 1000;
 const FOLDER = join(tmpdir(), "dubme-creator-enrichment");
 
-type Stored = { savedAt: number; result: Omit<EnrichmentResult, "cost"> };
+type Stored = {
+  savedAt: number;
+  /** The provider's response, read again on every use. */
+  raw?: unknown;
+  creditsLeft?: number | null;
+  /** Kept by earlier versions instead of `raw`: a reading that predates newer fields. */
+  result?: { profile: CreatorEnrichment; creditsLeft: number | null };
+};
 type Outcome = { ok: true; result: EnrichmentResult } | { ok: false; error: ProviderError };
 
 const shared = globalThis as typeof globalThis & {
@@ -112,9 +127,9 @@ async function request(key: string, platform: LookupPlatform, handle: string): P
         error: { status: 404, code: "creator_not_found", error: messages[404] },
       };
     const meta = record(body.meta);
-    const result = { profile, creditsLeft: number(meta?.credits_left) };
-    await store(key, { savedAt: Date.now(), result });
-    return { ok: true, result: { ...result, cost: number(meta?.credits_cost) ?? 1 } };
+    const creditsLeft = number(meta?.credits_left);
+    await store(key, { savedAt: Date.now(), raw: data, creditsLeft });
+    return { ok: true, result: { profile, creditsLeft, cost: number(meta?.credits_cost) ?? 1 } };
   } catch {
     return {
       ok: false,
@@ -123,10 +138,32 @@ async function request(key: string, platform: LookupPlatform, handle: string): P
   }
 }
 
-export async function fullProfile(platform: LookupPlatform, handle: string): Promise<Outcome> {
+/** A saved copy, read with today's reading; `outdated` when only an old reading was kept. */
+function fromStore(entry: Stored, platform: LookupPlatform, handle: string): EnrichmentResult | null {
+  if (entry.raw !== undefined) {
+    const profile = enrichmentProfile(entry.raw, platform, handle);
+    return profile ? { profile, creditsLeft: entry.creditsLeft ?? null, cost: 0 } : null;
+  }
+  const profile = upgradeEnrichment(entry.result?.profile);
+  return profile ? { profile, creditsLeft: entry.result?.creditsLeft ?? null, cost: 0, outdated: true } : null;
+}
+
+const notCached: ProviderError = {
+  status: 404,
+  code: "not_cached",
+  error: "This server has no complete copy of the profile.",
+};
+
+export async function fullProfile(
+  platform: LookupPlatform,
+  handle: string,
+  mode: EnrichmentMode = "unlock",
+): Promise<Outcome> {
   const key = keyOf(platform, handle);
   const kept = await stored(key);
-  if (kept) return { ok: true, result: { ...kept.result, cost: 0 } };
+  const saved = kept ? fromStore(kept, platform, handle) : null;
+  if (saved && (!saved.outdated || mode === "unlock")) return { ok: true, result: saved };
+  if (mode === "cached") return { ok: false, error: notCached };
   let running = cache.running.get(key);
   if (!running) {
     running = request(key, platform, handle).finally(() => cache.running.delete(key));

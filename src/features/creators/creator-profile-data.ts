@@ -1,5 +1,5 @@
 import { saveAnalysis, saveEnrichment, savePosts } from "@/infrastructure/creator-profile-cache";
-import type { EnrichmentResult } from "./creator-enrichment-types";
+import type { EnrichmentMode, EnrichmentResult } from "./creator-enrichment-types";
 import type {
   LookupContentAnalysis,
   LookupPlatform,
@@ -64,10 +64,11 @@ export const loadAnalysis = (id: string, ref: Ref) =>
  * profile opened meanwhile joins it, and it is saved at once because it is paid for.
  */
 export const enrichKey = (id: string) => "enrich:" + id;
-export const loadEnrichment = (id: string, ref: Ref) =>
-  once(enrichKey(id), () =>
-    post<EnrichmentResult>("/api/creator-enrichment", ref).then((data) => {
-      saveEnrichment(id, data.profile);
+export const loadEnrichment = (id: string, ref: Ref, mode: EnrichmentMode = "unlock") =>
+  // A quiet check for a saved copy never holds up, or joins, a real request.
+  once(mode === "cached" ? enrichKey(id) + ":cached" : enrichKey(id), () =>
+    post<EnrichmentResult>("/api/creator-enrichment", { ...ref, mode }).then((data) => {
+      saveEnrichment(id, data.profile, !data.outdated);
       return data;
     }),
   );

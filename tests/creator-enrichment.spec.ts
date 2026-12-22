@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { POST } from "../src/app/api/creator-enrichment/route";
+import { upgradeEnrichment } from "../src/features/creators/creator-enrichment-shape";
 import { enrichmentProfile } from "../src/infrastructure/creator-enrichment-profile";
 
 // A real full-profile response with the creator's identity replaced. The provider is never called.
@@ -113,6 +114,75 @@ test("the route charges once, keeps the profile, and explains refusals without a
     expect(await missing.json()).toMatchObject({ code: "creator_not_found", error: expect.stringContaining("No credit was used") });
 
     expect((await ask("bad handle!")).status).toBe(400);
+  } finally {
+    globalThis.fetch = realFetch;
+    process.env.DASHBOARD_CLUB_API_KEY = realKey;
+  }
+});
+
+test("a profile saved by an earlier version opens with the newer fields empty", () => {
+  const current = enrichmentProfile(saved, "instagram", "sample.creator")!;
+  const { flags, following, lastReel, tagged, ...rest } = current;
+  const { ageGender, reachability, ...audience } = current.audience!;
+  void [flags, following, lastReel, tagged, ageGender, reachability];
+  const old = upgradeEnrichment({ ...rest, audience })!;
+  expect(old).toMatchObject({ following: null, lastReel: null, tagged: [], email: "hello@sample.example" });
+  expect(old.flags).toEqual({ private: null, business: null, videoCreator: null, streamer: null });
+  expect(old.audience).toMatchObject({ ageGender: [], reachability: [], countries: current.audience!.countries });
+  expect(upgradeEnrichment(null)).toBeNull();
+  expect(upgradeEnrichment({ email: "x" })).toBeNull();
+});
+
+test("the server reads its saved response again, and only refreshes an old copy when asked", async () => {
+  const realFetch = globalThis.fetch;
+  const realKey = process.env.DASHBOARD_CLUB_API_KEY;
+  let calls = 0;
+  process.env.DASHBOARD_CLUB_API_KEY = "test-key";
+  const ask = (handle: string, mode?: string) =>
+    POST(new Request("http://localhost/api/creator-enrichment", {
+      method: "POST",
+      body: JSON.stringify({ platform: "instagram", handle, mode }),
+    }));
+  globalThis.fetch = (async () => {
+    calls++;
+    return Response.json(saved);
+  }) as typeof fetch;
+  try {
+    // A copy saved now is read again in full, without the provider.
+    const fresh = `shape.check.${Date.now()}`;
+    expect((await ask(fresh)).status).toBe(200);
+    const cached = await (await ask(fresh, "cached")).json();
+    expect(cached).toMatchObject({ cost: 0 });
+    expect(cached.outdated).toBeUndefined();
+    expect(cached.profile.tagged).toEqual(["sample.friend"]);
+    expect(calls).toBe(1);
+
+    // An earlier version kept only its reading of the response.
+    const old = `old.check.${Date.now()}`;
+    const reading = enrichmentProfile(saved, "instagram", old)!;
+    const { tagged, ...rest } = reading;
+    void tagged;
+    const shared = globalThis as typeof globalThis & {
+      creatorEnrichment: { memory: Map<string, unknown> };
+    };
+    shared.creatorEnrichment.memory.set(`instagram-${old}`, {
+      savedAt: Date.now(),
+      result: { profile: rest, creditsLeft: 30 },
+    });
+    // Opening it is still free, and says what it lacks.
+    const opened = await (await ask(old)).json();
+    expect(opened).toMatchObject({ cost: 0, outdated: true, profile: { tagged: [] } });
+    // A quiet check never reaches the provider.
+    const check = await ask(old, "cached");
+    expect(check.status).toBe(404);
+    expect(await check.json()).toMatchObject({ code: "not_cached" });
+    expect(calls).toBe(1);
+    // A refresh does, once; afterwards the full copy answers.
+    const refreshed = await (await ask(old, "refresh")).json();
+    expect(refreshed.profile.tagged).toEqual(["sample.friend"]);
+    expect(calls).toBe(2);
+    expect((await (await ask(old, "cached")).json()).profile.tagged).toEqual(["sample.friend"]);
+    expect(calls).toBe(2);
   } finally {
     globalThis.fetch = realFetch;
     process.env.DASHBOARD_CLUB_API_KEY = realKey;
