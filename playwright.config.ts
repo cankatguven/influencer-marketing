@@ -11,6 +11,7 @@ export default defineConfig({
         "campaign-feedback.spec.ts",
         "cosnova.spec.ts",
         "creator-captions.spec.ts",
+        "creator-enrichment.spec.ts",
         "creator-lookup-details.spec.ts",
         "creator-matching.spec.ts",
         "creator-profile.spec.ts",
@@ -36,6 +37,8 @@ export default defineConfig({
     command: "npm run dev -- --port 3000",
     url: "http://localhost:3000",
     reuseExistingServer: true,
+    // Tests mock full profiles; the server they start can never spend credits.
+    env: { DASHBOARD_CLUB_API_KEY: "" },
     timeout: 60000,
   },
 });

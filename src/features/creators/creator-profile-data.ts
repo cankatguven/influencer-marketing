@@ -1,4 +1,5 @@
-import { saveAnalysis, savePosts } from "@/infrastructure/creator-profile-cache";
+import { saveAnalysis, saveEnrichment, savePosts } from "@/infrastructure/creator-profile-cache";
+import type { EnrichmentResult } from "./creator-enrichment-types";
 import type {
   LookupContentAnalysis,
   LookupPlatform,
@@ -54,6 +55,19 @@ export const loadAnalysis = (id: string, ref: Ref) =>
   once("analysis:" + id, () =>
     post<LookupContentAnalysis>("/api/creator-lookup/analysis", ref).then((data) => {
       saveAnalysis(id, data);
+      return data;
+    }),
+  );
+
+/**
+ * The full profile (1 credit the first time). It keeps running when the page is left, a
+ * profile opened meanwhile joins it, and it is saved at once because it is paid for.
+ */
+export const enrichKey = (id: string) => "enrich:" + id;
+export const loadEnrichment = (id: string, ref: Ref) =>
+  once(enrichKey(id), () =>
+    post<EnrichmentResult>("/api/creator-enrichment", ref).then((data) => {
+      saveEnrichment(id, data.profile);
       return data;
     }),
   );

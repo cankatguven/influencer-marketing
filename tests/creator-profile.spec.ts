@@ -1,4 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { initialState } from "../src/data/seed";
+import { enrichmentProfile } from "../src/infrastructure/creator-enrichment-profile";
 
 const creator = {
   id: "instagram:sample.0",
@@ -44,44 +48,22 @@ const analysis = {
   followerBand: { min: 20000, max: 100000 },
   unavailable: null,
 };
-const historyId = "0f1e2d3c-4b5a-4978-8a9b-0c1d2e3f4a5b";
-const details = {
-  status: "complete",
-  fullName: "Samantha Creator",
-  emails: ["sam@example.com", "collabs@example.com"],
-  phone: "+44 20 7946 0000",
-  gender: "FEMALE",
-  language: "en",
-  city: "London",
-  state: "England",
-  country: "United Kingdom",
-  niche: "Beauty",
-  totalAudience: 63000,
-  totalReach: 58000,
-  accounts: [
-    { platform: "instagram", handle: "sample.0", url: "https://www.instagram.com/sample.0" },
-    { platform: "tiktok", handle: "sample.tt", url: "https://www.tiktok.com/@sample.tt" },
-  ],
-  links: ["https://sample.example/shop"],
-  fields: [
-    { label: "Stats · Tiktok · Followers", value: "21000" },
-    { label: "Bio link", value: "https://sample.example/shop" },
-    { label: "All platform ids · Tiktok", value: "6943656953722782725" },
-  ],
-  partial: false,
-};
 
-// Nothing is unlocked on the account unless a test says so; the provider is never called.
-test.beforeEach(async ({ page }) => {
-  await page.route("**/api/creator-lookup/unlocked", (route) =>
-    route.fulfill({ json: { creators: {} } }),
-  );
-});
+// A real full-profile response with the creator's identity replaced, as the server returns it.
+const saved = JSON.parse(readFileSync(join(__dirname, "fixtures", "enrichment-full-instagram.json"), "utf8"));
+const profile = { ...enrichmentProfile(saved, "instagram", "sample.creator")!, handle: "sample.0" };
+const enriched = { profile, cost: 1, creditsLeft: 36 };
+const seed = initialState();
+const workspace = seed.tenants.find((item) => item.id === seed.activeTenant)!.name;
 
-test("full profile: posts, content signals, and a paid unlock that fills in the full profile", async ({
-  page,
-}) => {
-  const calls = { search: 0, posts: 0, analysis: 0, contact: 0, details: 0 };
+/** Free provider reads every live profile makes. The enrichment provider is never called. */
+async function freeReads(page: Page) {
+  await page.route("**/api/creator-lookup/posts", (route) => route.fulfill({ json: posts }));
+  await page.route("**/api/creator-lookup/analysis", (route) => route.fulfill({ json: analysis }));
+}
+
+test("full profile: free posts and signals, then one paid unlock that fills the whole page", async ({ page }) => {
+  const calls = { search: 0, posts: 0, analysis: 0, enrich: 0 };
   let similarBody: Record<string, unknown> | null = null;
   await page.route("**/api/creator-lookup/search", (route) => {
     calls.search++;
@@ -99,25 +81,10 @@ test("full profile: posts, content signals, and a paid unlock that fills in the 
     calls.analysis++;
     return route.fulfill({ json: analysis });
   });
-  await page.route("**/api/creator-lookup/contact", (route) => {
-    calls.contact++;
-    return route.fulfill({
-      json: {
-        fullName: "Sam Creator",
-        email: "sam@example.com",
-        totalAudience: 51000,
-        country: "United Kingdom",
-        charged: true,
-        alreadyOwned: false,
-        historyId,
-        enrichmentRunning: false,
-      },
-    });
-  });
-  await page.route("**/api/creator-lookup/details", (route) => {
-    calls.details++;
-    expect(route.request().postDataJSON()).toEqual({ platform: "instagram", handle: "sample.0", historyId });
-    return route.fulfill({ json: details });
+  await page.route("**/api/creator-enrichment", (route) => {
+    calls.enrich++;
+    expect(route.request().postDataJSON()).toEqual({ platform: "instagram", handle: "sample.0" });
+    return route.fulfill({ json: enriched });
   });
 
   await page.goto("/creators");
@@ -139,59 +106,97 @@ test("full profile: posts, content signals, and a paid unlock that fills in the 
   await expect(signals.getByText("#skincareroutine")).toBeVisible();
   await expect(signals.getByText("barrier repair")).toBeVisible();
   await expect(signals.getByRole("link", { name: "@brand.one" })).toHaveAttribute("href", "https://www.instagram.com/brand.one");
-  const profile = page.locator(".profile-facts");
-  await expect(profile).toContainText("20K–100K");
-  await expect(profile).toContainText("Labelled as ads2 of 6 recent posts");
-  await expect(profile).toContainText("Latest post6 Dec 2026");
-  await expect(profile).toContainText("Posting paceAbout daily");
-  await expect(profile).toContainText("Caption languageGerman");
+  const facts = page.locator(".profile-facts");
+  await expect(facts).toContainText("20K–100K");
+  await expect(facts).toContainText("Labelled as ads2 of 6 recent posts");
+  await expect(facts).toContainText("Latest post6 Dec 2026");
+  await expect(facts).toContainText("Posting paceAbout daily");
+  await expect(facts).toContainText("Caption languageGerman");
   await expect(page.locator(".profile-post-marks").getByText("Ad", { exact: true })).toHaveCount(2);
   await expect(page.locator(".profile-post").last()).toContainText("Most viewed");
 
-  // Locked view promises only what is certain, and asks before spending a credit.
-  await expect(page.locator(".profile-locked li")).toHaveText(["Email address"]);
-  await expect(page.locator(".profile-side")).not.toContainText("Estimated fee");
-  await expect(page.getByRole("region", { name: "Content signals" })).toContainText(/From the last \d+ posts and the bio/);
+  // Locked: what the full profile adds is named, and a credit is spent only after a question.
+  await expect(page.locator(".profile-locked li")).toHaveText([
+    "Checked email address",
+    "Phone and linked accounts",
+    "Audience, growth and brands",
+  ]);
+  // Both panels offer the unlock; the question appears where it was asked.
+  const preview = page.getByRole("region", { name: "Full profile" });
+  const contact = page.locator(".profile-side");
+  await expect(preview).toContainText("Brands the creator has already worked with");
+  await expect(page.locator(".profile-error")).toHaveCount(0);
+  await expect(contact).not.toContainText("Estimated fee");
   await expect(page.getByLabel("used 1 times")).toHaveCount(0);
-  await page.getByRole("button", { name: "Unlock contact details" }).click();
-  expect(calls.contact).toBe(0);
-  await expect(page.getByText("Use 1 credit?")).toBeVisible();
-  await page.screenshot({ path: "/private/tmp/dubme-profile-locked.png", fullPage: true });
-  await page.getByRole("button", { name: "Unlock", exact: true }).click();
+  await preview.getByRole("button", { name: "Unlock full profile" }).click();
+  expect(calls.enrich).toBe(0);
+  await expect(preview.getByText("Use 1 credit?")).toBeVisible();
+  await expect(contact.getByText("Use 1 credit?")).toHaveCount(0);
+  await preview.getByRole("button", { name: "Unlock", exact: true }).click();
+  await expect(page.getByText("Full profile for @sample.0 unlocked. 1 credit used.")).toBeVisible();
 
-  // Everything the unlock brought appears together.
-  await expect(page.getByRole("link", { name: "collabs@example.com" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "sam@example.com" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "+44 20 7946 0000" })).toHaveAttribute("href", "tel:+442079460000");
-  const facts = page.locator(".profile-side");
-  await expect(facts).toContainText("Samantha Creator");
-  await expect(facts).toContainText("London, England, United Kingdom");
-  await expect(facts).toContainText("Female");
-  await expect(facts).toContainText("English");
-  await expect(facts).toContainText("63K");
-  await expect(facts).toContainText("58K");
+  // Contact and identity.
+  const side = page.locator(".profile-side");
+  await expect(side.getByRole("link", { name: "hello@sample.example" })).toHaveAttribute("href", "mailto:hello@sample.example");
+  await expect(side).toContainText("Checked and deliverable · business address");
+  await expect(side).toContainText("London, United Kingdom");
+  await expect(side).toContainText("GenderFemale");
+  await expect(side).toContainText("Age23–31");
+  await expect(side).toContainText("LanguageGerman");
   // 21,000 typical views at €25–50 per 1,000.
-  await expect(facts).toContainText("Estimated fee · 1 video€530–1,050");
-  await expect(page.locator(".profile-hero-badges")).toContainText("Beauty");
-  await expect(page.getByRole("link", { name: "@sample.tt" })).toHaveAttribute("href", "https://www.tiktok.com/@sample.tt");
-  await expect(page.getByRole("link", { name: "sample.example/shop" })).toBeVisible();
+  await expect(side).toContainText("Estimated fee · 1 video€530–1,050");
+  await expect(side).toContainText("Estimated earnings · 90 days$100–300");
+  await expect(side).toContainText("Account typeCreator");
+  await expect(side).toContainText("NicheBeauty & Grooming · Makeup");
+  await expect(side.getByRole("link", { name: "@sample.tt" })).toHaveAttribute("href", "https://www.tiktok.com/@sample.tt");
+  await expect(side.getByRole("link", { name: "sample.example/impressum" })).toBeVisible();
   // One list of places, with the creator's own account once.
   await expect(page.locator(".profile-links").getByText("@sample.0")).toHaveCount(1);
-  await page.getByText("Full stored profile").click();
-  await expect(page.locator(".profile-raw-grid")).toContainText("Stats · Tiktok · Followers");
-  await expect(page.locator(".profile-raw-grid")).not.toContainText("platform ids");
-  await page.screenshot({ path: "/private/tmp/dubme-profile-full.png", fullPage: true });
-  expect(calls).toMatchObject({ contact: 1, details: 1 });
+  await expect(page.locator(".profile-hero-badges")).toContainText("Beauty & Grooming");
+  await expect(page.locator(".profile-hero-badges")).toContainText("Full profile");
 
-  // Reload: everything comes from the browser cache; nothing is fetched or charged again.
+  // Audience.
+  const audience = page.getByRole("region", { name: "Audience" });
+  await expect(audience.locator(".insight-tile")).toHaveText([
+    /Audience quality78\/100High share of genuine followers/,
+    /Top countryGermany71% of followers/,
+    /Core age group25–3443% of followers/,
+  ]);
+  await expect(audience.locator(".insight-bars").first()).toContainText("Germany71%");
+  await expect(audience.getByRole("img", { name: "Women 59%, Men 41%" })).toBeVisible();
+  await expect(audience).toContainText("Real people71%");
+  await expect(audience).toContainText("English61%");
+  await expect(audience.locator(".insight-interests")).toContainText("Beauty & Grooming18%");
+
+  // Growth and activity.
+  const growth = page.getByRole("region", { name: "Growth and activity" });
+  await expect(growth.getByRole("img")).toHaveAttribute("aria-label", /12 mo ago: 5.3K followers.*Now: 6.7K followers/);
+  await expect(growth.locator(".insight-changes li")).toHaveText(["3 months-5.5%", "6 months+30.7%", "12 months+24.6%"]);
+  await expect(growth).toContainText("Reels share100%");
+  // The same typical views as the profile facts, not a second figure.
+  await expect(growth).toContainText("Typical views21K");
+
+  // Brand work, with the workspace's own brand first.
+  const brands = page.getByRole("region", { name: "Brand collaborations" });
+  await expect(brands.getByRole("link", { name: "@catrice.cosmetics" })).toHaveAttribute("href", "https://www.instagram.com/catrice.cosmetics");
+  if (workspace === "essence") {
+    await expect(brands).toContainText("Has already worked with essence.");
+    await expect(brands.locator("li.is-own").first()).toContainText("essence");
+  }
+  await expect(brands.locator(".insight-checks")).toContainText("Has worked with brandsYes");
+  await expect(brands.locator(".insight-checks")).toContainText("Promotes affiliate linksNo");
+
+  // Reload: everything comes from the browser; nothing is fetched or charged again.
   await page.reload();
-  await expect(page.getByRole("link", { name: "collabs@example.com" })).toBeVisible();
+  await expect(side.getByRole("link", { name: "hello@sample.example" })).toBeVisible();
+  await expect(audience).toContainText("Germany");
   await expect(page.locator("a.profile-post")).toHaveCount(6);
   await expect(signals.getByText("#spf")).toBeVisible();
-  expect(calls).toEqual({ search: 1, posts: 1, analysis: 1, contact: 1, details: 1 });
+  expect(calls).toEqual({ search: 1, posts: 1, analysis: 1, enrich: 1 });
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: "/private/tmp/dubme-profile-mobile.png", fullPage: true });
+  await page.reload();
+  await expect(audience).toContainText("Germany");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   await page.setViewportSize({ width: 1440, height: 900 });
 
@@ -207,192 +212,123 @@ test("full profile: posts, content signals, and a paid unlock that fills in the 
 
 test("demo creators open a full profile without provider calls", async ({ page }) => {
   let calls = 0;
-  await page.route("**/api/creator-lookup/**", (route) => {
-    calls++;
-    return route.abort();
-  });
+  for (const path of ["**/api/creator-lookup/**", "**/api/creator-enrichment"])
+    await page.route(path, (route) => {
+      calls++;
+      return route.abort();
+    });
   await page.goto("/creators/maya");
   await expect(page.getByRole("heading", { name: "Maya Chen", level: 1 })).toBeVisible();
   await expect(page.getByText("Post insights are not available for demo profiles.")).toBeVisible();
   await expect(page.getByText("Demo creators are contacted through campaign invitations.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Unlock full profile" })).toHaveCount(0);
   expect(calls).toBe(0);
 });
 
-test("an unlock with little public data opens at once, without empty promises", async ({ page }) => {
-  await page.clock.install();
-  let checks = 0;
-  const sparse = {
-    ...details,
-    fullName: "Sample Creator",
-    emails: ["sam@example.com"],
-    phone: null, gender: null, language: null, city: null, state: null, niche: null,
-    country: "DE",
-    totalAudience: null, totalReach: null,
-    accounts: [details.accounts[0]],
+test("a thin full profile shows what it has, and says plainly what it lacks", async ({ page }) => {
+  await freeReads(page);
+  const thin = {
+    ...profile,
+    email: null,
+    emailStatus: "no_email",
+    emailType: null,
+    age: null,
+    income: null,
+    accounts: [],
     links: [],
-    fields: [{ label: "All usernames · Instagram", value: "sample.0" }],
+    brands: [],
+    growth: [],
+    audience: null,
+    partnerships: { brandDeals: null, paidPartnership: null, affiliateLinks: null, merch: null },
   };
-  await page.route("**/api/creator-lookup/posts", (route) => route.fulfill({ json: posts }));
-  await page.route("**/api/creator-lookup/analysis", (route) => route.fulfill({ json: analysis }));
-  await page.route("**/api/creator-lookup/contact", (route) =>
-    route.fulfill({
-      json: {
-        fullName: "Sample Creator", email: "sam@example.com", totalAudience: 42000, country: "DE",
-        charged: true, alreadyOwned: false, historyId, enrichmentRunning: true,
-      },
-    }),
-  );
-  await page.route("**/api/creator-lookup/details", (route) => {
-    checks++;
-    return route.fulfill({
-      json: checks === 1 ? { ...sparse, accounts: [], fields: [] } : { ...sparse, links: ["https://www.whatsapp.com/channel/0029Vb"] },
-    });
-  });
-  await page.goto("/creators/instagram%3Asample.0");
-  await page.getByRole("button", { name: "Unlock contact details" }).click();
-  await page.getByRole("button", { name: "Unlock", exact: true }).click();
-
-  const side = page.locator(".profile-side");
-  await expect(side.getByRole("link", { name: "sam@example.com" })).toBeVisible();
-  await expect(side).toContainText("Germany");
-  await expect(side.getByText(/Gathering|Getting the contact/)).toHaveCount(0);
-  await expect(side.getByText(/Phone|Niche/)).toHaveCount(0);
-  await expect(page.getByText("Full stored profile")).toHaveCount(0);
-  expect(checks).toBe(1);
-
-  // The page is complete at once: nothing spins while the rest is looked up.
-  await expect(side.getByRole("link", { name: "@sample.0" })).toBeVisible();
-  await expect(side).toContainText("Opening this profile again is free.");
-  await expect(side.getByRole("status")).toHaveCount(0);
-
-  // What was found meanwhile joins quietly, and the finished record ends the checks.
-  await page.clock.runFor(5_000);
-  await expect(side.getByRole("link", { name: "Open channel" })).toBeVisible();
-  await expect(side).toContainText("WhatsApp channel");
-  expect(checks).toBe(2);
-  await page.clock.runFor(300_000);
-  expect(checks).toBe(2);
-});
-
-test("a creator already unlocked on the account opens unlocked on a new device", async ({ page }) => {
-  const calls = { unlocked: 0, contact: 0, details: 0 };
-  await page.route("**/api/creator-lookup/posts", (route) => route.fulfill({ json: posts }));
-  await page.route("**/api/creator-lookup/analysis", (route) => route.fulfill({ json: analysis }));
-  await page.route("**/api/creator-lookup/unlocked", (route) => {
-    calls.unlocked++;
-    return route.fulfill({
-      json: { creators: { "instagram:sample.0": { historyId, unlockedAt: Date.UTC(2026, 11, 1, 12) } } },
-    });
-  });
-  await page.route("**/api/creator-lookup/contact", (route) => {
-    calls.contact++;
-    return route.abort();
-  });
-  await page.route("**/api/creator-lookup/details", (route) => {
-    calls.details++;
-    expect(route.request().postDataJSON()).toMatchObject({ historyId });
-    return route.fulfill({ json: details });
-  });
+  await page.route("**/api/creator-enrichment", (route) => route.fulfill({ json: { profile: thin, cost: 0, creditsLeft: 36 } }));
   await page.goto("/creators/instagram%3Asample.0");
   const side = page.locator(".profile-side");
-  await expect(side.getByRole("link", { name: "sam@example.com" })).toBeVisible();
-  await expect(side).toContainText("Unlocked 1 Dec 2026");
-  await expect(page.locator(".profile-hero-badges")).toContainText("Unlocked");
-  await expect(page.getByRole("button", { name: "Unlock contact details" })).toHaveCount(0);
-
-  // Kept in this browser from now on.
-  await page.reload();
-  await expect(side.getByRole("link", { name: "sam@example.com" })).toBeVisible();
-  expect(calls).toEqual({ unlocked: 1, contact: 0, details: 1 });
-});
-
-test("a profile saved incomplete completes itself, and keeps what it had", async ({ page }) => {
-  let checks = 0;
-  await page.route("**/api/creator-lookup/posts", (route) => route.fulfill({ json: posts }));
-  await page.route("**/api/creator-lookup/analysis", (route) => route.fulfill({ json: analysis }));
-  await page.route("**/api/creator-lookup/details", (route) => {
-    checks++;
-    return route.fulfill({
-      json: { ...details, phone: null, country: "DE", city: null, state: null, links: ["http://studio.example/contact"] },
-    });
-  });
-  await page.addInitScript(([id, old]) => {
-    if (localStorage.getItem("dubme-creator-profiles-v1")) return;
-    const savedAt = Date.UTC(2026, 11, 10);
-    localStorage.setItem("dubme-creator-profiles-v1", JSON.stringify({
-      posts: {}, analyses: {},
-      contacts: { "instagram:sample.0": { savedAt, fullName: null, email: "sam@example.com", totalAudience: null, country: null, charged: true, alreadyOwned: false, historyId: id, enrichmentRunning: true } },
-      details: { "instagram:sample.0": { savedAt, data: old } },
-    }));
-  }, [historyId, { ...details, partial: undefined, country: null, city: null, state: null, links: [] }] as const);
-  await page.goto("/creators/instagram%3Asample.0");
-  const side = page.locator(".profile-side");
-  await expect(side).toContainText("Germany");
-  await expect(side.getByRole("link", { name: "studio.example/contact" })).toHaveAttribute("href", "http://studio.example/contact");
-  await expect(side.getByRole("link", { name: "+44 20 7946 0000" })).toBeVisible();
-  await page.reload();
-  await expect(side).toContainText("Germany");
-  expect(checks).toBe(1);
+  await side.getByRole("button", { name: "Unlock full profile" }).click();
+  await side.getByRole("button", { name: "Unlock", exact: true }).click();
+  await expect(page.getByText("Full profile for @sample.0 unlocked. No credit was needed.")).toBeVisible();
+  await expect(side).toContainText("EmailNot available");
+  await expect(side).not.toContainText("Estimated earnings");
+  await expect(side).not.toContainText("Age");
+  await expect(page.getByRole("region", { name: "Audience" })).toContainText("No audience analysis is available");
+  await expect(page.getByRole("region", { name: "Brand collaborations" })).toContainText("No brand collaborations were found");
+  await expect(page.locator(".insight-checks")).toHaveCount(0);
+  // Without past follower counts there is no chart, but the activity figures stay.
+  const growth = page.getByRole("region", { name: "Growth and activity" });
+  await expect(growth.getByRole("img")).toHaveCount(0);
+  await expect(growth).toContainText("Posts per month5");
 });
 
 test("contact details can be copied", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.route("**/api/creator-lookup/posts", (route) => route.fulfill({ json: posts }));
-  await page.route("**/api/creator-lookup/analysis", (route) => route.fulfill({ json: analysis }));
-  await page.route("**/api/creator-lookup/unlocked", (route) =>
-    route.fulfill({ json: { creators: { "instagram:sample.0": { historyId, unlockedAt: Date.UTC(2026, 11, 1) } } } }),
-  );
-  await page.route("**/api/creator-lookup/details", (route) => route.fulfill({ json: details }));
+  await freeReads(page);
+  await page.route("**/api/creator-enrichment", (route) => route.fulfill({ json: enriched }));
   await page.goto("/creators/instagram%3Asample.0");
-  await page.getByRole("button", { name: "Copy collabs@example.com" }).click();
+  const side = page.locator(".profile-side");
+  await side.getByRole("button", { name: "Unlock full profile" }).click();
+  await side.getByRole("button", { name: "Unlock", exact: true }).click();
+  await page.getByRole("button", { name: "Copy hello@sample.example" }).click();
   await expect(page.getByText("Email address copied.")).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("collabs@example.com");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("hello@sample.example");
 });
 
-for (const failing of ["unlocked", "details"])
-  test(`unlocking still works when the ${failing} check fails`, async ({ page }) => {
-    await page.route("**/api/creator-lookup/posts", (route) => route.fulfill({ json: posts }));
-    await page.route("**/api/creator-lookup/analysis", (route) => route.fulfill({ json: analysis }));
-    await page.route("**/api/creator-lookup/unlocked", (route) =>
-      route.fulfill(
-        failing === "unlocked"
-          ? { status: 502, json: { error: "Unavailable." } }
-          : { json: { creators: { "instagram:sample.0": { historyId, unlockedAt: Date.now() } } } },
-      ),
-    );
-    await page.route("**/api/creator-lookup/details", (route) =>
-      route.fulfill({ status: 502, json: { error: "Unavailable." } }),
-    );
-    await page.goto("/creators/instagram%3Asample.0");
-    await expect(page.getByRole("button", { name: "Unlock contact details" })).toBeVisible();
-    await expect(page.locator(".profile-side").getByRole("alert")).toHaveCount(0);
-  });
-
-test("the email does not wait for the rest, and an unlock survives leaving the page", async ({ page }) => {
-  let contacts = 0;
-  let finishUnlock = () => {};
-  let finishDetails = () => {};
-  const unlocked = new Promise<void>((resolve) => (finishUnlock = resolve));
-  const detailed = new Promise<void>((resolve) => (finishDetails = resolve));
-  await page.route("**/api/creator-lookup/posts", (route) => route.fulfill({ json: posts }));
-  await page.route("**/api/creator-lookup/analysis", (route) => route.fulfill({ json: analysis }));
-  await page.route("**/api/creator-lookup/contact", async (route) => {
-    contacts++;
-    await unlocked;
+test("a creator the provider does not know costs nothing and is not offered again", async ({ page }) => {
+  let calls = 0;
+  await freeReads(page);
+  await page.route("**/api/creator-enrichment", (route) => {
+    calls++;
     return route.fulfill({
-      json: {
-        fullName: "Sample Creator", email: "sam@example.com", totalAudience: 42000, country: "DE",
-        charged: true, alreadyOwned: false, historyId, enrichmentRunning: false,
-      },
+      status: 404,
+      json: { code: "creator_not_found", error: "No full profile was found for this creator. No credit was used." },
     });
   });
-  await page.route("**/api/creator-lookup/details", async (route) => {
-    await detailed;
-    return route.fulfill({ json: details });
+  await page.goto("/creators/instagram%3Asample.0");
+  const side = page.locator(".profile-side");
+  await side.getByRole("button", { name: "Unlock full profile" }).click();
+  await side.getByRole("button", { name: "Unlock", exact: true }).click();
+  await expect(side.getByRole("alert")).toHaveText("No full profile was found for this creator. No credit was used.");
+  await expect(side.getByRole("button", { name: "Unlock full profile" })).toBeDisabled();
+  // The insights panel says the same, and its button is off too.
+  const preview = page.getByRole("region", { name: "Full profile" });
+  await expect(preview).toContainText("No full profile was found for this creator.");
+  await expect(preview.getByRole("button", { name: "Unlock full profile" })).toBeDisabled();
+  expect(calls).toBe(1);
+});
+
+test("without the provider key the reason shows beside the button that was used, and nothing is charged", async ({ page }) => {
+  await freeReads(page);
+  // Mocked: a test never reaches the real provider, whatever key the server has.
+  await page.route("**/api/creator-enrichment", (route) =>
+    route.fulfill({
+      status: 503,
+      json: { code: "not_configured", error: "Full profiles are not set up yet. No credit was used." },
+    }),
+  );
+  await page.goto("/creators/instagram%3Asample.0");
+  const preview = page.getByRole("region", { name: "Full profile" });
+  await preview.getByRole("button", { name: "Unlock full profile" }).click();
+  await preview.getByRole("button", { name: "Unlock", exact: true }).click();
+  await expect(preview.locator(".profile-error")).toHaveText("Full profiles are not set up yet. No credit was used.");
+  await expect(page.locator(".profile-side").getByRole("alert")).toHaveText(
+    "Full profiles are not set up yet. No credit was used.",
+  );
+  await expect(preview.getByRole("button", { name: "Unlock full profile" })).toBeEnabled();
+});
+
+test("an unlock survives leaving the page, and is never started twice", async ({ page }) => {
+  let calls = 0;
+  let finish = () => {};
+  const done = new Promise<void>((resolve) => (finish = resolve));
+  await freeReads(page);
+  await page.route("**/api/creator-enrichment", async (route) => {
+    calls++;
+    await done;
+    return route.fulfill({ json: enriched });
   });
   await page.goto("/creators/instagram%3Asample.0");
-  await page.getByRole("button", { name: "Unlock contact details" }).click();
-  await page.getByRole("button", { name: "Unlock", exact: true }).click();
+  const side = page.locator(".profile-side");
+  await side.getByRole("button", { name: "Unlock full profile" }).click();
+  await side.getByRole("button", { name: "Unlock", exact: true }).click();
   await expect(page.getByText("You can keep browsing")).toBeVisible();
 
   // Leave while it runs, then come back: still running, and no second unlock is offered.
@@ -400,16 +336,12 @@ test("the email does not wait for the rest, and an unlock survives leaving the p
   await expect(page).toHaveURL(/\/creators$/);
   await page.goBack();
   await expect(page.getByText("You can keep browsing")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Unlock contact details" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Unlock full profile" })).toHaveCount(0);
 
-  finishUnlock();
-  const side = page.locator(".profile-side");
-  await expect(side.getByRole("link", { name: "sam@example.com" })).toBeVisible();
-  await expect(page.getByText("Contact details for @sample.0 unlocked. 1 credit used.")).toBeVisible();
-  await expect(side.getByRole("link", { name: "collabs@example.com" })).toHaveCount(0);
-  finishDetails();
-  await expect(side.getByRole("link", { name: "collabs@example.com" })).toBeVisible();
-  expect(contacts).toBe(1);
+  finish();
+  await expect(side.getByRole("link", { name: "hello@sample.example" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Audience" })).toContainText("Germany");
+  expect(calls).toBe(1);
 });
 
 test("coming back from a profile shows the same search again, without a new request", async ({ page }) => {
@@ -420,8 +352,7 @@ test("coming back from a profile shows the same search again, without a new requ
       json: { creators: [creator], total: 1, nextOffset: null, usage: { freeCreatorsLeft: 70, creditsCharged: 0 } },
     });
   });
-  await page.route("**/api/creator-lookup/posts", (route) => route.fulfill({ json: posts }));
-  await page.route("**/api/creator-lookup/analysis", (route) => route.fulfill({ json: analysis }));
+  await freeReads(page);
   await page.goto("/creators");
   const box = page.getByRole("textbox", { name: "Search creators" });
   const card = page.locator(".creator-card").filter({ hasText: "Sample Creator" });

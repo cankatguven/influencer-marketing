@@ -1,55 +1,42 @@
 "use client";
 
-import { countryName, creatorLocation } from "@/features/creators/creator-location";
+import { creatorLocation } from "@/features/creators/creator-location";
 import { Badge, Button, Empty, Icon } from "@/components/ui";
 import { compact, type Creator } from "@/lib/model";
 import { useStore } from "@/lib/store";
 import { findDiscoveredCreator } from "@/infrastructure/creator-discovery-cache";
-import {
-  saveContact,
-  savedAnalysis,
-  savedContact,
-  savedDetails,
-  saveDetails,
-  savedPosts,
-} from "@/infrastructure/creator-profile-cache";
+import { savedAnalysis, savedEnrichment, savedPosts } from "@/infrastructure/creator-profile-cache";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { profileFee } from "@/features/campaigns/fee-suggestion";
 import { creatorActivity } from "./creator-activity";
 import { creatorDirectory, fromLookup } from "./creator-directory";
+import type { CreatorEnrichment } from "./creator-enrichment-types";
+import { AudiencePanel, BrandsPanel, GrowthPanel, InsightsPreview, languageName } from "./creator-insights";
 import {
+  enrichKey,
   inFlight,
   loadAnalysis,
+  loadEnrichment,
   loadPosts,
   lookupRef,
-  once,
-  post,
   type Failure,
   type Ref,
 } from "./creator-profile-data";
 import type {
-  LookupContactResult,
   LookupContentAnalysis,
   LookupPlatform,
   LookupPost,
   LookupPostsResult,
-  LookupProfileDetails,
-  LookupUnlocked,
 } from "./creator-lookup-types";
-import {
-  CreatorPortrait,
-  engagementLabel,
-  verifiedLabel,
-} from "./creator-results";
+import { CreatorPortrait, engagementLabel, verifiedLabel } from "./creator-results";
 import { prepareSimilarSearch } from "./discovery-filter-panel";
 
 type Load<T> =
   | { state: "idle" | "loading" }
   | { state: "ready"; data: T; savedAt?: number }
   | { state: "error"; error: string; code?: string };
-type Details = Extract<LookupProfileDetails, { status: "complete" }>;
 
 const platformNames: Record<string, string> = {
   instagram: "Instagram",
@@ -63,6 +50,7 @@ const platformNames: Record<string, string> = {
   snapchat: "Snapchat",
   pinterest: "Pinterest",
   linkedin: "LinkedIn",
+  onlyfans: "OnlyFans",
 };
 const platformIcons: Record<string, string> = {
   instagram: "Instagram",
@@ -76,6 +64,9 @@ const accountUrl: Record<LookupPlatform, (handle: string) => string> = {
   youtube: (handle) => `https://www.youtube.com/@${handle}`,
 };
 
+/** The provider's copy of a profile photo stops working a day after it was read. */
+const PICTURE_AGE = 23 * 60 * 60 * 1000;
+
 function platformName(key: string) {
   return platformNames[key] ?? key.replace(/^./, (c) => c.toUpperCase());
 }
@@ -88,18 +79,30 @@ function formatDate(value: string | number | null | undefined) {
     : date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
-function languageName(code: string | null) {
-  if (!code) return null;
-  try {
-    return new Intl.DisplayNames(["en"], { type: "language" }).of(code) ?? code;
-  } catch {
-    return code;
-  }
-}
-
 function sentenceCase(value: string | null) {
   return value ? value.charAt(0).toUpperCase() + value.slice(1).toLowerCase() : null;
 }
+
+function creditNote(cost: number) {
+  if (cost <= 0) return "No credit was needed.";
+  return cost === 1 ? "1 credit used." : `${Number(cost.toFixed(2))} credits used.`;
+}
+
+function money({ min, max, currency }: NonNullable<CreatorEnrichment["income"]>) {
+  const format = (value: number) =>
+    new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(value);
+  return min === max ? format(min) : `${format(min)}–${format(max).replace(/^\D+/, "")}`;
+}
+
+const emailNotes: Record<string, string> = {
+  valid: "Checked and deliverable",
+  unknown: "Not checked yet",
+};
+const emailTypes: Record<string, string> = {
+  business_email: "business address",
+  personal_email: "personal address",
+  role_based_email: "shared team address",
+};
 
 /** Links people know by name, so a row reads "WhatsApp channel" and not a long address. */
 const knownLinks: [pattern: RegExp, name: string, icon: string][] = [
@@ -123,93 +126,6 @@ function describeLink(url: string) {
   // The end of a channel address is only an id.
   const text = name === "WhatsApp channel" ? "Open channel" : (account ?? address.replace(/\/$/, ""));
   return { name, icon, text };
-}
-
-/** The provider keeps adding details for about a minute after an unlock. */
-const ENRICHED_AFTER = 60_000;
-/** When to look again after an unlock. Nothing on the page waits for these reads. */
-const CHECKS = [4_000, 10_000, 20_000, 35_000, ENRICHED_AFTER];
-/** A finished record always names at least the creator's own account. */
-const finished = (details: Details) => details.accounts.length > 0;
-/** How long a record that could only be read in part is left alone. */
-const PARTIAL_AGE = 10 * 60_000;
-/** Already shown as accounts, links and emails, or internal ids. */
-const REPEATED_FIELD = /^All (usernames|platform ids|profile links|profile emails)\b/i;
-
-/** A later read can come back thinner than an earlier one; what was found stays. */
-function mergeDetails(before: LookupProfileDetails | undefined, next: Details): Details {
-  if (before?.status !== "complete") return next;
-  const merged = { ...next } as Record<string, unknown>;
-  for (const [key, old] of Object.entries(before)) {
-    const value = merged[key];
-    if (value == null || (Array.isArray(value) && !value.length)) merged[key] = old;
-  }
-  return merged as Details;
-}
-
-/** Reads what an unlocked creator's record holds. Free; null when it is not ready. */
-const loadDetails = (id: string, ref: Ref, historyId: string) =>
-  once("details:" + id, () =>
-    post<LookupProfileDetails>("/api/creator-lookup/details", { ...ref, historyId }).then(
-      (data) => {
-        if (data.status !== "complete") return null;
-        const details = mergeDetails(savedDetails(id)?.data, data);
-        saveDetails(id, details);
-        return details;
-      },
-    ),
-  ).catch(() => null);
-
-/**
- * An unlock keeps running when the page is left, and a profile opened meanwhile joins it.
- * Saved at once: it is paid for, even if nobody is looking any more.
- */
-const unlockKey = (id: string) => "contact:" + id;
-const unlock = (id: string, ref: Ref) =>
-  once(unlockKey(id), () =>
-    post<LookupContactResult>("/api/creator-lookup/contact", ref).then((data) => {
-      saveContact(id, data);
-      return data;
-    }),
-  );
-
-/** The list of unlocked creators is read once and shared by every profile opened meanwhile. */
-const UNLOCKED_AGE = 5 * 60_000;
-let unlockedList: { at: number; creators: LookupUnlocked["creators"] } | null = null;
-async function findUnlocked(id: string) {
-  if (!unlockedList || Date.now() - unlockedList.at > UNLOCKED_AGE)
-    unlockedList = await once("unlocked", async () => {
-      const response = await fetch("/api/creator-lookup/unlocked", {
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!response.ok) throw new Error("Unlocked creators could not be read.");
-      const data = (await response.json()) as LookupUnlocked;
-      return { at: Date.now(), creators: data.creators ?? {} };
-    });
-  return unlockedList.creators[id.toLowerCase()] ?? null;
-}
-
-/**
- * A creator someone on this account unlocked before, for example on another device.
- * Free. Null when there is none or it cannot be read; unlocking then works as usual.
- */
-async function restoreUnlocked(id: string, ref: Ref) {
-  const found = await findUnlocked(id).catch(() => null);
-  if (!found) return null;
-  const details = await loadDetails(id, ref, found.historyId);
-  if (!details?.emails.length) return null;
-  const contact: LookupContactResult = {
-    fullName: details.fullName,
-    email: details.emails[0],
-    totalAudience: details.totalAudience,
-    country: details.country,
-    charged: false,
-    alreadyOwned: true,
-    historyId: found.historyId,
-    enrichmentRunning: Date.now() - found.unlockedAt < ENRICHED_AFTER,
-  };
-  saveContact(id, contact, found.unlockedAt);
-  return { contact, details, savedAt: found.unlockedAt };
 }
 
 /** A contact detail to use right away: open it, or copy it into another tool. */
@@ -329,86 +245,42 @@ export function CreatorProfilePage({ id }: { id: string }) {
   const [discovered, setDiscovered] = useState<Creator | null>(null);
   const [posts, setPosts] = useState<Load<LookupPostsResult>>({ state: "idle" });
   const [analysis, setAnalysis] = useState<Load<LookupContentAnalysis>>({ state: "idle" });
-  const [contact, setContact] = useState<Load<LookupContactResult>>({ state: "idle" });
-  const [full, setFull] = useState<Details | null>(null);
-  const [confirming, setConfirming] = useState(false);
-  const [checking, setChecking] = useState(!!ref);
-  const recheckTimer = useRef<number | undefined>(undefined);
+  const [enrichment, setEnrichment] = useState<Load<CreatorEnrichment>>({ state: "idle" });
+  /** Which unlock button asked; the question appears where it was asked. */
+  const [confirming, setConfirming] = useState<"preview" | "contact" | null>(null);
   const mounted = useRef(true);
 
   const known = creatorDirectory(tenant).find((c) => c.id === id) ?? null;
   const creator = known ?? discovered;
   const isLive = !!ref && (creator?.source === "lookup" || !creator);
 
-  /**
-   * Reads the unlocked record, then quietly looks again while the provider is still adding
-   * to it (`running`) or until a first read succeeds. It ends with the first finished
-   * record; what it finds joins the page, and nobody has to wait for it.
-   */
-  function followDetails(historyId: string, unlockedAt: number, running: boolean, known?: Details) {
-    if (!ref) return;
-    window.clearTimeout(recheckTimer.current);
-    const read = () =>
-      loadDetails(id, ref, historyId).then((data) => {
-        if (!mounted.current) return;
-        if (data) setFull(data);
-        next(data ?? known);
-      });
-    const next = (latest?: Details) => {
-      known = latest;
-      if (latest && (!running || finished(latest))) return;
-      const age = Date.now() - unlockedAt;
-      const at = CHECKS.find((check) => check > age);
-      if (at !== undefined) recheckTimer.current = window.setTimeout(read, at - age);
-    };
-    if (known) next(known);
-    else read();
+  /** Shows a full profile as soon as it arrives; it is saved even if nobody waits for it. */
+  async function showEnrichment(creatorRef: Ref) {
+    setEnrichment({ state: "loading" });
+    try {
+      const data = await loadEnrichment(id, creatorRef);
+      if (mounted.current) setEnrichment({ state: "ready", data: data.profile, savedAt: Date.now() });
+      return data;
+    } catch (cause) {
+      const failure = cause as Failure;
+      if (mounted.current) setEnrichment({ state: "error", error: failure.error, code: failure.code });
+      throw cause;
+    }
   }
 
-  // Browser-only sources: saved discovery results and previously loaded profile data.
+  // Browser-only sources: saved discovery results and a full profile paid for before.
   useEffect(() => {
     mounted.current = true;
-    let live = true;
+    setConfirming(null);
     const found = findDiscoveredCreator(id);
     if (found) setDiscovered(fromLookup(found));
-    const cachedContact = savedContact(id);
-    if (cachedContact)
-      setContact({ state: "ready", data: cachedContact, savedAt: cachedContact.savedAt });
-    const cachedDetails = savedDetails(id);
-    setFull(cachedDetails?.data.status === "complete" ? cachedDetails.data : null);
-    if (ref && cachedContact?.historyId) {
-      const { historyId, savedAt, enrichmentRunning } = cachedContact;
-      const readAt = cachedDetails?.savedAt ?? 0;
-      const partial =
-        cachedDetails?.data.status === "complete" ? cachedDetails.data.partial : undefined;
-      // Read again what was saved too early, only in part, or before all links were kept.
-      if (
-        partial === undefined ||
-        (partial && Date.now() - readAt > PARTIAL_AGE) ||
-        (enrichmentRunning && readAt < savedAt + ENRICHED_AFTER)
-      )
-        followDetails(historyId, savedAt, !!enrichmentRunning);
-    }
-    if (ref && !cachedContact && inFlight.has(unlockKey(id))) {
-      setChecking(false);
-      showUnlock(ref).catch(() => {});
-    } else if (ref && !cachedContact) {
-      setChecking(true);
-      restoreUnlocked(id, ref).then((restored) => {
-        if (!live) return;
-        if (restored) {
-          setFull(restored.details);
-          setContact({ state: "ready", data: restored.contact, savedAt: restored.savedAt });
-          if (restored.contact.enrichmentRunning)
-            followDetails(restored.contact.historyId!, restored.savedAt, true, restored.details);
-        }
-        setChecking(false);
-      });
-    } else setChecking(false);
+    const saved = savedEnrichment(id);
+    if (saved) setEnrichment({ state: "ready", data: saved.data, savedAt: saved.savedAt });
+    // An unlock started before leaving the page is still running: join it.
+    else if (ref && inFlight.has(enrichKey(id))) showEnrichment(ref).catch(() => {});
+    else setEnrichment({ state: "idle" });
     return () => {
-      live = false;
       mounted.current = false;
-      window.clearTimeout(recheckTimer.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
@@ -458,36 +330,15 @@ export function CreatorProfilePage({ id }: { id: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, postsSettled]);
 
-  /** The email shows as soon as it arrives; the rest of the record is added when ready. */
-  async function showUnlock(creatorRef: Ref) {
-    setContact({ state: "loading" });
-    try {
-      const data = await unlock(id, creatorRef);
-      if (!mounted.current) return data;
-      const unlockedAt = Date.now();
-      setContact({ state: "ready", data, savedAt: unlockedAt });
-      if (data.historyId) followDetails(data.historyId, unlockedAt, !!data.enrichmentRunning);
-      return data;
-    } catch (cause) {
-      const failure = cause as Failure;
-      if (mounted.current)
-        setContact({ state: "error", error: failure.error, code: failure.code });
-      throw cause;
-    }
-  }
-
-  async function unlockContact() {
+  async function unlockProfile() {
     if (!ref) return;
-    setConfirming(false);
+    setConfirming(null);
     try {
-      const data = await showUnlock(ref);
-      toast(
-        `Contact details for @${ref.handle} unlocked. ` +
-          (data.charged ? "1 credit used." : "No credit was needed."),
-      );
+      const data = await showEnrichment(ref);
+      toast(`Full profile for @${ref.handle} unlocked. ${creditNote(data.cost)}`);
     } catch {
       // The page shows the reason; elsewhere in the app a short note is enough.
-      if (!mounted.current) toast(`Contact details for @${ref.handle} could not be unlocked.`);
+      if (!mounted.current) toast(`The full profile for @${ref.handle} could not be loaded.`);
     }
   }
 
@@ -516,52 +367,112 @@ export function CreatorProfilePage({ id }: { id: string }) {
     );
 
   const insight = analysis.state === "ready" ? analysis.data : null;
-  const contactData = contact.state === "ready" ? contact.data : null;
+  const full = enrichment.state === "ready" ? enrichment.data : null;
   const metrics = posts.state === "ready" ? posts.data.metrics : null;
   const activity = posts.state === "ready" ? creatorActivity(posts.data.posts) : null;
-
   const sampled = posts.state === "ready" ? posts.data.posts.length : 0;
 
   const handle = creator?.handle ?? ref!.handle;
-  const name = creator?.name ?? insight?.profile?.fullName ?? full?.fullName ?? "@" + handle;
+  const name = creator?.name ?? full?.name ?? insight?.profile?.fullName ?? "@" + handle;
   const platform =
     creator?.platform ??
     { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube" }[ref!.platform];
-  const country = full?.country ?? contactData?.country;
-  const unlockedLocation = contactData
-    ? [full?.city, full?.state, country && countryName(country)].filter(Boolean).join(", ")
-    : "";
   const location =
-    unlockedLocation ||
-    (creator && creatorLocation(creator)) ||
-    insight?.profile?.location ||
-    "";
-  const bio = creator?.bio || insight?.profile?.bio;
-  const followers = creator?.followers ?? insight?.profile?.followers ?? null;
+    (creator && creatorLocation(creator)) || full?.location || insight?.profile?.location || "";
+  const bio = creator?.bio || full?.bio || insight?.profile?.bio;
+  const followers = creator?.followers ?? full?.followers ?? insight?.profile?.followers ?? null;
+  const engagement =
+    creator && engagementLabel(creator) !== "—"
+      ? engagementLabel(creator)
+      : full?.engagement != null
+        ? `${Number(full.engagement.toFixed(2))}%`
+        : "—";
+  const medianViews = metrics?.medianViews ?? full?.medianViews ?? null;
   // Waits for the posts, so the figure does not change while it is being read.
   const fee =
-    ref && contactData && postsSettled
-      ? profileFee({ views: metrics?.medianViews ?? null, followers: followers ?? 0 }, ref.platform)
+    ref && full && postsSettled
+      ? profileFee({ views: medianViews, followers: followers ?? 0 }, ref.platform)
       : null;
-  const fullName = full?.fullName ?? contactData?.fullName;
-  const emails = full?.emails.length ? full.emails : contactData?.email ? [contactData.email] : [];
-  const audience = full?.totalAudience ?? contactData?.totalAudience ?? null;
-  // With one account this only repeats the followers above.
-  const totalAudience = audience != null && audience > (followers ?? 0) * 1.02 ? audience : null;
-  const extraFields = full?.fields.filter((field) => !REPEATED_FIELD.test(field.label)) ?? [];
+  const niche = full?.niches[0];
+  const verified = creator?.lookupVerified ?? full?.verified ?? null;
   const band = insight?.followerBand;
   const captionLanguage = posts.state === "ready" ? languageName(posts.data.language ?? null) : null;
+  const hashtags = insight?.hashtags.length
+    ? insight.hashtags
+    : (full?.hashtags ?? []);
   const shortlisted = tenant.shortlist.includes(id);
+  const figure = (value: number | null | undefined) => (value != null ? compact(value) : "—");
   const stats: [string, string][] = [
-    ["Followers", followers != null ? compact(followers) : "—"],
-    ["Engagement", creator ? engagementLabel(creator) : "—"],
-    ["Avg. views", metrics?.avgViews != null ? compact(metrics.avgViews) : "—"],
-    ["Avg. likes", metrics?.avgLikes != null ? compact(metrics.avgLikes) : "—"],
-    ["Avg. comments", metrics?.avgComments != null ? compact(metrics.avgComments) : "—"],
+    ["Followers", figure(followers)],
+    ["Engagement", engagement],
+    ["Avg. views", figure(metrics?.avgViews ?? full?.avgViews)],
+    ["Avg. likes", figure(metrics?.avgLikes ?? full?.avgLikes)],
+    ["Avg. comments", figure(metrics?.avgComments ?? full?.avgComments)],
   ];
-  const otherAccounts = full?.accounts.filter(
-    (account) => !(account.platform === ref?.platform && account.handle.toLowerCase() === handle.toLowerCase()),
-  ) ?? [];
+  const photo =
+    !creator && full?.picture && enrichment.state === "ready" && Date.now() - (enrichment.savedAt ?? 0) < PICTURE_AGE
+      ? full.picture
+      : null;
+  const notFound = enrichment.state === "error" && enrichment.code === "creator_not_found";
+
+  /** An unlock button, the question before a credit is spent, or the wait after it. */
+  function unlockControl(where: "preview" | "contact") {
+    if (!ref) return null;
+    if (enrichment.state === "loading")
+      return where === "contact" ? (
+        <div className="profile-unlocking" role="status">
+          <span className="skeleton-block" />
+          <span className="skeleton-block" />
+          <span className="skeleton-block" />
+          <p>Loading the full profile. You can keep browsing, it will be saved here.</p>
+        </div>
+      ) : (
+        <p className="profile-enriching" role="status">
+          <Icon name="LoaderCircle" size={14} className="profile-spin" />
+          Reading audience, growth and brand data…
+        </p>
+      );
+    const question =
+      confirming === where ? (
+        <div className="profile-confirm">
+          <span>Use 1 credit?</span>
+          <Button variant="secondary" size="sm" onClick={() => setConfirming(null)}>
+            Cancel
+          </Button>
+          <Button size="sm" onClick={unlockProfile}>
+            Unlock
+          </Button>
+        </div>
+      ) : (
+        <Button
+          variant={where === "preview" ? "primary" : "secondary"}
+          className={where === "contact" ? "full-width" : undefined}
+          icon="Lock"
+          disabled={notFound}
+          onClick={() => setConfirming(where)}
+        >
+          Unlock full profile
+        </Button>
+      );
+    // A refusal shows beside both buttons, so it is seen wherever the unlock was asked for.
+    return (
+      <>
+        {enrichment.state === "error" && (
+          <p className="profile-error" role={where === "contact" ? "alert" : undefined}>
+            {enrichment.error}
+          </p>
+        )}
+        {question}
+      </>
+    );
+  }
+
+  const places = full
+    ? [
+        { platform: ref!.platform as string, handle, url: creator?.profileUrl || accountUrl[ref!.platform](handle) },
+        ...full.accounts,
+      ]
+    : [];
 
   return (
     <div className="creator-profile-page">
@@ -573,6 +484,8 @@ export function CreatorProfilePage({ id }: { id: string }) {
         <div className="profile-hero-photo">
           {creator ? (
             <CreatorPortrait creator={creator} />
+          ) : photo ? (
+            <img src={photo} alt={name} referrerPolicy="no-referrer" />
           ) : (
             <span className="lookup-card-avatar" aria-hidden="true">
               {handle.slice(0, 2).toUpperCase()}
@@ -582,15 +495,15 @@ export function CreatorProfilePage({ id }: { id: string }) {
         <div className="profile-hero-body">
           <div className="profile-hero-badges">
             {!isLive && <Badge tone="neutral">Demo profile</Badge>}
-            {creator?.lookupVerified && (
+            {verified && (
               <Badge tone="neutral">
                 <Icon name="CheckCircle2" size={13} /> Verified
               </Badge>
             )}
-            {full?.niche && <Badge tone="neutral">{full.niche}</Badge>}
-            {contactData && (
+            {niche && <Badge tone="neutral">{niche.label}</Badge>}
+            {full && (
               <Badge tone="neutral">
-                <Icon name="Check" size={13} /> Unlocked
+                <Icon name="Check" size={13} /> Full profile
               </Badge>
             )}
           </div>
@@ -629,10 +542,10 @@ export function CreatorProfilePage({ id }: { id: string }) {
             >
               Add to a campaign <Icon name="ArrowRight" size={16} />
             </Button>
-            {creator?.profileUrl && (
+            {(creator?.profileUrl || ref) && (
               <a
                 className="text-link"
-                href={creator.profileUrl}
+                href={creator?.profileUrl || accountUrl[ref!.platform](handle)}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -682,6 +595,20 @@ export function CreatorProfilePage({ id }: { id: string }) {
             )}
           </section>
 
+          {ref && full && (
+            <>
+              <AudiencePanel profile={full} />
+              <GrowthPanel
+                profile={full}
+                followers={followers}
+                latestPost={activity?.latest != null ? new Date(activity.latest).toISOString() : null}
+                typicalViews={medianViews}
+              />
+              <BrandsPanel profile={full} workspace={tenant.name} />
+            </>
+          )}
+          {ref && !full && <InsightsPreview>{unlockControl("preview")}</InsightsPreview>}
+
           {ref && (
             <section className="profile-panel" aria-label="Content signals">
               <header>
@@ -709,18 +636,18 @@ export function CreatorProfilePage({ id }: { id: string }) {
                     <span key={i} className="skeleton-block" />
                   ))}
                 </div>
-              ) : analysis.state === "error" ? (
+              ) : analysis.state === "error" && !hashtags.length ? (
                 <p className="profile-muted">{analysis.error}</p>
-              ) : insight && (insight.hashtags.length || insight.terms.length) ? (
+              ) : hashtags.length || insight?.terms.length ? (
                 <div className="profile-signal-groups">
                   <Signals
                     title="Top hashtags"
                     prefix="#"
-                    items={insight.hashtags.map((h) => ({ label: h.tag, count: h.count }))}
+                    items={hashtags.map((h) => ({ label: h.tag, count: h.count }))}
                   />
                   <Signals
                     title="Frequent terms"
-                    items={insight.terms.map((t) => ({ label: t.term, count: t.count }))}
+                    items={(insight?.terms ?? []).map((t) => ({ label: t.term, count: t.count }))}
                   />
                 </div>
               ) : (
@@ -746,63 +673,46 @@ export function CreatorProfilePage({ id }: { id: string }) {
               </footer>
             </section>
           )}
-
-          {extraFields.length > 0 && (
-            <section className="profile-panel">
-              <details className="profile-raw">
-                <summary>
-                  <span>
-                    <strong>Full stored profile</strong>
-                    <small>Every detail available for this creator</small>
-                  </span>
-                  <Icon name="ChevronDown" size={16} />
-                </summary>
-                <dl className="profile-raw-grid">
-                  {extraFields.map((field, index) => (
-                    <div key={field.label + index}>
-                      <dt>{field.label}</dt>
-                      <dd>{field.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </details>
-            </section>
-          )}
         </div>
 
         <aside className="profile-side">
           <section className="profile-panel">
             <header>
               <h2>Contact</h2>
-              {contactData && contact.state === "ready" && (
-                <span>Unlocked {formatDate(contact.savedAt)}</span>
-              )}
+              {full && enrichment.state === "ready" && <span>Unlocked {formatDate(enrichment.savedAt)}</span>}
             </header>
             {!ref ? (
               <p className="profile-muted">
                 Demo creators are contacted through campaign invitations.
               </p>
-            ) : contactData ? (
+            ) : full ? (
               <div className="profile-unlocked">
                 <dl className="profile-facts">
-                  {fullName && fullName !== name && <Fact label="Full name">{fullName}</Fact>}
-                  <Fact label={emails.length > 1 ? "Emails" : "Email"}>
-                    {emails.length ? (
+                  {full.name && full.name !== name && <Fact label="Full name">{full.name}</Fact>}
+                  <Fact label="Email">
+                    {full.email ? (
                       <span className="profile-stack">
-                        {emails.map((email) => (
-                          <ContactLine
-                            key={email}
-                            href={`mailto:${email}`}
-                            value={email}
-                            onCopied={() => toast("Email address copied.")}
-                          />
-                        ))}
+                        <ContactLine
+                          href={`mailto:${full.email}`}
+                          value={full.email}
+                          onCopied={() => toast("Email address copied.")}
+                        />
+                        {(emailNotes[full.emailStatus ?? ""] || full.emailType) && (
+                          <small className="profile-email-note">
+                            {[emailNotes[full.emailStatus ?? ""], full.emailType && emailTypes[full.emailType]]
+                              .filter(Boolean)
+                              .join(" · ")
+                              .replace(/^./, (c) => c.toUpperCase())}
+                          </small>
+                        )}
                       </span>
+                    ) : full.emailStatus === "invalid" ? (
+                      "Failed the delivery check"
                     ) : (
                       "Not available"
                     )}
                   </Fact>
-                  {full?.phone && (
+                  {full.phone && (
                     <Fact label="Phone">
                       <ContactLine
                         href={`tel:${full.phone.replace(/[^\d+]/g, "")}`}
@@ -812,43 +722,36 @@ export function CreatorProfilePage({ id }: { id: string }) {
                     </Fact>
                   )}
                   {location && <Fact label="Location">{location}</Fact>}
-                  {full?.niche && <Fact label="Niche">{full.niche}</Fact>}
-                  {full?.gender && <Fact label="Gender">{sentenceCase(full.gender)}</Fact>}
-                  {full?.language && <Fact label="Language">{languageName(full.language)}</Fact>}
-                  {totalAudience != null && (
-                    <Fact label="Audience, all platforms">{compact(totalAudience)}</Fact>
-                  )}
-                  {full?.totalReach != null && (
-                    <Fact label="Total reach">{compact(full.totalReach)}</Fact>
-                  )}
+                  {full.gender && <Fact label="Gender">{sentenceCase(full.gender)}</Fact>}
+                  {full.age && <Fact label="Age">{full.age.min}–{full.age.max}</Fact>}
+                  {full.language && <Fact label="Language">{languageName(full.language)}</Fact>}
                   {fee && <Fact label={`Estimated fee · ${fee.work}`}>{fee.range ?? "On request"}</Fact>}
+                  {full.income && <Fact label="Estimated earnings · 90 days">{money(full.income)}</Fact>}
                 </dl>
                 {fee && (
                   <p className="profile-muted profile-fee-note">
                     {fee.range
-                      ? `Our estimate from ${metrics?.medianViews != null ? "typical views" : "the follower count"} at German market prices. The creator sets the final fee.`
+                      ? `Our estimate from ${medianViews != null ? "typical views" : "the follower count"} at German market prices. The creator sets the final fee.`
                       : "At this reach, fees are agreed individually."}
                   </p>
                 )}
                 <div className="profile-linked">
                   <h3>Where to find them</h3>
                   <ul className="profile-links">
-                    {[{ platform: ref.platform as string, handle, url: creator?.profileUrl || accountUrl[ref.platform](handle) }, ...otherAccounts].map(
-                      (account) => (
-                        <li key={account.platform + account.handle}>
-                          <Icon name={platformIcons[account.platform] ?? "Globe"} size={14} />
-                          <span>{platformName(account.platform)}</span>
-                          {account.url ? (
-                            <a href={account.url} target="_blank" rel="noopener noreferrer">
-                              @{account.handle}
-                            </a>
-                          ) : (
-                            <strong>@{account.handle}</strong>
-                          )}
-                        </li>
-                      ),
-                    )}
-                    {full?.links.map((url) => {
+                    {places.map((account) => (
+                      <li key={account.platform + account.handle}>
+                        <Icon name={platformIcons[account.platform] ?? "Globe"} size={14} />
+                        <span>{platformName(account.platform)}</span>
+                        {account.url ? (
+                          <a href={account.url} target="_blank" rel="noopener noreferrer">
+                            @{account.handle}
+                          </a>
+                        ) : (
+                          <strong>@{account.handle}</strong>
+                        )}
+                      </li>
+                    ))}
+                    {full.links.map((url) => {
                       const link = describeLink(url);
                       return (
                         <li key={url}>
@@ -866,61 +769,34 @@ export function CreatorProfilePage({ id }: { id: string }) {
                   Unlocked for your team. Opening this profile again is free.
                 </p>
               </div>
-            ) : checking ? (
-              <p className="profile-enriching" role="status">
-                <Icon name="LoaderCircle" size={14} className="profile-spin" />
-                Checking contact details…
-              </p>
             ) : (
               <>
-                {contact.state !== "loading" && (
+                {enrichment.state !== "loading" && (
                   <>
                     <ul className="profile-locked">
                       <li>
                         <Icon name="Mail" size={14} />
-                        Email address
+                        Checked email address
+                        <Icon name="Lock" size={12} />
+                      </li>
+                      <li>
+                        <Icon name="Link2" size={14} />
+                        Phone and linked accounts
+                        <Icon name="Lock" size={12} />
+                      </li>
+                      <li>
+                        <Icon name="UsersRound" size={14} />
+                        Audience, growth and brands
                         <Icon name="Lock" size={12} />
                       </li>
                     </ul>
                     <p className="profile-muted">
-                      Plus the country, phone, website and linked accounts when they are public. Uses 1
-                      credit, or none if this creator is already unlocked.
+                      From the creator&apos;s public profiles, when they share them. Uses 1 credit; opening
+                      the profile again is free.
                     </p>
                   </>
                 )}
-                {contact.state === "error" && (
-                  <p className="profile-error" role="alert">
-                    {contact.error}
-                  </p>
-                )}
-                {contact.state === "loading" ? (
-                  <div className="profile-unlocking" role="status">
-                    <span className="skeleton-block" />
-                    <span className="skeleton-block" />
-                    <span className="skeleton-block" />
-                    <p>Unlocking. You can keep browsing, it will be saved here.</p>
-                  </div>
-                ) : confirming ? (
-                  <div className="profile-confirm">
-                    <span>Use 1 credit?</span>
-                    <Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>
-                      Cancel
-                    </Button>
-                    <Button size="sm" onClick={unlockContact}>
-                      Unlock
-                    </Button>
-                  </div>
-                ) : (
-                  <Button
-                    variant="secondary"
-                    className="full-width"
-                    icon="Lock"
-                    disabled={contact.state === "error" && contact.code === "no_email"}
-                    onClick={() => setConfirming(true)}
-                  >
-                    Unlock contact details
-                  </Button>
-                )}
+                {unlockControl("contact")}
               </>
             )}
           </section>
@@ -931,14 +807,21 @@ export function CreatorProfilePage({ id }: { id: string }) {
             </header>
             <dl className="profile-facts">
               <Fact label="Platform">{platform}</Fact>
-              {location && !contactData && <Fact label="Location">{location}</Fact>}
+              {location && !full && <Fact label="Location">{location}</Fact>}
+              {full?.accountType && <Fact label="Account type">{sentenceCase(full.accountType)}</Fact>}
+              {niche && (
+                <Fact label="Niche">{[niche.label, niche.sub[0]?.label].filter(Boolean).join(" · ")}</Fact>
+              )}
+              {full?.category && <Fact label="Category">{full.category}</Fact>}
               {band && (
                 <Fact label="Size band">
                   {compact(band.min)}–{compact(band.max)}
                 </Fact>
               )}
-              {creator && verifiedLabel(creator) !== "—" && (
+              {creator && verifiedLabel(creator) !== "—" ? (
                 <Fact label="Platform verified">{verifiedLabel(creator)}</Fact>
+              ) : (
+                full?.verified != null && <Fact label="Platform verified">{full.verified ? "Yes" : "No"}</Fact>
               )}
               {captionLanguage && <Fact label="Caption language">{captionLanguage}</Fact>}
               {activity?.latest != null && (
@@ -950,14 +833,14 @@ export function CreatorProfilePage({ id }: { id: string }) {
                   {activity.ads.count} of {activity.ads.of} recent posts
                 </Fact>
               )}
-              {metrics?.medianViews != null && (
-                <Fact label="Median views">{compact(metrics.medianViews)}</Fact>
+              {medianViews != null && <Fact label="Median views">{compact(medianViews)}</Fact>}
+              {(metrics?.medianLikes ?? full?.medianLikes) != null && (
+                <Fact label="Median likes">{compact((metrics?.medianLikes ?? full?.medianLikes)!)}</Fact>
               )}
-              {metrics?.medianLikes != null && (
-                <Fact label="Median likes">{compact(metrics.medianLikes)}</Fact>
-              )}
-              {metrics?.medianComments != null && (
-                <Fact label="Median comments">{compact(metrics.medianComments)}</Fact>
+              {(metrics?.medianComments ?? full?.medianComments) != null && (
+                <Fact label="Median comments">
+                  {compact((metrics?.medianComments ?? full?.medianComments)!)}
+                </Fact>
               )}
               {creator?.source !== "lookup" && creator && (
                 <Fact label="Estimated fee">€{creator.fee.toLocaleString()}</Fact>

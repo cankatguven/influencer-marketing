@@ -1,3 +1,4 @@
+import type { CreatorEnrichment } from "@/features/creators/creator-enrichment-types";
 import type {
   LookupContactResult,
   LookupContentAnalysis,
@@ -7,8 +8,9 @@ import type {
 
 /**
  * Browser storage for full-profile data. Recent posts expire after 72 hours; content
- * insights stay until the demo is reset, so a match keeps its explanation. Unlocked contact details and the enriched profile are kept, because they
- * were paid for and unlocking again could spend a credit.
+ * insights stay until the demo is reset, so a match keeps its explanation. Unlocked contact details,
+ * the enriched profile and full profiles are kept, because they were paid for and
+ * unlocking again could spend a credit.
  */
 const STORAGE_KEY = "dubme-creator-profiles-v1";
 const MAX_AGE = 72 * 60 * 60 * 1000;
@@ -19,8 +21,9 @@ type Store = {
   analyses: Record<string, Entry<LookupContentAnalysis>>;
   contacts: Record<string, LookupContactResult & { savedAt: number }>;
   details: Record<string, Entry<LookupProfileDetails>>;
+  enrichments: Record<string, Entry<CreatorEnrichment>>;
 };
-let memory: Store = { posts: {}, analyses: {}, contacts: {}, details: {} };
+let memory: Store = { posts: {}, analyses: {}, contacts: {}, details: {}, enrichments: {} };
 
 function read(): Store {
   try {
@@ -33,6 +36,7 @@ function read(): Store {
           analyses: value.analyses ?? {},
           contacts: value.contacts ?? {},
           details: value.details ?? {},
+          enrichments: value.enrichments ?? {},
         };
     }
   } catch {
@@ -108,4 +112,13 @@ export function savedDetails(id: string) {
 export function saveDetails(id: string, data: LookupProfileDetails) {
   const store = read();
   write({ ...store, details: { ...store.details, [id]: { savedAt: Date.now(), data } } });
+}
+
+export function savedEnrichment(id: string) {
+  return read().enrichments[id] ?? null;
+}
+
+export function saveEnrichment(id: string, data: CreatorEnrichment) {
+  const store = read();
+  write({ ...store, enrichments: { ...store.enrichments, [id]: { savedAt: Date.now(), data } } });
 }

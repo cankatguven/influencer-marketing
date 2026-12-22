@@ -1,0 +1,731 @@
+{
+ "result": {
+  "instagram": {
+   "user_id": "1000000001",
+   "handle": "sample.creator",
+   "followers_count": 6654,
+   "engagement_percent": 2.11,
+   "avg_likes": 1461.77,
+   "avg_comments": 16.2,
+   "following_count": 428,
+   "most_recent_post_date": "2026-12-20",
+   "is_streamer": false,
+   "is_video_creator": true,
+   "audience": {
+    "audience_countries": [
+     {
+      "value": "Germany",
+      "weight": 0.7102
+     },
+     {
+      "value": "Brazil",
+      "weight": 0.0327
+     },
+     {
+      "value": "Turkey",
+      "weight": 0.0286
+     },
+     {
+      "value": "Iran",
+      "weight": 0.0265
+     },
+     {
+      "value": "Indonesia",
+      "weight": 0.0204
+     }
+    ],
+    "audience_languages": [
+     {
+      "value": "en",
+      "weight": 0.6124
+     },
+     {
+      "value": "de",
+      "weight": 0.1993
+     },
+     {
+      "value": "ar",
+      "weight": 0.021
+     }
+    ],
+    "audience_age_brackets": [
+     {
+      "value": "25-34",
+      "weight": 0.4329
+     },
+     {
+      "value": "18-24",
+      "weight": 0.3519
+     },
+     {
+      "value": "35-44",
+      "weight": 0.0987
+     },
+     {
+      "value": "13-17",
+      "weight": 0.0709
+     },
+     {
+      "value": "45-60",
+      "weight": 0.0456
+     }
+    ],
+    "audience_genders": [
+     {
+      "value": "female",
+      "weight": 0.5945
+     },
+     {
+      "value": "male",
+      "weight": 0.4055
+     }
+    ],
+    "audience_male_per_age": [
+     {
+      "value": "25-34",
+      "weight": 0.1823
+     },
+     {
+      "value": "18-24",
+      "weight": 0.1063
+     },
+     {
+      "value": "35-44",
+      "weight": 0.0532
+     },
+     {
+      "value": "13-17",
+      "weight": 0.0304
+     },
+     {
+      "value": "45-60",
+      "weight": 0.0253
+     }
+    ],
+    "audience_female_per_age": [
+     {
+      "value": "25-34",
+      "weight": 0.2506
+     },
+     {
+      "value": "18-24",
+      "weight": 0.2456
+     },
+     {
+      "value": "35-44",
+      "weight": 0.0456
+     },
+     {
+      "value": "13-17",
+      "weight": 0.0405
+     },
+     {
+      "value": "45-60",
+      "weight": 0.0203
+     }
+    ],
+    "audience_interests": [
+     {
+      "value": "Beauty & Grooming",
+      "weight": 0.1759,
+      "sub_interests": [
+       {
+        "value": "Makeup",
+        "weight": 0.1412
+       },
+       {
+        "value": "Skincare",
+        "weight": 0.0791
+       }
+      ]
+     },
+     {
+      "value": "Sports",
+      "weight": 0.1357,
+      "sub_interests": [
+       {
+        "value": "Football & Soccer",
+        "weight": 0.0678
+       }
+      ]
+     },
+     {
+      "value": "Travel & Tourism",
+      "weight": 0.0854,
+      "sub_interests": [
+       {
+        "value": "European Travel",
+        "weight": 0.0508
+       }
+      ]
+     },
+     {
+      "value": "Lifestyle & Personal Development",
+      "weight": 0.0854,
+      "sub_interests": [
+       {
+        "value": "Mindset & Personal Growth",
+        "weight": 0.0339
+       }
+      ]
+     },
+     {
+      "value": "Fashion, Apparel & Accessories",
+      "weight": 0.0754,
+      "sub_interests": [
+       {
+        "value": "Fashion Styling & Trends",
+        "weight": 0.0339
+       }
+      ]
+     },
+     {
+      "value": "Photography & Videography",
+      "weight": 0.0704,
+      "sub_interests": [
+       {
+        "value": "Travel & Documentary Photography",
+        "weight": 0.0282
+       }
+      ]
+     },
+     {
+      "value": "Entertainment & Media",
+      "weight": 0.0704,
+      "sub_interests": null
+     },
+     {
+      "value": "Pets & Animals",
+      "weight": 0.0653,
+      "sub_interests": [
+       {
+        "value": "Dogs",
+        "weight": 0.0339
+       },
+       {
+        "value": "Horses & Equines",
+        "weight": 0.0226
+       }
+      ]
+     },
+     {
+      "value": "Music",
+      "weight": 0.0603,
+      "sub_interests": null
+     },
+     {
+      "value": "Automotive & Transportation",
+      "weight": 0.0553,
+      "sub_interests": null
+     }
+    ],
+    "audience_cities": null,
+    "audience_reachability": [
+     {
+      "value": "0-500",
+      "weight": 0.5182
+     },
+     {
+      "value": "500-1000",
+      "weight": 0.2039
+     },
+     {
+      "value": "1500+",
+      "weight": 0.1899
+     },
+     {
+      "value": "1000-1500",
+      "weight": 0.088
+     }
+    ],
+    "audience_credibility": {
+     "class": "best",
+     "score": 78.26,
+     "audience_types": [
+      {
+       "value": "real_person",
+       "weight": 0.7106
+      },
+      {
+       "value": "mass_follower",
+       "weight": 0.1736
+      },
+      {
+       "value": "influencer",
+       "weight": 0.0729
+      },
+      {
+       "value": "suspicious",
+       "weight": 0.0429
+      }
+     ]
+    }
+   },
+   "brands_found": [
+    "kyliecosmetics",
+    "elfcosmetics",
+    "patricktabeauty",
+    "yslbeauty",
+    "maccosmeticsgermany",
+    "refybeauty",
+    "hudabeauty",
+    "maybelline_de",
+    "narsissist",
+    "catrice.cosmetics",
+    "anastasiabeverlyhills",
+    "kosas",
+    "toofaced",
+    "essence_cosmetics",
+    "fentybeauty",
+    "dianazurloewen",
+    "artdeco_cosmetics",
+    "merit",
+    "essence",
+    "maybelline",
+    "icrush_jewelry"
+   ],
+   "median_comments": 13.5,
+   "creator_follower_growth": {
+    "last_3_months_percent": -5.47,
+    "last_6_months_percent": 30.67,
+    "last_9_months_percent": 28.85,
+    "last_12_months_percent": 24.59,
+    "followers_count_3_months_ago": 7039,
+    "followers_count_6_months_ago": 5092,
+    "followers_count_9_months_ago": 5164,
+    "followers_count_12_months_ago": 5341
+   },
+   "feed": null,
+   "hashtags": [
+    "btwtrend",
+    "meritbeauty",
+    "schminken",
+    "icrush",
+    "beautytok",
+    "antibabypille",
+    "randomlips",
+    "matchamood",
+    "chuckymakeup",
+    "mascarareview",
+    "rhodepocketblush",
+    "makeupchallenge",
+    "aufgebraucht",
+    "dmhaul",
+    "newmakeup",
+    "makeupprodukte",
+    "matchalover",
+    "dzlbodyspray",
+    "catriceneuheiten",
+    "anuaskincare",
+    "yslblush",
+    "makeuptrend",
+    "brownmascara",
+    "hudabeautylipcontourstain",
+    "germanymakeup",
+    "tubingmascara",
+    "makeup",
+    "matcharaspberry",
+    "grwm",
+    "blushswatch",
+    "lipstickchallenge",
+    "haruharuwonder",
+    "makeuptest",
+    "blonzing",
+    "meritblush",
+    "bodyspray",
+    "icrushjewelry",
+    "makeuptipps",
+    "halloween",
+    "catlover",
+    "lustigemakeupchallenge",
+    "essence",
+    "drogerieprodukte",
+    "mascarahack",
+    "pinkblush",
+    "pilleabsetzen",
+    "wecreate",
+    "yslmakeup",
+    "hawaiiantropic",
+    "wecreatemesse",
+    "makeupfavoriten",
+    "lipcombo",
+    "randomlipcombo",
+    "trenditup",
+    "drogeriemakeup",
+    "puderempfehlung",
+    "mascara",
+    "essencemakeup",
+    "tryonhaul",
+    "highendmakeup",
+    "dmdrogerie",
+    "giveaway",
+    "lorealistar",
+    "livewithwonderdaybyday",
+    "ichhabsdirnochniegesagt",
+    "flopprodukte",
+    "influencermesse",
+    "rhode",
+    "lipswatches",
+    "glassskin",
+    "makeupneuheiten",
+    "ichhabsdirnochniegesagtaber",
+    "hudabeautyblush",
+    "sonnenbrillen",
+    "aufgebrauchteprodukte",
+    "worldcupmakeup",
+    "viralhack",
+    "yslbeauty",
+    "smelllikepeach",
+    "drogerielipliner",
+    "schminke",
+    "empfindlichehaut",
+    "greyeyeshadow",
+    "dmfinds",
+    "makeupdupes",
+    "drogerieneuheiten",
+    "upsidedown",
+    "makeupfreundin",
+    "halloweenmakeup",
+    "icrushcollection",
+    "matcha",
+    "october",
+    "milkyessence",
+    "foundationtest",
+    "grwmmakeup",
+    "essenceneuheiten",
+    "mcobeauty",
+    "chuckydoll",
+    "makeuphack",
+    "funnymakeup",
+    "maybellineliftergel",
+    "drogeriechallenge",
+    "rhodeblush",
+    "trends",
+    "wolfera",
+    "schminkfrau",
+    "dzl",
+    "mascaratest",
+    "hudabeauty",
+    "topprodukte",
+    "rossmannmakeup",
+    "creamblush",
+    "badomens",
+    "shoppinghaul",
+    "dmshopping",
+    "matchaaddict",
+    "blush",
+    "lustigechallenge",
+    "drogerieneuheit",
+    "viralmakeuptrend",
+    "beautyhacks",
+    "blushtrend"
+   ],
+   "hashtags_count": [
+    {
+     "name": "schminke",
+     "count": 3
+    },
+    {
+     "name": "mascaratest",
+     "count": 3
+    },
+    {
+     "name": "hudabeauty",
+     "count": 2
+    },
+    {
+     "name": "drogeriemakeup",
+     "count": 2
+    },
+    {
+     "name": "creamblush",
+     "count": 2
+    },
+    {
+     "name": "mascarareview",
+     "count": 2
+    },
+    {
+     "name": "mascara",
+     "count": 2
+    },
+    {
+     "name": "lorealistar",
+     "count": 2
+    },
+    {
+     "name": "makeupwrapped",
+     "count": 1
+    },
+    {
+     "name": "wrapped2026",
+     "count": 1
+    },
+    {
+     "name": "kikomilano",
+     "count": 1
+    },
+    {
+     "name": "kikolipgloss",
+     "count": 1
+    },
+    {
+     "name": "lipgloss",
+     "count": 1
+    },
+    {
+     "name": "glitterlipgloss",
+     "count": 1
+    },
+    {
+     "name": "kikomilanolipgloss",
+     "count": 1
+    },
+    {
+     "name": "yslblush",
+     "count": 1
+    },
+    {
+     "name": "makemeblush",
+     "count": 1
+    },
+    {
+     "name": "antiblush",
+     "count": 1
+    },
+    {
+     "name": "yslmakeup",
+     "count": 1
+    },
+    {
+     "name": "lorealparismakeup",
+     "count": 1
+    },
+    {
+     "name": "extensionistmascara",
+     "count": 1
+    },
+    {
+     "name": "makeuphack",
+     "count": 1
+    },
+    {
+     "name": "greyeyeshadow",
+     "count": 1
+    },
+    {
+     "name": "mascarahack",
+     "count": 1
+    },
+    {
+     "name": "beautyhacks",
+     "count": 1
+    },
+    {
+     "name": "viralhack",
+     "count": 1
+    },
+    {
+     "name": "meritbeauty",
+     "count": 1
+    },
+    {
+     "name": "blushswatch",
+     "count": 1
+    },
+    {
+     "name": "makeuptest",
+     "count": 1
+    },
+    {
+     "name": "meritblush",
+     "count": 1
+    },
+    {
+     "name": "blonzing",
+     "count": 1
+    },
+    {
+     "name": "hudabeautyblush",
+     "count": 1
+    },
+    {
+     "name": "makeup",
+     "count": 1
+    },
+    {
+     "name": "tubingmascara",
+     "count": 1
+    },
+    {
+     "name": "beautytok",
+     "count": 1
+    },
+    {
+     "name": "dzl",
+     "count": 1
+    },
+    {
+     "name": "dzlbodyspray",
+     "count": 1
+    },
+    {
+     "name": "drogerieneuheit",
+     "count": 1
+    },
+    {
+     "name": "bodyspray",
+     "count": 1
+    },
+    {
+     "name": "smelllikepeach",
+     "count": 1
+    },
+    {
+     "name": "pinkblush",
+     "count": 1
+    },
+    {
+     "name": "wolfera",
+     "count": 1
+    },
+    {
+     "name": "blushtrend",
+     "count": 1
+    },
+    {
+     "name": "makeuptrend",
+     "count": 1
+    },
+    {
+     "name": "rhode",
+     "count": 1
+    },
+    {
+     "name": "rhodeblush",
+     "count": 1
+    },
+    {
+     "name": "blush",
+     "count": 1
+    },
+    {
+     "name": "newmakeup",
+     "count": 1
+    },
+    {
+     "name": "rhodepocketblush",
+     "count": 1
+    },
+    {
+     "name": "brownmascara",
+     "count": 1
+    }
+   ],
+   "income": {
+    "min": 100.0,
+    "max": 300.0,
+    "currency": "USD"
+   },
+   "median_likes": 117.0,
+   "lookalikes": null,
+   "locations": null,
+   "niches": [
+    {
+     "value": "Beauty & Grooming",
+     "weight": 0.9987,
+     "sub_niches": [
+      {
+       "value": "Makeup",
+       "weight": 0.996
+      },
+      {
+       "value": "Skincare",
+       "weight": 0.8095
+      }
+     ]
+    }
+   ],
+   "posting_frequency_recent_months": 5.0,
+   "promotes_affiliate_links": false,
+   "reels": {
+    "avg_likes": 1461.77,
+    "avg_views": 13605.5,
+    "avg_comments": 16.2,
+    "median_likes": 117.0,
+    "median_views": 3971.0,
+    "median_comments": 13.5,
+    "engagement_percent": 2.11,
+    "posting_frequency": 5.0,
+    "last_post_date": "2026-11-15",
+    "reels_percent": 100.0
+   },
+   "reels_percent_last_12_posts": 91.67,
+   "tagged": [
+    {
+     "user_id": null,
+     "handle": "sample.friend"
+    }
+   ],
+   "biography": "Beauty content creator 🇩🇪",
+   "category": null,
+   "contact_phone_number": null,
+   "full_name": "Sample Creator ✨",
+   "has_profile_pic": true,
+   "is_business_account": false,
+   "is_private": false,
+   "is_verified": false,
+   "language_code": [
+    "de"
+   ],
+   "links_in_bio": [
+    "https://www.sample.example/impressum"
+   ],
+   "profile_picture": "https://example.com/sample.jpg"
+  },
+  "youtube": null,
+  "tiktok": null,
+  "onlyfans": null,
+  "twitter": null,
+  "twitch": null,
+  "age_group": {
+   "min": 23,
+   "max": 31
+  },
+  "contact_phone_number": null,
+  "email": "hello@sample.example",
+  "email_status": "valid",
+  "email_type": "business_email",
+  "first_name": "Sample",
+  "gender": "female",
+  "has_brand_deals": true,
+  "has_link_in_bio": false,
+  "has_merch": true,
+  "links_in_bio": [
+   "https://sample.example/impressum"
+  ],
+  "location": "Germany",
+  "other_links": null,
+  "profile_type": "creator",
+  "speaking_language": "de",
+  "connected_platforms": [
+   {
+    "platform": "instagram",
+    "user_id": "1000000001",
+    "handle": "sample.creator",
+    "url": "https://www.instagram.com/sample.creator"
+   },
+   {
+    "platform": "tiktok",
+    "user_id": "2000000002",
+    "handle": "sample.tt",
+    "url": "https://www.tiktok.com/@sample.tt"
+   }
+  ]
+ },
+ "meta": {
+  "credits_cost": 1.0,
+  "credits_left": 37.12,
+  "refreshed_at": "2026-12-22T06:16:43Z"
+ }
+}
