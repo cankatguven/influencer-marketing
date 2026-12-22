@@ -1,4 +1,5 @@
 import { ENRICHMENT_SHAPE, upgradeEnrichment } from "@/features/creators/creator-enrichment-shape";
+import type { ClubPost, ClubProfile } from "@/features/creators/creator-club-types";
 import type { CreatorEnrichment } from "@/features/creators/creator-enrichment-types";
 import type {
   LookupContactResult,
@@ -24,8 +25,19 @@ type Store = {
   details: Record<string, Entry<LookupProfileDetails>>;
   /** `shape` is missing on profiles saved before shapes were counted. */
   enrichments: Record<string, Entry<CreatorEnrichment> & { shape?: number }>;
+  /** influencers.club's public profile and recent posts; paid for, kept 72 hours. */
+  clubProfiles: Record<string, Entry<ClubProfile>>;
+  clubPosts: Record<string, Entry<ClubPost[]>>;
 };
-let memory: Store = { posts: {}, analyses: {}, contacts: {}, details: {}, enrichments: {} };
+let memory: Store = {
+  posts: {},
+  analyses: {},
+  contacts: {},
+  details: {},
+  enrichments: {},
+  clubProfiles: {},
+  clubPosts: {},
+};
 
 function read(): Store {
   try {
@@ -39,6 +51,8 @@ function read(): Store {
           contacts: value.contacts ?? {},
           details: value.details ?? {},
           enrichments: value.enrichments ?? {},
+          clubProfiles: value.clubProfiles ?? {},
+          clubPosts: value.clubPosts ?? {},
         };
     }
   } catch {
@@ -88,6 +102,26 @@ export function saveAnalysis(id: string, data: LookupContentAnalysis) {
         .slice(0, MAX_ANALYSES),
     ),
   });
+}
+
+export function savedClubProfile(id: string) {
+  const entry = read().clubProfiles[id];
+  return entry && Date.now() - entry.savedAt < MAX_AGE ? entry : null;
+}
+
+export function saveClubProfile(id: string, data: ClubProfile) {
+  const store = read();
+  write({ ...store, clubProfiles: { ...fresh(store.clubProfiles), [id]: { savedAt: Date.now(), data } } });
+}
+
+export function savedClubPosts(id: string) {
+  const entry = read().clubPosts[id];
+  return entry && Date.now() - entry.savedAt < MAX_AGE ? entry : null;
+}
+
+export function saveClubPosts(id: string, data: ClubPost[]) {
+  const store = read();
+  write({ ...store, clubPosts: { ...fresh(store.clubPosts), [id]: { savedAt: Date.now(), data } } });
 }
 
 /** Demo reset: what can be read again for free goes; what was paid for stays. */

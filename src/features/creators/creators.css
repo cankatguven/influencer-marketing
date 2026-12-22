@@ -475,7 +475,7 @@
 .profile-post { @apply block rounded-md overflow-hidden bg-surface-soft; border: 1px solid var(--line); min-height: 250px; }
 a.profile-post:hover { @apply border-accent-border; }
 .profile-post-media { @apply relative grid h-[160px] bg-surface-muted text-muted; place-items: center; }
-.profile-post-media img { @apply absolute inset-0 h-full w-full object-cover; }
+.profile-post-media img, .profile-post-media video { @apply absolute inset-0 h-full w-full object-cover; pointer-events: none; }
 .profile-post-type { @apply absolute left-[8px] top-[8px] rounded-xs bg-glass px-[6px] py-[2px] text-[9px] uppercase text-ink; letter-spacing: 0.04em; }
 .profile-post-marks { @apply absolute right-[8px] top-[8px] flex gap-[4px]; }
 .profile-post-marks .profile-post-type { @apply static; }

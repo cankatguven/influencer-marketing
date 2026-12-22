@@ -163,9 +163,9 @@ test("the server reads its saved response again, and only refreshes an old copy 
     const { tagged, ...rest } = reading;
     void tagged;
     const shared = globalThis as typeof globalThis & {
-      creatorEnrichment: { memory: Map<string, unknown> };
+      creatorClubCache: Record<string, { memory: Map<string, unknown> }>;
     };
-    shared.creatorEnrichment.memory.set(`instagram-${old}`, {
+    shared.creatorClubCache.full.memory.set(`instagram-${old}`, {
       savedAt: Date.now(),
       result: { profile: rest, creditsLeft: 30 },
     });

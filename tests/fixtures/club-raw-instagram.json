@@ -1,0 +1,39 @@
+{
+  "result": {
+    "instagram": {
+      "user_id": "1000000001",
+      "handle": "sample.creator",
+      "full_name": "Sample Creator",
+      "biography": "Lifestyle, food and makeup\nAward winner",
+      "category": null,
+      "followers_count": 5460912,
+      "following_count": 709,
+      "has_profile_pic": true,
+      "is_private": false,
+      "is_business_account": true,
+      "is_verified": true,
+      "uses_link_in_bio": false,
+      "is_video_creator": true,
+      "links_in_bio": [
+        "https://sample.example/offer?utm_source=influencer",
+        "linktr.ee/samplecreator"
+      ],
+      "profile_picture": "https://example.com/sample-avatar.jpg"
+    },
+    "youtube": null,
+    "tiktok": null,
+    "onlyfans": null,
+    "twitter": null,
+    "twitch": null,
+    "linkedin": null,
+    "facebook": null,
+    "pinterest": null,
+    "snapchat": null,
+    "discord": null
+  },
+  "meta": {
+    "credits_cost": 0.03,
+    "credits_left": 36.0,
+    "trial_searches_left": 21
+  }
+}

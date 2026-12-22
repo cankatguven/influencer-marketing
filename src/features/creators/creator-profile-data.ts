@@ -1,4 +1,11 @@
-import { saveAnalysis, saveEnrichment, savePosts } from "@/infrastructure/creator-profile-cache";
+import {
+  saveAnalysis,
+  saveClubPosts,
+  saveClubProfile,
+  saveEnrichment,
+  savePosts,
+} from "@/infrastructure/creator-profile-cache";
+import type { ClubPostsResult, ClubProfileResult } from "./creator-club-types";
 import type { EnrichmentMode, EnrichmentResult } from "./creator-enrichment-types";
 import type {
   LookupContentAnalysis,
@@ -55,6 +62,23 @@ export const loadAnalysis = (id: string, ref: Ref) =>
   once("analysis:" + id, () =>
     post<LookupContentAnalysis>("/api/creator-lookup/analysis", ref).then((data) => {
       saveAnalysis(id, data);
+      return data;
+    }),
+  );
+
+/** influencers.club's public profile and recent posts (0.03 credits each; kept 72 hours). */
+export const loadClubProfile = (id: string, ref: Ref) =>
+  once("club-profile:" + id, () =>
+    post<ClubProfileResult>("/api/creator-club/profile", ref).then((data) => {
+      saveClubProfile(id, data.profile);
+      return data;
+    }),
+  );
+
+export const loadClubPosts = (id: string, ref: Ref) =>
+  once("club-posts:" + id, () =>
+    post<ClubPostsResult>("/api/creator-club/posts", ref).then((data) => {
+      saveClubPosts(id, data.posts);
       return data;
     }),
   );

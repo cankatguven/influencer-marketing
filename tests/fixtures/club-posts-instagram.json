@@ -1,0 +1,458 @@
+{
+  "result": [
+    {
+      "post_id": "90000000000000001",
+      "url": "https://instagram.com/p/SAMPLE01",
+      "published_at": "2025-01-25T10:53:28Z",
+      "post_type": "reel",
+      "text": "Sample caption 1",
+      "author": {
+        "user_id": null,
+        "handle": "sample.creator",
+        "profile_picture": "https://example.com/sample-avatar.jpg",
+        "full_name": "Sample Creator",
+        "is_verified": true
+      },
+      "coauthors": [],
+      "likes_count": 617254,
+      "comments_count": 4903,
+      "views_count": 19514770,
+      "hashtags": [],
+      "tagged_handles": [],
+      "location": null,
+      "media": [
+        {
+          "media_id": "90000000000000001",
+          "media_type": "video",
+          "url": "https://example.com/media/01.mp4"
+        }
+      ],
+      "platform": "instagram",
+      "is_pinned": true
+    },
+    {
+      "post_id": "90000000000000002",
+      "url": "https://instagram.com/p/SAMPLE02",
+      "published_at": "2026-12-21T13:11:36Z",
+      "post_type": "reel",
+      "text": "Sample caption 2",
+      "author": {
+        "user_id": null,
+        "handle": "sample.creator",
+        "profile_picture": "https://example.com/sample-avatar.jpg",
+        "full_name": "Sample Creator",
+        "is_verified": true
+      },
+      "coauthors": [
+        {
+          "user_id": "2000000000",
+          "handle": null,
+          "is_verified": null
+        }
+      ],
+      "likes_count": 55841,
+      "comments_count": 635,
+      "views_count": 2125751,
+      "hashtags": [],
+      "tagged_handles": [
+        "sample.friend1"
+      ],
+      "location": null,
+      "media": [
+        {
+          "media_id": "90000000000000002",
+          "media_type": "video",
+          "url": "https://example.com/media/02.mp4"
+        }
+      ],
+      "platform": "instagram",
+      "is_pinned": false
+    },
+    {
+      "post_id": "90000000000000003",
+      "url": "https://instagram.com/p/SAMPLE03",
+      "published_at": "2026-12-20T12:39:45Z",
+      "post_type": "reel",
+      "text": "Sample caption 3\n\n#SHEGLAM\n#SHEGLAMPrimer\n#SHEGLAMGoodGripPrimer",
+      "author": {
+        "user_id": null,
+        "handle": "sample.creator",
+        "profile_picture": "https://example.com/sample-avatar.jpg",
+        "full_name": "Sample Creator",
+        "is_verified": true
+      },
+      "coauthors": [],
+      "likes_count": 13161,
+      "comments_count": 121,
+      "views_count": 1880375,
+      "hashtags": [
+        "#SHEGLAM",
+        "#SHEGLAMPrimer",
+        "#SHEGLAMGoodGripPrimer"
+      ],
+      "tagged_handles": [],
+      "location": null,
+      "media": [
+        {
+          "media_id": "90000000000000003",
+          "media_type": "video",
+          "url": "https://example.com/media/03.mp4"
+        }
+      ],
+      "platform": "instagram",
+      "is_pinned": false
+    },
+    {
+      "post_id": "90000000000000004",
+      "url": "https://instagram.com/p/SAMPLE04",
+      "published_at": "2026-12-19T13:11:36Z",
+      "post_type": "reel",
+      "text": "Sample caption 4",
+      "author": {
+        "user_id": null,
+        "handle": "sample.creator",
+        "profile_picture": "https://example.com/sample-avatar.jpg",
+        "full_name": "Sample Creator",
+        "is_verified": true
+      },
+      "coauthors": [],
+      "likes_count": 58127,
+      "comments_count": 349,
+      "views_count": 3144654,
+      "hashtags": [],
+      "tagged_handles": [],
+      "location": null,
+      "media": [
+        {
+          "media_id": "90000000000000004",
+          "media_type": "video",
+          "url": "https://example.com/media/04.mp4"
+        }
+      ],
+      "platform": "instagram",
+      "is_pinned": false
+    },
+    {
+      "post_id": "90000000000000005",
+      "url": "https://instagram.com/p/SAMPLE05",
+      "published_at": "2026-12-18T11:02:54Z",
+      "post_type": "reel",
+      "text": "Sample caption 5",
+      "author": {
+        "user_id": null,
+        "handle": "sample.creator",
+        "profile_picture": "https://example.com/sample-avatar.jpg",
+        "full_name": "Sample Creator",
+        "is_verified": true
+      },
+      "coauthors": [
+        {
+          "user_id": "2000000000",
+          "handle": null,
+          "is_verified": null
+        },
+        {
+          "user_id": "2000000001",
+          "handle": null,
+          "is_verified": null
+        },
+        {
+          "user_id": "2000000002",
+          "handle": null,
+          "is_verified": null
+        },
+        {
+          "user_id": "2000000003",
+          "handle": null,
+          "is_verified": null
+        },
+        {
+          "user_id": "2000000004",
+          "handle": null,
+          "is_verified": null
+        }
+      ],
+      "likes_count": 53630,
+      "comments_count": 282,
+      "views_count": 2984892,
+      "hashtags": [],
+      "tagged_handles": [
+        "sample.creator",
+        "sample.friend1",
+        "sample.friend2",
+        "sample.friend3",
+        "sample.friend4"
+      ],
+      "location": null,
+      "media": [
+        {
+          "media_id": "90000000000000005",
+          "media_type": "video",
+          "url": "https://example.com/media/05.mp4"
+        }
+      ],
+      "platform": "instagram",
+      "is_pinned": false
+    },
+    {
+      "post_id": "90000000000000006",
+      "url": "https://instagram.com/p/SAMPLE06",
+      "published_at": "2026-12-17T15:04:07Z",
+      "post_type": "reel",
+      "text": "Sample caption 6",
+      "author": {
+        "user_id": null,
+        "handle": "sample.creator",
+        "profile_picture": "https://example.com/sample-avatar.jpg",
+        "full_name": "Sample Creator",
+        "is_verified": true
+      },
+      "coauthors": [],
+      "likes_count": 194483,
+      "comments_count": 2410,
+      "views_count": 7130504,
+      "hashtags": [],
+      "tagged_handles": [],
+      "location": null,
+      "media": [
+        {
+          "media_id": "90000000000000006",
+          "media_type": "video",
+          "url": "https://example.com/media/06.mp4"
+        }
+      ],
+      "platform": "instagram",
+      "is_pinned": false
+    },
+    {
+      "post_id": "90000000000000007",
+      "url": "https://instagram.com/p/SAMPLE07",
+      "published_at": "2026-12-15T13:39:27Z",
+      "post_type": "reel",
+      "text": "Sample caption 7",
+      "author": {
+        "user_id": null,
+        "handle": "sample.creator",
+        "profile_picture": "https://example.com/sample-avatar.jpg",
+        "full_name": "Sample Creator",
+        "is_verified": true
+      },
+      "coauthors": [
+        {
+          "user_id": "2000000000",
+          "handle": null,
+          "is_verified": null
+        }
+      ],
+      "likes_count": 70698,
+      "comments_count": 338,
+      "views_count": 3164512,
+      "hashtags": [],
+      "tagged_handles": [
+        "sample.friend5"
+      ],
+      "location": null,
+      "media": [
+        {
+          "media_id": "90000000000000007",
+          "media_type": "video",
+          "url": "https://example.com/media/07.mp4"
+        }
+      ],
+      "platform": "instagram",
+      "is_pinned": false
+    },
+    {
+      "post_id": "90000000000000008",
+      "url": "https://instagram.com/p/SAMPLE08",
+      "published_at": "2026-12-14T13:53:09Z",
+      "post_type": "reel",
+      "text": "Sample caption 8\n\n#sheglam\n#sheglamblush\n#sheglambubbleblush",
+      "author": {
+        "user_id": null,
+        "handle": "sample.creator",
+        "profile_picture": "https://example.com/sample-avatar.jpg",
+        "full_name": "Sample Creator",
+        "is_verified": true
+      },
+      "coauthors": [],
+      "likes_count": 16790,
+      "comments_count": 177,
+      "views_count": 1032492,
+      "hashtags": [
+        "#sheglam",
+        "#sheglamblush",
+        "#sheglambubbleblush"
+      ],
+      "tagged_handles": [],
+      "location": null,
+      "media": [
+        {
+          "media_id": "90000000000000008",
+          "media_type": "video",
+          "url": "https://example.com/media/08.mp4"
+        }
+      ],
+      "platform": "instagram",
+      "is_pinned": false
+    },
+    {
+      "post_id": "90000000000000009",
+      "url": "https://instagram.com/p/SAMPLE09",
+      "published_at": "2026-12-13T13:43:04Z",
+      "post_type": "reel",
+      "text": "Sample caption 9",
+      "author": {
+        "user_id": null,
+        "handle": "sample.creator",
+        "profile_picture": "https://example.com/sample-avatar.jpg",
+        "full_name": "Sample Creator",
+        "is_verified": true
+      },
+      "coauthors": [
+        {
+          "user_id": "2000000000",
+          "handle": null,
+          "is_verified": null
+        },
+        {
+          "user_id": "2000000001",
+          "handle": null,
+          "is_verified": null
+        }
+      ],
+      "likes_count": 63632,
+      "comments_count": 1676,
+      "views_count": 2664189,
+      "hashtags": [],
+      "tagged_handles": [
+        "sample.friend2",
+        "sample.friend4"
+      ],
+      "location": null,
+      "media": [
+        {
+          "media_id": "90000000000000009",
+          "media_type": "video",
+          "url": "https://example.com/media/09.mp4"
+        }
+      ],
+      "platform": "instagram",
+      "is_pinned": false
+    },
+    {
+      "post_id": "90000000000000010",
+      "url": "https://instagram.com/p/SAMPLE10",
+      "published_at": "2026-12-12T11:51:52Z",
+      "post_type": "reel",
+      "text": "Sample caption 10",
+      "author": {
+        "user_id": null,
+        "handle": "sample.creator",
+        "profile_picture": "https://example.com/sample-avatar.jpg",
+        "full_name": "Sample Creator",
+        "is_verified": true
+      },
+      "coauthors": [],
+      "likes_count": 49582,
+      "comments_count": 441,
+      "views_count": 1881925,
+      "hashtags": [],
+      "tagged_handles": [],
+      "location": null,
+      "media": [
+        {
+          "media_id": "90000000000000010",
+          "media_type": "video",
+          "url": "https://example.com/media/10.mp4"
+        }
+      ],
+      "platform": "instagram",
+      "is_pinned": false
+    },
+    {
+      "post_id": "90000000000000011",
+      "url": "https://instagram.com/p/SAMPLE11",
+      "published_at": "2026-12-09T14:59:04Z",
+      "post_type": "reel",
+      "text": "Sample caption 11",
+      "author": {
+        "user_id": null,
+        "handle": "sample.creator",
+        "profile_picture": "https://example.com/sample-avatar.jpg",
+        "full_name": "Sample Creator",
+        "is_verified": true
+      },
+      "coauthors": [
+        {
+          "user_id": "2000000000",
+          "handle": null,
+          "is_verified": null
+        },
+        {
+          "user_id": "2000000001",
+          "handle": null,
+          "is_verified": null
+        }
+      ],
+      "likes_count": 107773,
+      "comments_count": 3379,
+      "views_count": 3843289,
+      "hashtags": [],
+      "tagged_handles": [
+        "sample.creator",
+        "sample.friend2"
+      ],
+      "location": null,
+      "media": [
+        {
+          "media_id": "90000000000000011",
+          "media_type": "video",
+          "url": "https://example.com/media/11.mp4"
+        }
+      ],
+      "platform": "instagram",
+      "is_pinned": false
+    },
+    {
+      "post_id": "90000000000000012",
+      "url": "https://instagram.com/p/SAMPLE12",
+      "published_at": "2026-12-08T10:24:23Z",
+      "post_type": "reel",
+      "text": "Sample caption 12",
+      "author": {
+        "user_id": null,
+        "handle": "sample.creator",
+        "profile_picture": "https://example.com/sample-avatar.jpg",
+        "full_name": "Sample Creator",
+        "is_verified": true
+      },
+      "coauthors": [],
+      "likes_count": 60296,
+      "comments_count": 3785,
+      "views_count": 2763918,
+      "hashtags": [],
+      "tagged_handles": [],
+      "location": null,
+      "media": [
+        {
+          "media_id": "90000000000000012",
+          "media_type": "video",
+          "url": "https://example.com/media/12.mp4"
+        }
+      ],
+      "platform": "instagram",
+      "is_pinned": false
+    }
+  ],
+  "meta": {
+    "credits_cost": 0.03,
+    "credits_left": 35.97,
+    "trial_searches_left": 20,
+    "page": {
+      "limit": 12,
+      "next_cursor": "sample-cursor",
+      "has_more": true
+    }
+  }
+}

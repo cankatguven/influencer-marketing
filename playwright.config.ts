@@ -11,6 +11,7 @@ export default defineConfig({
         "campaign-feedback.spec.ts",
         "cosnova.spec.ts",
         "creator-captions.spec.ts",
+        "creator-club.spec.ts",
         "creator-enrichment.spec.ts",
         "creator-lookup-details.spec.ts",
         "creator-matching.spec.ts",
