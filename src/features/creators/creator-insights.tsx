@@ -102,6 +102,77 @@ function GenderSplit({ genders }: { genders: Share[] }) {
   );
 }
 
+/** Women and men in each age group, on one scale so the groups compare. */
+function AgeGender({
+  rows,
+}: {
+  rows: { label: string; female: number; male: number }[];
+}) {
+  const shown = rows.filter((row) => row.female + row.male > 0);
+  if (!shown.length) return null;
+  const largest = Math.max(...shown.map((row) => row.female + row.male));
+  return (
+    <div className="insight-block">
+      <h3>Age and gender</h3>
+      <ul className="insight-bars insight-age-gender">
+        {shown.map((row) => (
+          <li key={row.label}>
+            <span className="insight-bar-label">{ageLabel(row.label)}</span>
+            <span
+              className="insight-bar-track"
+              role="img"
+              aria-label={`${ageLabel(row.label)}: women ${percent(row.female)}, men ${percent(row.male)}`}
+            >
+              <span className="insight-pair">
+                {row.female > 0 && (
+                  <span style={{ width: `${(row.female / largest) * 100}%` }} />
+                )}
+                {row.male > 0 && (
+                  <span
+                    className="is-second"
+                    style={{ width: `${(row.male / largest) * 100}%` }}
+                  />
+                )}
+              </span>
+            </span>
+            <strong>
+              {percent(row.female)} <span>·</span> {percent(row.male)}
+            </strong>
+          </li>
+        ))}
+      </ul>
+      <ul className="insight-legend">
+        <li>
+          <i aria-hidden="true" />
+          Women
+        </li>
+        <li>
+          <i className="is-second" aria-hidden="true" />
+          Men
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+/** "0-500" reads "Under 500"; "1500+" or "1500-" reads "1,500 or more". */
+function bracketLabel(label: string) {
+  const n = (value: string) => Number(value).toLocaleString("en-GB");
+  const range = label.match(/^(\d+)\s*[-–]\s*(\d+)$/);
+  if (range) return range[1] === "0" ? `Under ${n(range[2])}` : `${n(range[1])}–${n(range[2])}`;
+  const open = label.match(/^(\d+)\s*[+-]$/);
+  return open ? `${n(open[1])} or more` : label;
+}
+
+/** Share of followers who follow at most 1,500 accounts, so likely see the creator's posts. */
+function reachable(brackets: Share[]) {
+  const below = brackets.filter((b) => {
+    const to = Number(b.label.split("-")[1]);
+    return Number.isFinite(to) && to > 0 && to <= 1500;
+  });
+  return below.length ? below.reduce((sum, b) => sum + b.share, 0) : null;
+}
+
 function Tile({
   icon,
   label,
@@ -132,6 +203,7 @@ export function AudiencePanel({ profile }: { profile: CreatorEnrichment }) {
     (top, a) => (!top || a.share > top.share ? a : top),
     null,
   );
+  const reach = audience ? reachable(audience.reachability) : null;
   return (
     <section className="profile-panel" aria-label="Audience">
       <header>
@@ -173,6 +245,14 @@ export function AudiencePanel({ profile }: { profile: CreatorEnrichment }) {
                 note={`${percent(age.share)} of followers`}
               />
             )}
+            {reach != null && (
+              <Tile
+                icon="Eye"
+                label="Reachable audience"
+                value={percent(Math.min(reach, 1))}
+                note="Follow 1,500 accounts or fewer"
+              />
+            )}
           </div>
           <div className="insight-grid">
             <ShareBars
@@ -193,6 +273,12 @@ export function AudiencePanel({ profile }: { profile: CreatorEnrichment }) {
               title="Follower types"
               items={quality?.types ?? []}
               label={(type) => followerTypes[type] ?? sentence(type)}
+            />
+            <AgeGender rows={audience.ageGender} />
+            <ShareBars
+              title="Accounts their followers follow"
+              items={audience.reachability}
+              label={bracketLabel}
             />
           </div>
           {audience.interests.length > 0 && (
@@ -359,6 +445,11 @@ export function GrowthPanel({
       "Latest post",
       formatDate(latestPost ?? profile.lastPost),
     ],
+    profile.lastReel &&
+      formatDate(profile.lastReel) && [
+        "Latest reel",
+        formatDate(profile.lastReel),
+      ],
     profile.videoShare != null &&
       profile.platform !== "tiktok" && [
         video,
@@ -483,6 +574,28 @@ export function BrandsPanel({
           No brand collaborations were found in this creator&apos;s recent
           content.
         </p>
+      )}
+      {profile.tagged.length > 0 && (
+        <div className="profile-signals insight-interests">
+          <h3>Tagged in posts</h3>
+          <ul>
+            {profile.tagged.map((account) => (
+              <li key={account}>
+                {link ? (
+                  <a
+                    href={link(account)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    @{account}
+                  </a>
+                ) : (
+                  "@" + account
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {signals.length > 0 && (
         <ul className="insight-checks">

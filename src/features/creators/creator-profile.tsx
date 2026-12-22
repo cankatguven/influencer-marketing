@@ -767,6 +767,8 @@ export function CreatorProfilePage({ id }: { id: string }) {
                 </div>
                 <p className="profile-muted profile-source">
                   Unlocked for your team. Opening this profile again is free.
+                  {formatDate(full.refreshedAt) &&
+                    ` Data refreshed by the provider on ${formatDate(full.refreshedAt)}.`}
                 </p>
               </div>
             ) : (
@@ -809,6 +811,22 @@ export function CreatorProfilePage({ id }: { id: string }) {
               <Fact label="Platform">{platform}</Fact>
               {location && !full && <Fact label="Location">{location}</Fact>}
               {full?.accountType && <Fact label="Account type">{sentenceCase(full.accountType)}</Fact>}
+              {full?.following != null && <Fact label="Following">{compact(full.following)}</Fact>}
+              {full &&
+                (
+                  [
+                    ["Private account", full.flags.private],
+                    ["Business account", full.flags.business],
+                    ["Video creator", full.flags.videoCreator],
+                    ["Streamer", full.flags.streamer],
+                  ] as [string, boolean | null][]
+                )
+                  .filter(([, value]) => value != null)
+                  .map(([label, value]) => (
+                    <Fact key={label} label={label}>
+                      {value ? "Yes" : "No"}
+                    </Fact>
+                  ))}
               {niche && (
                 <Fact label="Niche">{[niche.label, niche.sub[0]?.label].filter(Boolean).join(" · ")}</Fact>
               )}

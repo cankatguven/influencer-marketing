@@ -27,6 +27,13 @@ export type CreatorEnrichment = {
   age: { min: number; max: number } | null;
   accountType: "creator" | "business" | null;
   verified: boolean | null;
+  /** How the account is set up on the platform. */
+  flags: {
+    private: boolean | null;
+    business: boolean | null;
+    videoCreator: boolean | null;
+    streamer: boolean | null;
+  };
 
   email: string | null;
   emailStatus: "valid" | "invalid" | "unknown" | "no_email" | null;
@@ -37,6 +44,8 @@ export type CreatorEnrichment = {
   accounts: EnrichmentAccount[];
 
   followers: number | null;
+  /** Accounts the creator follows. */
+  following: number | null;
   /** In percent: 2 means 2%. */
   engagement: number | null;
   avgLikes: number | null;
@@ -48,6 +57,8 @@ export type CreatorEnrichment = {
   medianViews: number | null;
   postsPerMonth: number | null;
   lastPost: string | null;
+  /** Instagram only: the date of the latest reel. */
+  lastReel: string | null;
   /** Share of recent posts that are reels or shorts, in percent. */
   videoShare: number | null;
 
@@ -56,6 +67,8 @@ export type CreatorEnrichment = {
   niches: (Share & { sub: Share[] })[];
   /** Brand accounts the creator worked with, newest detections included. */
   brands: string[];
+  /** Accounts tagged in the creator's recent posts. */
+  tagged: string[];
   hashtags: { tag: string; count: number }[];
   /** Estimated earnings over the last 90 days. */
   income: { min: number; max: number; currency: string } | null;
@@ -73,6 +86,13 @@ export type CreatorEnrichment = {
     /** In age order, youngest first. */
     ages: Share[];
     genders: Share[];
+    /** Women and men in each age group, as shares of the whole audience; youngest first. */
+    ageGender: { label: string; female: number; male: number }[];
+    /**
+     * How many accounts the followers themselves follow, in brackets such as "0-500", in
+     * bracket order. Followers of fewer accounts see more of what they follow.
+     */
+    reachability: Share[];
     interests: (Share & { sub: Share[] })[];
     credibility: { score: number | null; level: "low" | "normal" | "best" | null; types: Share[] } | null;
   } | null;

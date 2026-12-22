@@ -123,6 +123,36 @@ function growth(value: unknown) {
     .filter((item) => item.percent != null || item.followers != null);
 }
 
+/** Shares keyed by age group, for one gender. */
+function byAge(value: unknown) {
+  return new Map(shares(value, 12).map((item) => [item.label, item.share]));
+}
+
+function ageGender(female: unknown, male: unknown) {
+  const women = byAge(female);
+  const men = byAge(male);
+  return [...new Set([...women.keys(), ...men.keys()])]
+    .sort((a, b) => ageOrder.indexOf(a) - ageOrder.indexOf(b))
+    .map((label) => ({ label, female: women.get(label) ?? 0, male: men.get(label) ?? 0 }));
+}
+
+/** "0-500", "500-1000", "1500-": in bracket order, not by size. */
+function reachability(value: unknown) {
+  return shares(value, 10).sort((a, b) => (parseInt(a.label, 10) || 0) - (parseInt(b.label, 10) || 0));
+}
+
+function tagged(value: unknown, own: string, brands: string[]) {
+  const skip = new Set([own.toLowerCase(), ...brands.map((b) => b.toLowerCase())]);
+  const out: string[] = [];
+  for (const item of list(value)) {
+    const handle = text(record(item)?.handle ?? item)?.replace(/^@/, "");
+    if (!handle || skip.has(handle.toLowerCase())) continue;
+    skip.add(handle.toLowerCase());
+    out.push(handle);
+  }
+  return out.slice(0, 15);
+}
+
 function audience(value: unknown): CreatorEnrichment["audience"] {
   const row = record(value);
   if (!row) return null;
@@ -136,6 +166,8 @@ function audience(value: unknown): CreatorEnrichment["audience"] {
       (a, b) => ageOrder.indexOf(a.label) - ageOrder.indexOf(b.label),
     ),
     genders: shares(row.audience_genders, 2),
+    ageGender: ageGender(row.audience_female_per_age, row.audience_male_per_age),
+    reachability: reachability(row.audience_reachability),
     interests: nested(row.audience_interests, "sub_interests", 8),
     credibility: credibility
       ? {
@@ -200,6 +232,9 @@ export function enrichmentProfile(
   const emailStatus = oneOf(result.email_status, ["valid", "invalid", "unknown", "no_email"] as const);
   const email = text(result.email);
   const own = text(row.handle)?.replace(/^@/, "") ?? handle;
+  const brands = [
+    ...new Set(list(row.brands_found).map((b) => text(b)?.replace(/^@/, "")).filter((b): b is string => !!b)),
+  ];
 
   return {
     platform,
@@ -215,6 +250,12 @@ export function enrichmentProfile(
     age: ageMin != null && ageMax != null && ageMin <= ageMax ? { min: ageMin, max: ageMax } : null,
     accountType: oneOf(result.profile_type, ["creator", "business"] as const),
     verified: bool(row.is_verified),
+    flags: {
+      private: bool(row.is_private),
+      business: bool(row.is_business_account),
+      videoCreator: bool(row.is_video_creator),
+      streamer: bool(row.is_streamer),
+    },
     email: email && emailStatus !== "invalid" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null,
     emailStatus,
     emailType: oneOf(result.email_type, ["personal_email", "business_email", "role_based_email"] as const),
@@ -222,6 +263,7 @@ export function enrichmentProfile(
     links: links(result.links_in_bio, row.links_in_bio, result.other_links),
     accounts: accounts(result.connected_platforms, platform, own),
     followers: number(row.followers_count),
+    following: number(row.following_count),
     engagement: number(row.engagement_percent),
     avgLikes: number(row.avg_likes),
     avgComments: number(row.avg_comments),
@@ -231,10 +273,12 @@ export function enrichmentProfile(
     medianViews: figures.medianViews,
     postsPerMonth: figures.postsPerMonth,
     lastPost: text(row.most_recent_post_date),
+    lastReel: platform === "instagram" ? text(record(row.reels)?.last_post_date) : null,
     videoShare: figures.videoShare,
     growth: growth(row.creator_follower_growth),
     niches: nested(row.niches, "sub_niches", 3),
-    brands: [...new Set(list(row.brands_found).map((b) => text(b)?.replace(/^@/, "")).filter((b): b is string => !!b))],
+    brands,
+    tagged: tagged(row.tagged, own, brands),
     hashtags: hashtags(row),
     income:
       incomeMin != null && incomeMax != null && incomeMax > 0

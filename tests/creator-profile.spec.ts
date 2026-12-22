@@ -161,7 +161,14 @@ test("full profile: free posts and signals, then one paid unlock that fills the 
     /Audience quality78\/100High share of genuine followers/,
     /Top countryGermany71% of followers/,
     /Core age group25–3443% of followers/,
+    /Reachable audience81%Follow 1,500 accounts or fewer/,
   ]);
+  const ageGender = audience.locator(".insight-age-gender");
+  await expect(ageGender).toContainText("25–3425% · 18%");
+  await expect(ageGender.getByRole("img", { name: "25–34: women 25%, men 18%" })).toBeVisible();
+  await expect(audience).toContainText("Under 50052%");
+  await expect(audience).toContainText("1,000–1,5008.8%");
+  await expect(audience).toContainText("1,500 or more19%");
   await expect(audience.locator(".insight-bars").first()).toContainText("Germany71%");
   await expect(audience.getByRole("img", { name: "Women 59%, Men 41%" })).toBeVisible();
   await expect(audience).toContainText("Real people71%");
@@ -173,6 +180,7 @@ test("full profile: free posts and signals, then one paid unlock that fills the 
   await expect(growth.getByRole("img")).toHaveAttribute("aria-label", /12 mo ago: 5.3K followers.*Now: 6.7K followers/);
   await expect(growth.locator(".insight-changes li")).toHaveText(["3 months-5.5%", "6 months+30.7%", "12 months+24.6%"]);
   await expect(growth).toContainText("Reels share100%");
+  await expect(growth).toContainText("Latest reel15 Nov 2026");
   // The same typical views as the profile facts, not a second figure.
   await expect(growth).toContainText("Typical views21K");
 
@@ -185,6 +193,12 @@ test("full profile: free posts and signals, then one paid unlock that fills the 
   }
   await expect(brands.locator(".insight-checks")).toContainText("Has worked with brandsYes");
   await expect(brands.locator(".insight-checks")).toContainText("Promotes affiliate linksNo");
+  await expect(brands.getByRole("link", { name: "@sample.friend" })).toHaveAttribute("href", "https://www.instagram.com/sample.friend");
+
+  // How the account is set up, and how fresh the provider's data is.
+  for (const fact of ["Following428", "Private accountNo", "Business accountNo", "Video creatorYes", "StreamerNo"])
+    await expect(side).toContainText(fact);
+  await expect(side).toContainText("Data refreshed by the provider on 22 Dec 2026.");
 
   // Reload: everything comes from the browser; nothing is fetched or charged again.
   await page.reload();

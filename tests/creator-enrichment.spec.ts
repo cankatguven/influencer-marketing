@@ -32,7 +32,13 @@ test("a full-profile response becomes the page's profile, with nothing invented"
     lastPost: "2026-12-20",
     income: { min: 100, max: 300, currency: "USD" },
     partnerships: { brandDeals: true, merch: true, affiliateLinks: false },
+    following: 428,
+    flags: { private: false, business: false, videoCreator: true, streamer: false },
+    lastReel: "2026-11-15",
+    refreshedAt: "2026-12-22T06:16:43Z",
   });
+  // Tagged accounts leave out the creator and the brands already listed.
+  expect(profile.tagged).toEqual(["sample.friend"]);
   // The creator's own account is not repeated among the others; links are listed once.
   expect(profile.accounts).toEqual([
     { platform: "tiktok", handle: "sample.tt", url: "https://www.tiktok.com/@sample.tt" },
@@ -52,6 +58,10 @@ test("a full-profile response becomes the page's profile, with nothing invented"
   expect(audience.credibility).toMatchObject({ score: 78.26, level: "best" });
   expect(audience.credibility!.types[0]).toEqual({ label: "real_person", share: 0.7106 });
   expect(audience.interests[0].sub[0]).toEqual({ label: "Makeup", share: 0.1412 });
+  // Brackets read in their own order, not by size.
+  expect(audience.reachability.map((r) => r.label)).toEqual(["0-500", "500-1000", "1000-1500", "1500+"]);
+  expect(audience.ageGender.map((r) => r.label)).toEqual(["13-17", "18-24", "25-34", "35-44", "45-60"]);
+  expect(audience.ageGender[2]).toEqual({ label: "25-34", female: 0.2506, male: 0.1823 });
 });
 
 test("a thin response leaves the gaps empty", () => {
@@ -66,6 +76,8 @@ test("a thin response leaves the gaps empty", () => {
   expect(profile).toMatchObject({ followers: 900, email: null, emailStatus: "invalid", audience: null, income: null, age: null });
   expect(profile.brands).toEqual([]);
   expect(profile.growth).toEqual([]);
+  expect(profile).toMatchObject({ following: null, lastReel: null, tagged: [] });
+  expect(profile.flags).toEqual({ private: null, business: null, videoCreator: null, streamer: null });
   expect(enrichmentProfile({ result: { instagram: null } }, "instagram", "x")).toBeNull();
 });
 

@@ -616,6 +616,12 @@ a.profile-post:hover { @apply border-accent-border; }
 .insight-split > span:last-child { border-radius: 0 4px 4px 0; }
 .insight-split > span:only-child { border-radius: 4px; }
 .insight-split > .is-second, .insight-legend i.is-second { background: var(--chart-secondary); }
+.insight-age-gender li { grid-template-columns: minmax(78px, 34%) minmax(0, 1fr) 76px; }
+.insight-age-gender strong span { @apply font-normal text-muted; }
+.insight-bar-track > .insight-pair { @apply flex h-full w-full gap-[2px]; background: none; border-radius: 0; }
+.insight-pair > span { @apply block h-full; background: var(--chart); }
+.insight-pair > span:last-child { border-radius: 0 4px 4px 0; }
+.insight-pair > .is-second { background: var(--chart-secondary); }
 .insight-legend { @apply m-0 mt-[10px] flex flex-wrap gap-x-[16px] gap-y-[6px] p-0 text-[11px] text-text; list-style: none; }
 .insight-legend li { @apply inline-flex items-center gap-[6px]; }
 .insight-legend i { @apply inline-block h-[8px] w-[8px] rounded-full; background: var(--chart); }
