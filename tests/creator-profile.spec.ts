@@ -94,15 +94,21 @@ test("a live profile comes from influencers.club alone: profile and posts, then 
   await expect(page.locator("main")).not.toContainText("London");
   await expect(page.locator(".profile-stat-row")).not.toContainText("42K");
 
-  // Twelve recent posts; the pinned one marked, and the most viewed recent post.
+  // Twelve recent posts, six at first; the pinned one marked, and the most viewed recent post.
   const cards = page.locator("a.profile-post");
-  await expect(cards).toHaveCount(12);
+  await expect(cards).toHaveCount(6);
   await expect(cards.first()).toContainText("Sample caption 1");
   await expect(cards.first().locator(".profile-post-marks")).toHaveText("Pinned");
   await expect(page.locator('a.profile-post[href$="SAMPLE06"] .profile-post-marks')).toHaveText("Most viewed");
   await expect(page.locator(".profile-panel header").first()).toContainText("Averages from the last 11 posts, pinned left out");
   // Reels have no still image: the video's first frame is asked for instead.
   await expect(cards.first().locator("video, svg").first()).toBeAttached();
+  // The rest are already loaded: opening them asks nothing of the provider.
+  await page.getByRole("button", { name: "See 6 more posts" }).click();
+  await expect(cards).toHaveCount(12);
+  await expect(cards.last()).toContainText("Sample caption 12");
+  await page.getByRole("button", { name: "Show fewer posts" }).click();
+  await expect(cards).toHaveCount(6);
 
   // Content signals from the posts.
   const signals = page.getByRole("region", { name: "Content signals" });
@@ -211,7 +217,7 @@ test("a live profile comes from influencers.club alone: profile and posts, then 
   await page.reload();
   await expect(side.getByRole("link", { name: "hello@sample.example" })).toBeVisible();
   await expect(audience).toContainText("Germany");
-  await expect(cards).toHaveCount(12);
+  await expect(cards).toHaveCount(6);
   await expect(signals).toContainText("#SHEGLAM");
   expect(calls).toEqual({ search: 1, profile: 1, posts: 1, enrich: 1, lookup: 0 });
 

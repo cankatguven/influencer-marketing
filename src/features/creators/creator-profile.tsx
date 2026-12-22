@@ -175,6 +175,8 @@ function postView(post: ClubPost): PostView {
   };
 }
 
+const FIRST_POSTS = 6;
+
 function PostCard({ item, top }: { item: PostView; top: boolean }) {
   const [broken, setBroken] = useState(false);
   const stats = [
@@ -294,6 +296,8 @@ export function CreatorProfilePage({ id }: { id: string }) {
   const [refreshing, setRefreshing] = useState(false);
   /** A photo address that no longer loads; initials stand in for it. */
   const [brokenPhoto, setBrokenPhoto] = useState<string | null>(null);
+  /** Six posts show at first; the rest are already loaded and open on request. */
+  const [allPosts, setAllPosts] = useState(false);
   const mounted = useRef(true);
 
   const known = creatorDirectory(tenant).find((c) => c.id === id) ?? null;
@@ -661,15 +665,31 @@ export function CreatorProfilePage({ id }: { id: string }) {
             ) : clubPosts.state === "error" ? (
               <p className="profile-muted">{clubPosts.error}</p>
             ) : posts.length ? (
-              <div className="profile-posts">
-                {posts.map((item, index) => (
-                  <PostCard
-                    key={(item.id ?? item.url ?? "") + index}
-                    item={postView(item)}
-                    top={!!item.url && item.url === figures?.topUrl && !item.pinned}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="profile-posts" id="recent-posts">
+                  {(allPosts ? posts : posts.slice(0, FIRST_POSTS)).map((item, index) => (
+                    <PostCard
+                      key={(item.id ?? item.url ?? "") + index}
+                      item={postView(item)}
+                      top={!!item.url && item.url === figures?.topUrl && !item.pinned}
+                    />
+                  ))}
+                </div>
+                {posts.length > FIRST_POSTS && (
+                  <div className="profile-posts-more">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      icon={allPosts ? "ChevronUp" : "ChevronDown"}
+                      aria-controls="recent-posts"
+                      aria-expanded={allPosts}
+                      onClick={() => setAllPosts((open) => !open)}
+                    >
+                      {allPosts ? "Show fewer posts" : `See ${posts.length - FIRST_POSTS} more posts`}
+                    </Button>
+                  </div>
+                )}
+              </>
             ) : (
               <p className="profile-muted">No recent posts are available for this creator.</p>
             )}

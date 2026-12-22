@@ -525,6 +525,7 @@ a.profile-post:hover { @apply border-accent-border; }
 .profile-signals-loading .skeleton-block { @apply h-[26px] w-[88px] rounded-xs; }
 .profile-signals-loading .skeleton-block:nth-child(3n) { @apply w-[64px]; }
 .profile-signals-loading .skeleton-block:nth-child(4n) { @apply w-[112px]; }
+.profile-posts-more { @apply flex justify-center mt-[16px]; }
 .profile-panel-footer { @apply flex flex-wrap items-center justify-between gap-[12px] mt-[18px] pt-[16px]; border-top: 1px solid var(--line); }
 .profile-panel-footer .profile-muted { @apply max-w-[420px]; }
 .profile-stack { @apply grid gap-[4px] justify-items-end; }
